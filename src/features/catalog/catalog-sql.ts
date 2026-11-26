@@ -31,6 +31,38 @@ export function resolveCatalogIds(f: CatalogFilter, d: Dictionaries): CatalogIds
   return ids as CatalogIds;
 }
 
+/** The columns of a catalog card (with the cover joined as `media`); shared with the search (features/search). */
+export type CardRow = {
+  id: string;
+  slug: string;
+  name: string;
+  about: string;
+  type: FactoryType;
+  verified: boolean;
+  ratingAvg: number | string;
+  coverId: string | null;
+  coverVariants: number[] | null;
+  coverBlur: string | null;
+  coverWidth: number | null;
+  coverHeight: number | null;
+};
+
+export function toCardData(r: CardRow): FactoryCardData {
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    about: r.about,
+    type: r.type,
+    verified: r.verified,
+    ratingAvg: Number(r.ratingAvg),
+    cover:
+      r.coverId !== null
+        ? { id: r.coverId, variants: r.coverVariants!, blur: r.coverBlur!, width: r.coverWidth!, height: r.coverHeight! }
+        : null,
+  };
+}
+
 export async function buildCatalogQuery(db: AnyPgDb, f: CatalogFilter, ids: CatalogIds): Promise<CatalogPage> {
   const where = and(
     PUBLISHED,
@@ -75,19 +107,7 @@ export async function buildCatalogQuery(db: AnyPgDb, f: CatalogFilter, ids: Cata
     db.select({ n: count() }).from(factories).where(where),
   ]);
 
-  const items: FactoryCardData[] = rows.map((r) => ({
-    id: r.id,
-    slug: r.slug,
-    name: r.name,
-    about: r.about,
-    type: r.type,
-    verified: r.verified,
-    ratingAvg: Number(r.ratingAvg),
-    cover:
-      r.coverId !== null
-        ? { id: r.coverId, variants: r.coverVariants!, blur: r.coverBlur!, width: r.coverWidth!, height: r.coverHeight! }
-        : null,
-  }));
+  const items = rows.map(toCardData);
   const n = Number(total);
   return { items, total: n, pageCount: Math.ceil(n / PAGE_SIZE) };
 }
