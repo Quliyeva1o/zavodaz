@@ -176,7 +176,7 @@ site_settings      key, value(jsonb)                       (header/footer, əlaq
 ### 6.2 Baza
 - **İndekslər:** filtr sütunlarına (`type`, `city_id`, `industry_id`, `product_type_id`, `status`), birləşmiş indeks `(status, type, rating_avg DESC, id)`, massivlər üçün GIN (`production_models`, `cooperation`), axtarış üçün GIN (`search_vector`) və trigram GIN (`name`).
 - **Denormalizasiya:** `rating_avg`, `rating_count` zavod cədvəlində saxlanır (hər dəfə `AVG()` hesablanmır).
-- **Səhifələmə:** "Daha çox göstər" olan yerlərdə (xəbərlər, vakansiyalar, axtarış) **keyset (cursor) pagination** — OFFSET yox. Nömrəli səhifələmədə (kataloq) ümumi say cache-lənir.
+- **Səhifələmə:** "Daha çox göstər" olan yerlərdə (xəbərlər, vakansiyalar, axtarış) **keyset (cursor) pagination** — OFFSET yox. **İstisna — axtarış:** nəticələr relevantlığa görə sıralanır, bu sırada keyset cursor mənasızdır; ona görə kumulyativ `LIMIT n` (`?n`, ən çox 96) işlədilir, OFFSET yenə yoxdur. Nömrəli səhifələmədə (kataloq) ümumi say cache-lənir.
 - **Yalnız lazımi sütunlar:** kart üçün ayrıca yüngül sorğu (ad, tip, qısa təsvir, şəkil, reytinq) — tam profil yox. N+1 sorğu yoxdur (join / toplu sorğu).
 - **Bağlantı hovuzu:** `postgres` client, maks. ~10 bağlantı (shared hosting limiti).
 - **Yük testi:** realistik həcmdə seed (10 000 zavod, 300 000 məhsul, 50 000 vakansiya, 5 000 xəbər) ilə `EXPLAIN ANALYZE` və `autocannon` testi — hər əsas sorğu hədəfə uyğun olmalıdır. Bu seed 2-ci addımda yaradılır ki, yavaşlıq əvvəldən görünsün.
@@ -299,7 +299,9 @@ site_settings      key, value(jsonb)                       (header/footer, əlaq
 
 ### 9.7 Axtarış
 - Postgres full-text (`simple` konfiqurasiya + Azərbaycan hərflərinin normallaşdırılması: ə→e, ı→i, ş→s, ç→c, ğ→g, ö→o, ü→u) + `pg_trgm` oxşarlıq (səhv yazılışa dözümlü).
-- Tablar: 6 tip + Xəbərlər; hər tabda nəticə sayı.
+- Tablar: 6 tip + Xəbərlər (Figma sırası). **Tab sayı göstərilmir** (Figma-da say yoxdur, Figma seçildi); saylar yalnız default tab (nəticəsi olan ilk tip) və "Daha çox" düyməsi üçün hesablanır. Tab URL-də tipin lokal seqmentidir (`?q=agro&tab=fabrikler`), yanlış dəyər default taba düşür.
+- Nəticə səhifəsi `noindex, follow`-dur, canonical yoxdur; `/axtaris` robots.txt-də bağlanmır (Google `noindex`-i görməlidir).
+- "Daha çox nəticəyə bax" `?n=24` linkidir (12-12 artır, ən çox 96, JS-siz işləyir, `#n-13` anker-i ilə yeni kartlara aparır).
 - Hero-da canlı təkliflər (debounce 250 ms, maks. 6 nəticə, `/api/search/suggest`, qısa cache).
 - `pg_trgm` hostinqdə icazəli deyilsə: normallaşdırılmış sütun + `ILIKE` prefix indeksi (fallback).
 

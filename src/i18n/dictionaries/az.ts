@@ -60,8 +60,21 @@ export const az = {
     landingDescription: "{title}: Azərbaycanda istehsalçıların siyahısı, reytinqi və əlaqə məlumatları.",
     recommendedDescription: "Tövsiyə edilən zavod, fabrik və emalatxanalar: Premium və VIP paketli istehsalçılar.",
   },
+  search: {
+    title: "“{q}” — axtarış",
+    titleEmpty: "Axtarış",
+    description: "Zavod.az-da zavod, fabrik, sex və emalatxanalar üzrə axtarış nəticələri.",
+    heading: "“{q}” sözü üzrə axtarış nəticəsi",
+    headingEmpty: "Axtarış nəticəsi",
+    crumb: "Axtarış nəticəsi",
+    tabs: "Axtarış bölmələri",
+    results: "Nəticələr",
+    news: "Xəbərlər",
+    more: "Daha çox nəticəyə bax",
+    empty: "Axtarış nəticəsi tapılmadı",
+  },
   factory: {
-    sections: "Zavod bölmələri",
+    sections:"Zavod bölmələri",
     tabs: { about: "Haqqında", media: "Media", products: "Məhsullar", capabilities: "Texniki imkanlar", vacancies: "Vakansiyalar" },
     rate: "Qiymətləndir",
     rating: {

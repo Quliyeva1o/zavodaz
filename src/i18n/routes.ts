@@ -80,6 +80,23 @@ export function recommendedHref(lang: Locale): string {
   return href("catalog", lang, CATALOG_RECOMMENDED[lang]);
 }
 
+/** Search result tabs in Figma order (182:3162…); `news` is the "Xəbərlər" tab (its content arrives in step 5). */
+export const SEARCH_TABS = [...FACTORY_TYPES, "news"] as const;
+export type SearchTab = (typeof SEARCH_TABS)[number];
+
+/** Public `tab` value of a search tab: the type's catalog segment (`fabrikler`); news: the news segment. */
+export function searchTabSegment(tab: SearchTab, lang: Locale): string {
+  return tab === "news" ? staticRoutes.news[lang] : typeRoutes[tab][lang];
+}
+
+/** Search results page URL; `n` (results shown, 12 per step) is written only above the first step. */
+export function searchHref(lang: Locale, q: string, tab?: SearchTab | null, n?: number): string {
+  const query = [`q=${encodeURIComponent(q)}`];
+  if (tab) query.push(`tab=${searchTabSegment(tab, lang)}`);
+  if (n && n > 12) query.push(`n=${n}`);
+  return href("search", lang) + "?" + query.join("&");
+}
+
 /** Factory page tabs; the key is the internal segment (`/[lang]/factory/<slug>/<key>`). "about" is the factory URL itself. */
 export const FACTORY_TABS = ["about", "media", "products", "capabilities", "vacancies"] as const;
 export type FactoryTab = (typeof FACTORY_TABS)[number];
