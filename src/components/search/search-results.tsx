@@ -14,7 +14,7 @@ export function SearchResults({ lang, q, tab, items, n, total }: { lang: Locale;
   const hasMore = total > n && n < SEARCH_MAX;
   return (
     <>
-      <div data-figma="search-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 min-[1360px]:grid-cols-4">
+      <div data-figma="search-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 min-[85rem]:grid-cols-4">
         {items.map((item, i) => (
           <div key={item.id} id={`n-${i + 1}`} className="scroll-mt-4">
             <FactoryCard data={item} lang={lang} priority={i < 4} />

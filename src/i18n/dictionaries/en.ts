@@ -62,6 +62,17 @@ export const en: Dictionary = {
     landingDescription: "{title}: list of manufacturers in Azerbaijan with ratings and contact details.",
     recommendedDescription: "Recommended plants, factories and workshops: manufacturers with Premium and VIP plans.",
   },
+  home: {
+    title: "Industrial platform of Azerbaijan",
+    description: "Zavod.az: find and compare plants, factories, workshops, ateliers, complexes and agroparks in Azerbaijan and contact them.",
+    typeCards: "Production types",
+    searchLabel: "Search",
+    searchPlaceholder: "Plants, factories, etc...",
+    searchButton: "Search",
+    suggestions: "Search suggestions",
+    viewAll: "View all",
+    tariffs: "Paid plans",
+  },
   search: {
     title: "“{q}” — search",
     titleEmpty: "Search",

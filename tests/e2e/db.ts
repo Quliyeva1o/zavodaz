@@ -154,3 +154,23 @@ export async function clearSearchFixture() {
   await deleteSearchFixture();
   await invalidateCatalogCache();
 }
+
+// ---------- Home page: a factory type without published factories ----------
+
+/**
+ * Runs `fn` while no factory of `type` is published (they are set to "hidden" and put back in `finally`; the home cache is
+ * expired both times). The tests run one at a time, so nothing else reads the type meanwhile.
+ */
+export async function withTypeUnpublished(type: string, fn: () => Promise<void>) {
+  assertLocal();
+  const rows = await sql<{ id: string }[]>`select id from factories where type = ${type} and status = 'published'`;
+  const ids = rows.map((r) => r.id);
+  try {
+    if (ids.length) await sql`update factories set status = 'hidden' where id in ${sql(ids)}`;
+    await invalidateCatalogCache();
+    await fn();
+  } finally {
+    if (ids.length) await sql`update factories set status = 'published' where id in ${sql(ids)}`;
+    await invalidateCatalogCache();
+  }
+}

@@ -62,6 +62,17 @@ export const ru: Dictionary = {
     landingDescription: "{title}: список производителей Азербайджана с рейтингом и контактами.",
     recommendedDescription: "Рекомендуемые заводы, фабрики и мастерские: производители с пакетами Premium и VIP.",
   },
+  home: {
+    title: "Промышленная платформа Азербайджана",
+    description: "Zavod.az: находите и сравнивайте заводы, фабрики, цеха, мастерские, комбинаты и агропарки Азербайджана и связывайтесь с ними.",
+    typeCards: "Типы производств",
+    searchLabel: "Поиск",
+    searchPlaceholder: "Заводы, фабрики и др...",
+    searchButton: "Найти",
+    suggestions: "Подсказки поиска",
+    viewAll: "Смотреть все",
+    tariffs: "Платные тарифы",
+  },
   search: {
     title: "«{q}» — поиск",
     titleEmpty: "Поиск",

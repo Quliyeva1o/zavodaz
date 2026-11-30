@@ -11,7 +11,7 @@ import type { CatalogFilter, Dict, Dictionaries, FactoryCardData, FactoryType } 
  * Literal predicate (not a bound parameter): the partial indexes (`WHERE status = 'published'`) match
  * even under a generic prepared plan (the db client uses `prepare: true`).
  */
-const PUBLISHED = sql`${factories.status} = 'published'`;
+export const PUBLISHED = sql`${factories.status} = 'published'`;
 
 export type CatalogIds = { industryId: number | null; cityId: number | null; productTypeId: number | null; modelId: number | null };
 export type CatalogPage = { items: FactoryCardData[]; total: number; pageCount: number };
@@ -47,6 +47,25 @@ export type CardRow = {
   coverHeight: number | null;
 };
 
+/** Select list of a card (cover joined from `media`), shared by the catalog and the home page sections. */
+export const cardColumns = {
+  id: factories.id,
+  slug: factories.slug,
+  name: factories.name,
+  about: factories.about,
+  type: factories.type,
+  verified: factories.verified,
+  ratingAvg: factories.ratingAvg,
+  coverId: media.id,
+  coverVariants: media.variants,
+  coverBlur: media.blur,
+  coverWidth: media.width,
+  coverHeight: media.height,
+};
+
+/** Default order (user decision 2026-11-17): VIP → Premium → rest, verified first, newest first (factories_pub_default_idx). */
+export const DEFAULT_ORDER = [desc(factories.tariffRank), desc(factories.verified), desc(factories.createdAt), desc(factories.id)];
+
 export function toCardData(r: CardRow): FactoryCardData {
   return {
     id: r.id,
@@ -80,24 +99,11 @@ export async function buildCatalogQuery(db: AnyPgDb, f: CatalogFilter, ids: Cata
       ? [desc(factories.ratingAvg), desc(factories.ratingCount), desc(factories.id)]
       : f.sort === "rating_asc"
         ? [asc(factories.ratingAvg), desc(factories.ratingCount), desc(factories.id)]
-        : [desc(factories.tariffRank), desc(factories.verified), desc(factories.createdAt), desc(factories.id)];
+        : DEFAULT_ORDER;
 
   const [rows, [{ n: total }]] = await Promise.all([
     db
-      .select({
-        id: factories.id,
-        slug: factories.slug,
-        name: factories.name,
-        about: factories.about,
-        type: factories.type,
-        verified: factories.verified,
-        ratingAvg: factories.ratingAvg,
-        coverId: media.id,
-        coverVariants: media.variants,
-        coverBlur: media.blur,
-        coverWidth: media.width,
-        coverHeight: media.height,
-      })
+      .select(cardColumns)
       .from(factories)
       .leftJoin(media, eq(media.id, factories.coverId))
       .where(where)
