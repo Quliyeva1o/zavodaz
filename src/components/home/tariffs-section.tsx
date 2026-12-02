@@ -14,7 +14,7 @@ export async function TariffsSection({ lang }: { lang: Locale }) {
       <h2 id="home-tariffs-title" className="text-mob-h2 text-brand-950 lg:text-center lg:text-h2">
         {dict(lang).home.tariffs}
       </h2>
-      <div className="mt-4 flex flex-col gap-5 lg:mt-[50px] lg:flex-row">
+      <div data-figma="home-tariffs-cards" className="mt-4 flex flex-col gap-5 lg:mt-[50px] lg:flex-row">
         {plans.map((p) => (
           <TariffCard key={p.code} plan={p} lang={lang} joinHref={`/api/join?plan=${p.code}&lang=${lang}`} />
         ))}

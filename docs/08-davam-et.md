@@ -152,7 +152,7 @@ Plan yüngül formatdadır, nümunə üçün [07](07-addim-4-ana-axtaris-plan.md
 | 0: Figma export-ları (8 SVG, hero şəkli, 14 referens PNG) | ✅ | 3a664ce. Referenslər `design/.cache/figma-frames/<node>.png`-dədir (zipdə) |
 | 1: Axtarış mühərriki (az_norm, tsvector, trigram, keşlənmiş sorğular, perf:search) | ✅ review təmiz | 82d3f95 |
 | 2: Axtarış səhifəsi + `/api/search/suggest` | ✅ review təmiz, tam e2e 258/258 | cf483af |
-| 3: Ana səhifə | ⚠️ **kod yazılıb, YOXLANMAYIB** (WIP commit) | bu sənədlə birlikdəki commit |
+| 3: Ana səhifə | ✅ ev kompüterində tam yoxlanıldı, review təmiz (bax `task-3-report.md`) | 79fa378 |
 | 4: Figma yoxlaması, fixture, tam yoxlama | gözləyir | — |
 | Final review (opus) + düzəliş dalğası | gözləyir | — |
 
