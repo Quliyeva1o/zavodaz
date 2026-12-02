@@ -4,6 +4,8 @@ import type { ComponentProps } from "react";
 const base = "relative after:absolute after:inset-x-0 after:-inset-y-1 inline-flex items-center justify-center gap-1.5 rounded-[4px] px-2.5 text-body-md";
 const variants = {
   primary: "bg-brand-950 text-white hover:bg-brand-900 disabled:opacity-60",
+  // "Hamısına bax" (Figma 449:13540): brand-50 fill, text brand-950.
+  soft: "bg-brand-50 text-brand-950 hover:bg-brand-100",
 } as const;
 // Figma "Medium 40" (157:2344) and "Medium 36" (mobile 696:19857); "responsive" = 36 on mobile, 40 on desktop;
 // "lg" = the 48px form button (contact 153:4674, popup 244:9746: padding 8/10).

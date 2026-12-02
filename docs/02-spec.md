@@ -113,6 +113,7 @@ product_images     product_id, media_id, sort            (max 6)
 vacancies          id, factory_id, slug, title, city_id, salary, currency, employment_type,
                    published_at, expires_at, description, status
 applications       id, vacancy_id, first_name, last_name, email, phone, cv_media_id(private), created_at, deleted_at
+product_inquiries  id, product_id, factory_id, <Figma formasının sahələri>, created_at, deleted_at   (dizayner əlavəsi 2026-11-26, 8-ci addım)
 ratings            id, factory_id, score(1–5), voter_hash, created_at   (unique factory_id+voter_hash)
 media              id, kind(image|pdf|cv), path, variants(jsonb), width, height, blur, size, owner_user_id, is_private
 news               id, slug{az,en,ru}, title{…}, excerpt{…}, body{…}, cover_id, published_at, factory_id(nullable)
@@ -175,7 +176,7 @@ site_settings      key, value(jsonb)                       (header/footer, əlaq
 ### 6.2 Baza
 - **İndekslər:** filtr sütunlarına (`type`, `city_id`, `industry_id`, `product_type_id`, `status`), birləşmiş indeks `(status, type, rating_avg DESC, id)`, massivlər üçün GIN (`production_models`, `cooperation`), axtarış üçün GIN (`search_vector`) və trigram GIN (`name`).
 - **Denormalizasiya:** `rating_avg`, `rating_count` zavod cədvəlində saxlanır (hər dəfə `AVG()` hesablanmır).
-- **Səhifələmə:** "Daha çox göstər" olan yerlərdə (xəbərlər, vakansiyalar, axtarış) **keyset (cursor) pagination** — OFFSET yox. Nömrəli səhifələmədə (kataloq) ümumi say cache-lənir.
+- **Səhifələmə:** "Daha çox göstər" olan yerlərdə (xəbərlər, vakansiyalar, axtarış) **keyset (cursor) pagination** — OFFSET yox. **İstisna — axtarış:** nəticələr relevantlığa görə sıralanır, bu sırada keyset cursor mənasızdır; ona görə kumulyativ `LIMIT n` (`?n`, ən çox 96) işlədilir, OFFSET yenə yoxdur. Nömrəli səhifələmədə (kataloq) ümumi say cache-lənir.
 - **Yalnız lazımi sütunlar:** kart üçün ayrıca yüngül sorğu (ad, tip, qısa təsvir, şəkil, reytinq) — tam profil yox. N+1 sorğu yoxdur (join / toplu sorğu).
 - **Bağlantı hovuzu:** `postgres` client, maks. ~10 bağlantı (shared hosting limiti).
 - **Yük testi:** realistik həcmdə seed (10 000 zavod, 300 000 məhsul, 50 000 vakansiya, 5 000 xəbər) ilə `EXPLAIN ANALYZE` və `autocannon` testi — hər əsas sorğu hədəfə uyğun olmalıdır. Bu seed 2-ci addımda yaradılır ki, yavaşlıq əvvəldən görünsün.
@@ -279,6 +280,11 @@ site_settings      key, value(jsonb)                       (header/footer, əlaq
 ### 9.3 Məhsullar və vakansiyalar
 - CRUD (kabinet), silmə modalları, tarif limitinin serverdə yoxlanması → limit aşılanda "Tarifinizi dəyişin" modalı.
 - Vakansiya müraciəti (açıq səhifədə): ad, soyad, email, telefon, CV (PDF) → zavoda email (bildiriş ayarı açıqdırsa) + kabinetdə müraciətlər cədvəli (yüklə, seçib sil, səhifələmə).
+- **Dizayner əlavələri (2026-11-26), 8-ci addımda qurulur:**
+  - **Məhsul müraciəti:** məhsul səhifəsinin ikinci versiyası. Zavod ödənişli tarifdədirsə, "Müraciət et" düyməsi aktivdir və müraciət formasına aparır. Göndərilən müraciət `product_inquiries`-ə yazılır və kabinetə düşür. Pulsuz tarifdə düymə deaktivdir, altında tariflərə keçid var. Rate limit, spam qorunması və serverdə tarif yoxlaması əlaqə formasındakı kimidir.
+  - **Kabinetdə Məhsullar iki bölmədir:** "Məhsullar" və "Müraciətlər". Müraciətlər cədvəlində məhsulun kodu (məhsul səhifəsinə link) və müraciət edənin əlaqə məlumatları göstərilir.
+  - **Vakansiya müraciətləri:** cədvəlin üstündə vakansiya dropdown-u var. Default olaraq bütün müraciətlər görünür, hər vakansiyanın yanında müraciət sayı yazılır.
+  - Mobil versiyalar da var. 8-ci addımdan əvvəl Figma yenidən oxunur, çatışmayan mobil hallar dizaynerə bildirilir.
 
 ### 9.4 Reytinq
 - Hesabsız ziyarətçi qiymət verir (1–5). Bir zavoda bir səs: cookie-dəki anonim ID + IP hash (`voter_hash`); rate limit. Səs `rating_avg`/`rating_count`-u tranzaksiya ilə yeniləyir.
@@ -293,7 +299,9 @@ site_settings      key, value(jsonb)                       (header/footer, əlaq
 
 ### 9.7 Axtarış
 - Postgres full-text (`simple` konfiqurasiya + Azərbaycan hərflərinin normallaşdırılması: ə→e, ı→i, ş→s, ç→c, ğ→g, ö→o, ü→u) + `pg_trgm` oxşarlıq (səhv yazılışa dözümlü).
-- Tablar: 6 tip + Xəbərlər; hər tabda nəticə sayı.
+- Tablar: 6 tip + Xəbərlər (Figma sırası). **Tab sayı göstərilmir** (Figma-da say yoxdur, Figma seçildi); saylar yalnız default tab (nəticəsi olan ilk tip) və "Daha çox" düyməsi üçün hesablanır. Tab URL-də tipin lokal seqmentidir (`?q=agro&tab=fabrikler`), yanlış dəyər default taba düşür.
+- Nəticə səhifəsi `noindex, follow`-dur, canonical yoxdur; `/axtaris` robots.txt-də bağlanmır (Google `noindex`-i görməlidir).
+- "Daha çox nəticəyə bax" `?n=24` linkidir (12-12 artır, ən çox 96, JS-siz işləyir, `#n-13` anker-i ilə yeni kartlara aparır).
 - Hero-da canlı təkliflər (debounce 250 ms, maks. 6 nəticə, `/api/search/suggest`, qısa cache).
 - `pg_trgm` hostinqdə icazəli deyilsə: normallaşdırılmış sütun + `ILIKE` prefix indeksi (fallback).
 
@@ -375,7 +383,7 @@ Qayda: səhifə faylı (`app/...page.tsx`) yalnız `features/*`-dən sorğu və 
 | 5 | Xəbərlər (admin + səhifələr) + bannerlər | |
 | 6 | Qeydiyyat müraciəti → admin təsdiqi → ilk giriş → şifrə bərpası | |
 | 7 | Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten) | |
-| 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti + müraciətlər cədvəli | |
+| 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti + müraciətlər cədvəli (vakansiya dropdown-u ilə); məhsul müraciəti (məhsul səhifəsində düymə + forma, kabinetdə "Müraciətlər") | |
 | 9 | Tariflər, limitlər, ödəniş modulu (v1 əl ilə), statistika, cron email-lər | |
 | 10 | SEO yekun (sitemap, structured data yoxlaması, Search Console), Lighthouse, yük testi, canlıya keçid | zavod.az canlı |
 
@@ -393,6 +401,9 @@ Hər addımdan əvvəl: həmin səhifələrin Figma-sı yenidən oxunur, açıq 
 | Qeydiyyatda niyə yalnız 3 tip var (6 əvəzinə)? | 6 |
 | Fərdi URL zavod tərəfindən sərbəst seçilirmi? | 7 |
 | CV limiti (Figma-da 200 MB) — 10 MB olsun? | 8 |
+| Məhsul müraciəti: pulsuz tarifdə deaktiv düymə və tariflərə keçid hər ziyarətçiyə görünür, yoxsa yalnız zavod sahibinə? Ziyarətçinin hesabı yoxdur, tarifi zavod alır | 8 |
+| Məhsul müraciətində zavoda email bildirişi getsin? Hansı tariflərdə var (Premium, VİP), tarif kartlarına yazılsın? | 8 |
+| Müraciətlər cədvəlində silmə, yükləmə, səhifələmə vakansiya müraciətlərindəki kimidir? | 8 |
 | Premium vakansiya limiti: 3 yoxsa 50? | 9 |
 | Ödəniş provayderi | 9 |
 | Cloudflare istifadə edək? | 10 |

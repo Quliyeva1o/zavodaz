@@ -1,8 +1,11 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, serial, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, serial, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { Localized } from "@/i18n/config";
 import type { RichDoc } from "@/features/pages/types";
 import type { SocialKey } from "@/features/settings/links";
+
+/** Generated full-text column (drizzle/0007 az_norm + 0008); never written by the app. */
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -189,9 +192,14 @@ export const factories = pgTable(
     tariffRank: smallint("tariff_rank").notNull().default(0),
     ratingAvg: real("rating_avg").notNull().default(0),
     ratingCount: integer("rating_count").notNull().default(0),
+    /** Search (step 4): name A, legal name B, about C; letters folded with az_norm, 'simple' config (no stemming, any language). */
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', az_norm(name)), 'A') || setweight(to_tsvector('simple', az_norm(legal_name)), 'B') || setweight(to_tsvector('simple', az_norm(about)), 'C')`,
+    ),
     ...timestamps,
   },
   (t) => [
+    index("factories_search_gin").using("gin", t.searchVector).where(sql`${t.status} = 'published'`),
     // Default order (user decision 2026-11-17): VIP → Premium → rest, verified first, newest first.
     index("factories_pub_default_idx")
       .on(t.tariffRank.desc().nullsFirst(), t.verified.desc().nullsFirst(), t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst())
@@ -287,9 +295,14 @@ export const products = pgTable(
     /** Figma "Təsvir 0/400" (checked by the admin action). */
     description: text("description").notNull().default(""),
     status: contentStatus("status").notNull().default("draft"),
+    /** Search (step 4): name A, description C. */
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', az_norm(name)), 'A') || setweight(to_tsvector('simple', az_norm(description)), 'C')`,
+    ),
     ...timestamps,
   },
   (t) => [
+    index("products_search_gin").using("gin", t.searchVector).where(sql`${t.status} = 'published'`),
     // Factory "Məhsullar" tab and "Oxşar məhsullar": newest first. DESC columns NULLS FIRST to match ORDER BY … DESC.
     index("products_factory_list_idx").on(t.factoryId, t.status, t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst()),
   ],

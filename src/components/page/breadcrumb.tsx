@@ -11,7 +11,7 @@ export function Breadcrumb({ items, label }: { items: Crumb[]; label: string }) 
   return (
     <nav aria-label={label} className="flex min-h-[21px] flex-wrap items-center gap-2.5 text-body-sm">
       {items.map((c, i) => (
-        <span key={i} className={`flex items-center gap-2.5${i < items.length - 1 ? " max-lg:sr-only" : ""}`}>
+        <span key={i} className={`flex items-center gap-2.5${i < items.length - 1 ? " max-lg:sr-only max-lg:focus-within:not-sr-only" : ""}`}>
           {i > 0 && <Icon name="caret-right" size={18} />}
           {c.href ? (
             <a href={c.href} className="relative text-gray-500 before:absolute before:inset-x-0 before:-inset-y-3">

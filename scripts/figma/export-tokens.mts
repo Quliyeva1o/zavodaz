@@ -52,6 +52,10 @@ const TEXT_MAP: Record<string, string> = {
 const EXTRA_TEXT: TextToken[] = [
   // Figma 281:7007: the type-checkbox label is a 23px-high text box (Body Text/Medium 16/-0.16 has a 24px line)
   { token: "checkbox-label", figma: "Body Text/Medium|16|-0.16, line 23px (checkbox label)", fontSize: 16, lineHeightPx: 23, letterSpacing: -0.16, fontWeight: 400 },
+  // Home hero (step 4): raw text overrides, not Figma styles. 102:2206 — the search field instance is scaled (22.18 / 33.27, 555 wide);
+  // 669:18701 — the mobile type-card title.
+  { token: "hero-search", figma: "Home hero search field 102:2206, 22.18/33.27", fontSize: 22.18, lineHeightPx: 33.27, letterSpacing: -0.222, fontWeight: 400 },
+  { token: "mob-type-card", figma: "Mobile home hero type card 669:18701, 14/18.2", fontSize: 14, lineHeightPx: 18.2, letterSpacing: -0.28, fontWeight: 500 },
 ];
 
 const file = await getFile();

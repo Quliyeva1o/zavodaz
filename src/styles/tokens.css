@@ -202,4 +202,14 @@
   --text-checkbox-label--line-height: 23px;
   --text-checkbox-label--letter-spacing: -0.16px;
   --text-checkbox-label--font-weight: 400;
+  /* Home hero search field 102:2206, 22.18/33.27 */
+  --text-hero-search: 22.18px;
+  --text-hero-search--line-height: 33.27px;
+  --text-hero-search--letter-spacing: -0.222px;
+  --text-hero-search--font-weight: 400;
+  /* Mobile home hero type card 669:18701, 14/18.2 */
+  --text-mob-type-card: 14px;
+  --text-mob-type-card--line-height: 18.2px;
+  --text-mob-type-card--letter-spacing: -0.28px;
+  --text-mob-type-card--font-weight: 500;
 }

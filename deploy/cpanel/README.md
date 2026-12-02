@@ -53,6 +53,9 @@ Hesabdakı digər saytlara (marketinq.az, podcast.az, …) toxunulmur.
 Build 1 CPU-da bir neçə dəqiqə çəkir — yeniləmələri axşam/gecə et.
 
 ## Bilmək lazım olanlar
+- **0008 miqrasiyası (`search_vector` sütunları, `ALTER TABLE … ADD COLUMN … GENERATED ALWAYS … STORED`)** `factories` və `products`
+  cədvəllərini tam yenidən yazır, `ACCESS EXCLUSIVE` kilidi ilə (bütün oxuma/yazma dayanır) — böyük cədvəllərdə bir neçə saniyədən artıq
+  çəkə bilər. İlk `deploy.sh` icrasını (bu miqrasiyanı işlədəcək) trafikin ən az olduğu vaxta planlaşdır.
 - **Yüklənmiş şəkillər** `UPLOAD_DIR`-dədir (`app.js` default olaraq `~/zavod-app/shared/uploads` verir; başqa yer lazımdırsa app qovluğundan kənarda mütləq yol yaz, məs. `~/zavod-uploads`). Production-da bu dəyişən məcburidir. `deploy.sh` və `rollback.sh` bu qovluğu silmir və əvəz etmir; əl ilə də `releases/` altına qoyma. `deploy.sh`-dakı `~/zavod-public/media` symlink-i və `media.htaccess` `shared/uploads`-a işarə edir: `UPLOAD_DIR` köçürülsə, onlar da (symlink hədəfi və `.htaccess` surəti) birlikdə köçürülməlidir. `backup.sh` yalnız `shared/uploads`-u yedəkləyir, başqa yol seçsən yedəyi də ona uyğunlaşdır.
 - **Lüğət (şəhər, sahə, məhsul tipi, istehsalat modeli) tamamilə boşaldılsa**, növbəti `deploy.sh` seed-i onu yenidən doldurur (R6): boş lüğət səhv deyil, ilkin siyahı qayıdır. Qəsdən boş saxlamaq mümkün deyil; lazımsız yazıları ayrı-ayrı sil.
 - **Host body limiti**: `/api/admin/media` (örtük şəkli yükləmə) 8 MB faylı + multipart başlığını qəbul edir, və `?kind=pdf` ilə PDF kataloqlar 20 MB-dır; yəni LiteSpeed/Apache body limiti **≥ 20,1 MB** olmalıdır (`LimitRequestBody`, LiteSpeed "Max Request Body Size"; 8,1 MB limit PDF-lərə çatmır və 413 verir). İlk deploy-dan sonra admin paneldən bir real örtük şəkli və ~19 MB-lıq bir PDF kataloq yükləyib yoxla; 413 gəlirsə limiti qaldır.
@@ -90,3 +93,11 @@ JS/CSS ötürmə ölçüsünə ən çox təsir edən budur (brotli gzip-dən ~17
       ilk həftələrdə `rate_limits`-də limitə çatan `contact:%` açarlarını izlə, lazım olsa limiti artır.
 - [ ] `shared/.env`-də `SITE_NOINDEX`-i sil (və ya `0` et), `SITE_URL=https://zavod.az` yaz, sonra `deploy.sh` ilə yenidən build et
       (hər ikisi build zamanı oxunur); robots.txt-də `Disallow: /` və cavablarda `X-Robots-Tag: noindex` başlığı olmadığını yoxla.
+- [ ] Axtarış (`az_norm` SQL funksiyası, `to_tsvector('simple', …)`) `lower()`-ə əsaslanır, bu da verilənlər bazasının `LC_CTYPE`-ından
+      asılıdır: `select datctype from pg_database where datname = current_database();` ilə yoxla. `C` çıxarsa, kiril böyük hərflər
+      kiçilmir (rus adları axtarışda tapılmır) — dev `en_US.utf8`-dir. Hostinqin DB-si `C`-dirsə, ya DB-ni UTF-8 locale ilə yenidən
+      yarat, ya da `az_norm`-u ICU/`lower(…, 'und-x-icu')`-a keç.
+- [ ] `select exists (select 1 from pg_extension where extname = 'pg_trgm');` ilə yoxla ki, `pg_trgm` **doğrudan** quraşdırılıb (yalnız
+      0007 miqrasiyasının `CREATE EXTENSION IF NOT EXISTS` sətri kifayət etməyə bilər, hostinqin superuser icazəsi yoxdursa səssizcə
+      keçər). Yoxdursa `hasTrigram()` yanlış `true` qaytarmır (DB-dən birbaşa yoxlayır), amma trigram indeksi (`factories_name_trgm_idx`)
+      də yaranmayıb — səhv yazılış axtarışı seq scan-a düşər.

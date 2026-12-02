@@ -105,3 +105,72 @@ export async function clearCatalogFixture() {
   await deleteCatalogFixture();
   await invalidateCatalogCache();
 }
+
+// ---------- Search page fixture (slug prefix "e2e-sp-", own words "zqxpage" / "zqxonlyprod": the fixture factories never collide with other data) ----------
+
+/**
+ * "zqxpage": zavod by name, fabrik by its about text, 14 sex by name, emalatxana by a published product name; a hidden sex
+ * and a draft product stay out. "zqxonlyprod": only a published product of one fabrik (so the default tab is Fabriklər).
+ */
+export async function seedSearchFixture() {
+  assertLocal();
+  await deleteSearchFixture();
+  const at = (minute: number) => new Date(Date.UTC(2026, 0, 2, 12, minute));
+  const row = (slug: string, name: string, type: string, minute: number, about = `${name} haqqında`, status = "published") => ({
+    slug,
+    name,
+    about,
+    type,
+    status,
+    tariff_code: "standart",
+    tariff_rank: 0,
+    verified: false,
+    created_at: at(minute),
+  });
+  const rows = [
+    row("e2e-sp-zavod", "E2E Zqxpage Zavod", "zavod", 1),
+    row("e2e-sp-fabrik", "E2E Plain Fabrik", "fabrik", 2, "Burada zqxpage hazırlanır"),
+    row("e2e-sp-emalat", "E2E Plain Emalatxana", "emalatxana", 3),
+    row("e2e-sp-fabrik2", "E2E Plain Fabrik Two", "fabrik", 4),
+    row("e2e-sp-hidden", "E2E Zqxpage Hidden", "sex", 5, "gizli", "hidden"),
+    ...Array.from({ length: 14 }, (_, i) => row(`e2e-sp-sex-${String(i + 1).padStart(2, "0")}`, `E2E Zqxpage Sex ${i + 1}`, "sex", 10 + i)),
+  ];
+  const ids = await sql<{ id: string; slug: string }[]>`insert into factories ${sql(rows)} returning id, slug`;
+  const id = (slug: string) => ids.find((r) => r.slug === slug)!.id;
+  await sql`insert into products ${sql([
+    { factory_id: id("e2e-sp-emalat"), slug: "e2e-sp-p1", name: "Zqxpage Bolt", description: "", status: "published" },
+    { factory_id: id("e2e-sp-emalat"), slug: "e2e-sp-p2", name: "Zqxdraftonly Nut", description: "", status: "draft" },
+    { factory_id: id("e2e-sp-fabrik2"), slug: "e2e-sp-p3", name: "Zqxonlyprod Part", description: "", status: "published" },
+  ])}`;
+  await invalidateCatalogCache();
+}
+
+async function deleteSearchFixture() {
+  await sql`delete from factories where slug like 'e2e-sp-%'`; // products cascade
+}
+
+export async function clearSearchFixture() {
+  assertLocal();
+  await deleteSearchFixture();
+  await invalidateCatalogCache();
+}
+
+// ---------- Home page: a factory type without published factories ----------
+
+/**
+ * Runs `fn` while no factory of `type` is published (they are set to "hidden" and put back in `finally`; the home cache is
+ * expired both times). The tests run one at a time, so nothing else reads the type meanwhile.
+ */
+export async function withTypeUnpublished(type: string, fn: () => Promise<void>) {
+  assertLocal();
+  const rows = await sql<{ id: string }[]>`select id from factories where type = ${type} and status = 'published'`;
+  const ids = rows.map((r) => r.id);
+  try {
+    if (ids.length) await sql`update factories set status = 'hidden' where id in ${sql(ids)}`;
+    await invalidateCatalogCache();
+    await fn();
+  } finally {
+    if (ids.length) await sql`update factories set status = 'published' where id in ${sql(ids)}`;
+    await invalidateCatalogCache();
+  }
+}

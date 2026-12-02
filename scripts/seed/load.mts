@@ -7,6 +7,7 @@ import { dictCities, dictIndustries, dictProductionModels, dictProductTypes, fac
 import { COOPERATION, FACTORY_TYPES } from "../../src/features/catalog/types";
 import { seedDictionaries } from "./dictionaries-seed";
 import { assertLoadDb, mulberry32, withDatabase } from "./load-lib";
+import { factoryAbout, factoryName, productDescription, productName } from "./load-words";
 
 const BATCH = 1000;
 const THREE_YEARS_MS = 3 * 365 * 24 * 3600 * 1000;
@@ -59,11 +60,13 @@ for (let start = 0; start < total; start += BATCH) {
     const tr = rnd();
     const tariff = tr < 0.05 ? "vip" : tr < 0.15 ? "premium" : "standart";
     const sr = rnd();
+    const name = factoryName(rnd); // axtarış üçün real söz siyahısından (Azərbaycan hərfləri daxil), scripts/seed/load-words.ts
     rows.push({
       type: pick(FACTORY_TYPES),
       slug: `load-${i + 1}`,
-      name: `Yük zavodu ${i + 1}`,
-      about: `Yük testi üçün sınaq zavodu nömrə ${i + 1}.`,
+      name,
+      legalName: rnd() < 0.5 ? `${name} MMC` : "",
+      about: factoryAbout(rnd),
       cityId: pick(cityIds),
       industryId: pick(industryIds),
       productTypeId: pick(productTypeIds),
@@ -119,8 +122,8 @@ for (const f of pubFactories) {
     productRows.push({
       factoryId: f.id,
       slug: `mehsul-${k + 1}`,
-      name: `Məhsul ${k + 1} (${f.slug})`,
-      description: rnd() < 0.7 ? "Yük testi üçün sınaq məhsulu. ".repeat(1 + Math.floor(rnd() * 5)) : "",
+      name: productName(rnd, k + 1),
+      description: rnd() < 0.7 ? productDescription(rnd) : "",
       status: statusOf(),
       createdAt: new Date(now - Math.floor(rnd() * THREE_YEARS_MS)),
     });

@@ -11,7 +11,7 @@ import type { CatalogFilter, Dict, Dictionaries, FactoryCardData, FactoryType } 
  * Literal predicate (not a bound parameter): the partial indexes (`WHERE status = 'published'`) match
  * even under a generic prepared plan (the db client uses `prepare: true`).
  */
-const PUBLISHED = sql`${factories.status} = 'published'`;
+export const PUBLISHED = sql`${factories.status} = 'published'`;
 
 export type CatalogIds = { industryId: number | null; cityId: number | null; productTypeId: number | null; modelId: number | null };
 export type CatalogPage = { items: FactoryCardData[]; total: number; pageCount: number };
@@ -31,6 +31,57 @@ export function resolveCatalogIds(f: CatalogFilter, d: Dictionaries): CatalogIds
   return ids as CatalogIds;
 }
 
+/** The columns of a catalog card (with the cover joined as `media`); shared with the search (features/search). */
+export type CardRow = {
+  id: string;
+  slug: string;
+  name: string;
+  about: string;
+  type: FactoryType;
+  verified: boolean;
+  ratingAvg: number | string;
+  coverId: string | null;
+  coverVariants: number[] | null;
+  coverBlur: string | null;
+  coverWidth: number | null;
+  coverHeight: number | null;
+};
+
+/** Select list of a card (cover joined from `media`), shared by the catalog and the home page sections. */
+export const cardColumns = {
+  id: factories.id,
+  slug: factories.slug,
+  name: factories.name,
+  about: factories.about,
+  type: factories.type,
+  verified: factories.verified,
+  ratingAvg: factories.ratingAvg,
+  coverId: media.id,
+  coverVariants: media.variants,
+  coverBlur: media.blur,
+  coverWidth: media.width,
+  coverHeight: media.height,
+};
+
+/** Default order (user decision 2026-11-17): VIP → Premium → rest, verified first, newest first (factories_pub_default_idx). */
+export const DEFAULT_ORDER = [desc(factories.tariffRank), desc(factories.verified), desc(factories.createdAt), desc(factories.id)];
+
+export function toCardData(r: CardRow): FactoryCardData {
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    about: r.about,
+    type: r.type,
+    verified: r.verified,
+    ratingAvg: Number(r.ratingAvg),
+    cover:
+      r.coverId !== null
+        ? { id: r.coverId, variants: r.coverVariants!, blur: r.coverBlur!, width: r.coverWidth!, height: r.coverHeight! }
+        : null,
+  };
+}
+
 export async function buildCatalogQuery(db: AnyPgDb, f: CatalogFilter, ids: CatalogIds): Promise<CatalogPage> {
   const where = and(
     PUBLISHED,
@@ -48,24 +99,11 @@ export async function buildCatalogQuery(db: AnyPgDb, f: CatalogFilter, ids: Cata
       ? [desc(factories.ratingAvg), desc(factories.ratingCount), desc(factories.id)]
       : f.sort === "rating_asc"
         ? [asc(factories.ratingAvg), desc(factories.ratingCount), desc(factories.id)]
-        : [desc(factories.tariffRank), desc(factories.verified), desc(factories.createdAt), desc(factories.id)];
+        : DEFAULT_ORDER;
 
   const [rows, [{ n: total }]] = await Promise.all([
     db
-      .select({
-        id: factories.id,
-        slug: factories.slug,
-        name: factories.name,
-        about: factories.about,
-        type: factories.type,
-        verified: factories.verified,
-        ratingAvg: factories.ratingAvg,
-        coverId: media.id,
-        coverVariants: media.variants,
-        coverBlur: media.blur,
-        coverWidth: media.width,
-        coverHeight: media.height,
-      })
+      .select(cardColumns)
       .from(factories)
       .leftJoin(media, eq(media.id, factories.coverId))
       .where(where)
@@ -75,19 +113,7 @@ export async function buildCatalogQuery(db: AnyPgDb, f: CatalogFilter, ids: Cata
     db.select({ n: count() }).from(factories).where(where),
   ]);
 
-  const items: FactoryCardData[] = rows.map((r) => ({
-    id: r.id,
-    slug: r.slug,
-    name: r.name,
-    about: r.about,
-    type: r.type,
-    verified: r.verified,
-    ratingAvg: Number(r.ratingAvg),
-    cover:
-      r.coverId !== null
-        ? { id: r.coverId, variants: r.coverVariants!, blur: r.coverBlur!, width: r.coverWidth!, height: r.coverHeight! }
-        : null,
-  }));
+  const items = rows.map(toCardData);
   const n = Number(total);
   return { items, total: n, pageCount: Math.ceil(n / PAGE_SIZE) };
 }

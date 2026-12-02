@@ -67,13 +67,23 @@ export async function loadCachedFile(): Promise<FigmaFile> {
   return JSON.parse(await readFile(CACHE, "utf8")) as FigmaFile;
 }
 
+/**
+ * Via the whole file (`getFile`), not `/files/:key/nodes`: that endpoint has its own edge cache and can
+ * return a stale `absoluteBoundingBox` for a container frame's own box (children inside it are still
+ * correct, only the frame's own x/y/height lags) — seen on 153:4374 (Əlaqə), off by exactly its missing
+ * top gap. The whole-file blob doesn't have this staleness.
+ */
 export async function getNodes(ids: string[]) {
-  const res = await figma<{ nodes: Record<string, { document: FigmaNode } | null> }>(
-    `/files/${FILE_KEY}/nodes?ids=${encodeURIComponent(ids.join(","))}`,
-  );
-  const missing = ids.filter((id) => !res.nodes[id]);
+  const file = await getFile();
+  const out: Record<string, { document: FigmaNode }> = {};
+  const missing: string[] = [];
+  for (const id of ids) {
+    const node = findNode(file.document, id);
+    if (node) out[id] = { document: node };
+    else missing.push(id);
+  }
   if (missing.length) throw new Error(`Figma nodes not found (renamed or deleted?): ${missing.join(", ")}`);
-  return res.nodes as Record<string, { document: FigmaNode }>;
+  return out;
 }
 
 export async function exportImages(ids: string[], opts: { format: "png" | "svg"; scale?: number }) {

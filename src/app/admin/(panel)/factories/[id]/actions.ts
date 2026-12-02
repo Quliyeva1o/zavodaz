@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { factories, factoryCertificates, factoryFiles, factoryImages, productImages, products } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
-import { factoryTag, invalidateTags, REDIRECTS_TAG } from "@/lib/cache/tags";
+import { FACTORIES_TAG, factoryTag, invalidateTags, REDIRECTS_TAG } from "@/lib/cache/tags";
 import { uploadUsable } from "@/features/factory/admin-content-db";
 import { MAX_FACTORY_IMAGES, MAX_PRODUCT_IMAGES, moveItem, parseProduct, parseTitle, type ProductRaw } from "@/features/factory/content-admin";
 import { deleteImage } from "@/features/media/store";
@@ -185,14 +185,15 @@ export async function saveProduct(_prev: ContentState, form: FormData): Promise<
     const [f] = await db.select({ id: factories.id }).from(factories).where(eq(factories.id, factoryId));
     if (!f) return { error: "Zavod tapılmadı", values };
     const [created] = await db.insert(products).values({ ...row, factoryId }).returning({ id: products.id });
-    await invalidateTags([factoryTag(factoryId)]);
+    await invalidateTags([factoryTag(factoryId), FACTORIES_TAG]);
     redirect(`/admin/factories/${factoryId}/products/${created.id}?saved=1`);
   }
   const [before] = await db.select({ slug: products.slug }).from(products).where(and(eq(products.id, productId), eq(products.factoryId, factoryId)));
   const updated = await db.update(products).set(row).where(and(eq(products.id, productId), eq(products.factoryId, factoryId))).returning({ id: products.id });
   if (updated.length === 0) return { error: "Məhsul tapılmadı", values };
   // A new slug makes the proxy's cached "code → slug" answers stale; REDIRECTS_TAG also clears that LRU in the other processes.
-  await invalidateTags([factoryTag(factoryId), ...(before && before.slug !== row.slug ? [REDIRECTS_TAG] : [])]);
+  // FACTORIES_TAG: the product's name/description/status feeds the search index (search-sql.ts branch 3).
+  await invalidateTags([factoryTag(factoryId), FACTORIES_TAG, ...(before && before.slug !== row.slug ? [REDIRECTS_TAG] : [])]);
   return { ok: true, values: { name: row.name, description: row.description, status: row.status } };
 }
 
@@ -213,7 +214,7 @@ export async function deleteProduct(form: FormData): Promise<void> {
   });
   if (mediaIds === null) return;
   await dropMedia(mediaIds);
-  await invalidateTags([factoryTag(factoryId)]);
+  await invalidateTags([factoryTag(factoryId), FACTORIES_TAG]);
   redirect(`/admin/factories/${factoryId}/products?deleted=1`);
 }
 

@@ -33,7 +33,9 @@ export type IconName =
   | "star-outline"
   | "play"
   | "file-pdf"
-  | "download-simple";
+  | "download-simple"
+  // Home hero search field (step 4): MagnifyingGlass 24×24 component, exported from the Figma UI; drawn white with CSS `invert`.
+  | "magnifying-glass";
 export type SocialName = "facebook" | "instagram" | "linkedin" | "x" | "youtube" | "tiktok";
 
 export function Icon({ name, size, className }: { name: IconName; size: number; className?: string }) {

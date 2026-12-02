@@ -169,14 +169,14 @@ export default async function FactoryRoute({ params, searchParams }: Props) {
       const page = parsePageParam(sp.page);
       const list = await vacanciesUpTo(factory.id, page);
       if (!list) notFound();
-      body = <VacanciesTab lang={lang} factory={factory} list={list} page={page} />;
+      body = <VacanciesTab lang={lang} factory={factory} list={list} page={page} preview={preview} />;
       break;
     }
     case "products": {
       const page = parsePageParam(sp.page);
       const list = await getFactoryProducts(factory.id, page);
       if (page > Math.max(list.pageCount, 1)) notFound();
-      body = <ProductsTab lang={lang} factory={factory} list={list} page={page} />;
+      body = <ProductsTab lang={lang} factory={factory} list={list} page={page} preview={preview} />;
       break;
     }
   }

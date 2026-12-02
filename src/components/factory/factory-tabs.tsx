@@ -147,11 +147,13 @@ export function VacanciesTab({
   factory: f,
   list,
   page,
+  preview,
 }: {
   lang: Locale;
   factory: FactoryPage;
   list: Paged<Vacancy>;
   page: number;
+  preview?: boolean;
 }) {
   const t = dict(lang).factory;
   if (list.items.length === 0) return <Empty>{t.noVacancies}</Empty>;
@@ -165,7 +167,7 @@ export function VacanciesTab({
       </div>
       {page < list.pageCount && (
         <a
-          href={`${factoryHref(f.slug, lang, "vacancies")}?page=${page + 1}`}
+          href={`${factoryHref(f.slug, lang, "vacancies")}?page=${page + 1}${preview ? "&preview=1" : ""}`}
           className="relative flex h-10 items-center justify-center rounded-[4px] border border-gray-200 px-2.5 text-body-md text-brand-950 after:absolute after:inset-x-0 after:-inset-y-1"
         >
           {t.more}

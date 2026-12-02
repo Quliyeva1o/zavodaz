@@ -487,6 +487,82 @@
     "relayoutReason": "Mob/Filtr 761:22772: köhnə \"Dropdown Item\" instance-larında (761:22781…761:22783) mətn çərçivəsi Frame 7 hələ köhnə 12/10 padding-dədir, instance-ın padding-i 0-dır; relayout 3 seçim mətni −12/−10px yerinə qoyur (1056:* instance-ları artıq düzgündür)"
   },
   {
+    "name": "search-results",
+    "bp": "desktop",
+    "node": "178:2587",
+    "path": "/axtaris?q=Lorem&tab=zavodlar",
+    "selector": "[data-figma=search]",
+    "aliases": {
+      "“Agro Trade” sözü üzrə axtarış nəticəsi": "“Lorem” sözü üzrə axtarış nəticəsi",
+      "KOMBİNAT": "Kombinat",
+      "fabrİk": "Fabrik",
+      "AQROPARK": "Aqropark",
+      "emalatxana": "Emalatxana",
+      "SEX": "Sex"
+    },
+    "aliasReason": "Başlıq: hədəf \"Lorem\" sorğusu ilə çəkilir, Figma nümunə sözü \"Agro Trade\" (R-un davamı, Tapşırıq 2-dəki plan qeydi). Kart tip yazısı: DOM-da lüğət sözü (\"Fabrik\"), böyük hərf CSS uppercase ilə (R2); Figma mətni qarışıq yazılıb (\"fabrİk\", \"emalatxana\", \"KOMBİNAT\")",
+    "ignore": ["Zavodlar", "Fabriklər", "Sexlər", "Emalatxanalar", "Kombinatlar", "Aqroparklar", "Xəbərlər"],
+    "ignoreReason": "Tab mətnləri: 1-ci sırada (Zavodlar/Fabriklər) ±1px-ə yaxın (Δy -1.09, kəsrli hündürlüyün yuvarlaqlaşması, 44px pill), sağa doğru hər tab üçün bir az da artaraq (Δx -0.89 → -4.5) — seqmentləşdirilmiş tək sıra pill-də Chrome-un hərf irəliləmə ölçmələri Figma-dan sub-piksel fərqlidir (hər pill eni mətnə görə, fərq toplanır); vizual fərq pixelmatch-la yoxlanılır"
+  },
+  {
+    "name": "search-empty",
+    "bp": "desktop",
+    "node": "182:7988",
+    "path": "/axtaris?q=zzqxx",
+    "selector": "[data-figma=search]",
+    "aliases": {
+      "“Agro Trade” sözü üzrə axtarış nəticəsi": "“zzqxx” sözü üzrə axtarış nəticəsi"
+    },
+    "aliasReason": "Başlıq: hədəf boş nəticə üçün uydurma sorğu sözü ilə çəkilir, Figma nümunə sözü \"Agro Trade\"",
+    "ignore": ["Zavodlar", "Fabriklər", "Sexlər", "Emalatxanalar", "Kombinatlar", "Aqroparklar", "Xəbərlər", "Axtarış nəticəsi tapılmadı"],
+    "ignoreReason": "Tab mətnləri: search-results hədəfindəki eyni sub-piksel fərq (bax orada). \"Axtarış nəticəsi tapılmadı\": Figma-da mətn qutusu sütunun tam eni (1320), textAlignHorizontal=CENTER ilə daxildən ortalanır; saytda flex `items-center` mətni öz enində (dar) ortalayır — hər ikisi vizual olaraq eyni yerdədir (brauzerdə yoxlanıldı), fərq yalnız qutunun ölçmə üsulundadır"
+  },
+  {
+    "name": "search-results",
+    "bp": "mobile",
+    "node": "714:21252",
+    "union": ["714:21255"],
+    "unionReason": "Figma-da \"Mob/Home page\" mockup başlığı (714:21243) və breadcrumb (714:21252) bir qardaş çərçivədədir (714:21242); saytda bu mockup yoxdur (əsl header ayrı, qlobal komponentdir) — hədəf breadcrumb (714:21252) + məzmun (714:21255) çərçivələrinin ortaq qutusudur, mockup başlığı kənarda qalır",
+    "path": "/axtaris?q=Lorem&tab=zavodlar",
+    "selector": "[data-figma=search]",
+    "crop": 609,
+    "cropReason": "Mobil Figma 8 nümunə kart göstərir, sayt eyni URL-də 12 kart verir (desktop ilə eyni n=12) — aşağı hissə (qalan kartlar, \"Daha çox\" düyməsi) müqayisə oluna bilməz. Yuxarı 609px: başlıq, tab sırası, ilk kart",
+    "aliases": {
+      "“Agro Trade” sözü üzrə axtarış nəticəsi": "“Lorem” sözü üzrə axtarış nəticəsi",
+      "KOMBİNAT": "Kombinat",
+      "fabrİk": "Fabrik",
+      "AQROPARK": "Aqropark",
+      "emalatxana": "Emalatxana",
+      "SEX": "Sex",
+      "ZAVOD": "Zavod",
+      "Lorem ipsum dolor sit amet, consectetur...": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor..."
+    },
+    "aliasReason": "Başlıq: hədəf \"Lorem\" sorğusu ilə çəkilir, Figma nümunə sözü \"Agro Trade\". Kart tip yazısı: DOM-da lüğət sözü (\"Fabrik\"), böyük hərf CSS uppercase ilə (R2); Figma mətni qarışıq yazılıb (\"fabrİk\", \"emalatxana\", \"KOMBİNAT\", bu kartda həm də \"ZAVOD\"). Kart təsviri: mobil Figma kartı daha qısa kəsilmiş nümunə göstərir (catalog-top-dakı eyni hal, R17)",
+    "ignore": ["Sexlər"],
+    "ignoreReason": "\"Sexlər\" tab-ı: sub-piksel hərf irəliləmə fərqi (Chrome vs Figma), Δx -9.66 — qonşu tab-lar (Zavodlar, Fabriklər) və 2-ci/3-cü sıralar (Emalatxanalar…Xəbərlər) dəqiq uyğundur, bu, yalnız bu sözün hərf kombinasiyasına aid fərdi render fərqidir",
+    "maxDiff": 3.2,
+    "maxDiffReason": "Uzun lorem mətni: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi), mətn yerləri visual:geometry ilə ±1px yoxlanılır; ikon/rəng/boşluq fərqi yoxdur"
+  },
+  {
+    "name": "search-empty",
+    "bp": "mobile",
+    "node": "715:22124",
+    "union": ["715:22127"],
+    "unionReason": "Figma-da \"Mob/Home page\" mockup başlığı (715:22115) və breadcrumb (715:22124) bir qardaş çərçivədədir (715:22114); saytda bu mockup yoxdur — hədəf breadcrumb (715:22124) + məzmun (715:22127) çərçivələrinin ortaq qutusudur",
+    "path": "/axtaris?q=zzqxx",
+    "selector": "[data-figma=search]",
+    "crop": 166,
+    "cropReason": "Figma-nın bu boş-hal mockup-ında tab sırası köhnəlmişdir: yalnız 5 tab göstərir (Zavodlar, Fabriklər, Sexlər, Emalatxanalar, Xəbərlər — Kombinatlar və Aqroparklar yoxdur), search-results hədəfindəki (və desktop boş-halın) tam 7-tab versiyasından fərqli — Figma-nın öz uyğunsuzluğu. Nəticədə bu node 46px qısadır, ikinci sıradan (Emalatxanalar/Xəbərlər) aşağı hər şeyin mövqeyi etibarsızdır. Yuxarı 166px: başlıq + tab-ın 1-ci sırası (Zavodlar/Fabriklər/Sexlər) — bunlar hər iki tərəfdə eynidir",
+    "aliases": {
+      "“Agro Trade” sözü üzrə axtarış nəticəsi": "“zzqxx” sözü üzrə axtarış nəticəsi"
+    },
+    "aliasReason": "Başlıq: hədəf boş nəticə üçün uydurma sorğu sözü ilə çəkilir, Figma nümunə sözü \"Agro Trade\"",
+    "ignore": ["Sexlər"],
+    "ignoreReason": "search-results (mobil) hədəfindəki eyni sub-piksel hərf irəliləmə fərqi (Δx -9.66), bax orada",
+    "maxDiff": 5.3,
+    "maxDiffReason": "Kiçik hədəf, mətn payı böyükdür: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi), mətn yerləri visual:geometry ilə ±1px yoxlanılır; ikon/rəng/boşluq fərqi yoxdur"
+  },
+  {
     "name": "factory-crumbs",
     "bp": "desktop",
     "node": "312:11603",
@@ -856,5 +932,162 @@
     },
     "maxDiff": 5.7,
     "maxDiffReason": "Kiçik dialoqda mətn payı böyükdür: mətn rasterizasiyası (Figma vs Chrome, subpiksel qlif mövqeyi); mətn yerləri visual:geometry ilə ±1px"
+  },
+  {
+    "name": "home-hero",
+    "bp": "desktop",
+    "node": "38:1042",
+    "union": ["102:2063"],
+    "unionReason": "Figma-da 38:1043 özü 60px kənar boşluqla tam 1440 enindədir (ev səhifəsinin bütün bölmələri kimi); saytda [data-figma=home-hero] artıq <main>-in daxilindədir (container-site boşluğu bir dəfə tətbiq olunur) — hədəf tip kartları (38:1042) + foto (102:2063) çərçivələrinin ortaq qutusudur (1320 en, Figma-nın öz kənar boşluğu xaric)",
+    "path": "/",
+    "selector": "[data-figma=home-hero]",
+    "ignore": ["Zavodlar, fabriklər və s..."],
+    "ignoreReason": "Axtarış sahəsinin placeholder-i ::placeholder-dədir, DOM mətni deyil (R11)",
+    "maxDiff": 3.3,
+    "maxDiffReason": "Uzun başlıq mətni: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi), mətn yerləri visual:geometry ilə ±1px yoxlanılır; ikon/rəng/boşluq fərqi yoxdur"
+  },
+  {
+    "name": "home-recommended",
+    "bp": "desktop",
+    "node": "449:13538",
+    "union": ["449:13541"],
+    "unionReason": "home-hero hədəfindəki eyni səbəb: Figma-nın öz 60px kənar boşluğu xaric edilir, hədəf başlıq+düymə sırası (449:13538) + kart qridi (449:13541) ortaq qutusudur",
+    "path": "/",
+    "selector": "[data-figma=home-recommended]",
+    "crop": 54,
+    "cropReason": "Kartların tip ardıcıllığı Figma-nın bu mockup-ında kataloqun öz \"recommended\" mockup-ından fərqlidir (aşağıdakı ignoreReason-a bax) — piksel müqayisəsi fərqli şəkil/mətn düzülüşünə görə mənasızdır (pixelmatch ~29%). Yalnız başlıq+düymə sırası (54px) müqayisə olunur; kartların özü eyni komponentlə artıq yaşıl olan kataloqun \"recommended\" hədəfində yoxlanılır",
+    "aliases": {
+      "Tövsiyyə edilənlər": "Tövsiyə edilənlər"
+    },
+    "aliasReason": "Figma yazı xətası \"Tövsiyyə\" → \"Tövsiyə\" (R17)",
+    "ignore": ["SEX", "Zavod", "KOMBİNAT", "AQROPARK", "emalatxana", "fabrİk"],
+    "ignoreReason": "Bu bölmədə (\"Tövsiyə edilənlər\") kartların tip ardıcıllığı sayt üçün vahid mənbədən gəlir (DEFAULT_ORDER, kataloqun \"recommended\" hədəfi ilə eyni, artıq yaşıl) — Figma-nın bu ev-səhifəsi mockup-ı həmin kartları BAŞQA sırada (SEX, Zavod, …) düzüb, kataloqun öz \"recommended\" mockup-ından fərqli (Figma-nın öz uyğunsuzluğu)"
+  },
+  {
+    "name": "home-zavodlar",
+    "bp": "desktop",
+    "node": "29:684",
+    "union": ["29:719"],
+    "unionReason": "home-hero hədəfindəki eyni səbəb: Figma-nın öz 60px kənar boşluğu xaric edilir, hədəf başlıq+düymə sırası (29:684) + kart qridi (29:719) ortaq qutusudur",
+    "path": "/",
+    "selector": "[data-figma=home-zavod]",
+    "aliases": {
+      "ZAVOD": "Zavod"
+    },
+    "aliasReason": "Kart tip yazısı: DOM-da lüğət sözü, böyük hərf CSS uppercase ilə (R2); Figma mətni qarışıq yazılıb"
+  },
+  {
+    "name": "home-tariffs",
+    "bp": "desktop",
+    "node": "44:1121",
+    "path": "/",
+    "selector": "[data-figma=home-tariffs-cards]",
+    "selectorReason": "\"Ödənişli Tariflər\" başlığı Figma-da tam 1440 enində, mərkəzə hizalanmış mətn qutusudur (kənar boşluqdan asılı deyil, R2-dəki \"Axtarış nəticəsi tapılmadı\" ilə eyni hal) — kartlar qutusu (44:1121, 1320 en) ilə eyni kökdə (unionBox) müqayisə oluna bilmir, birlikdə 1440 verir. Buna görə hədəf birbaşa kartlar div-inə (yeni `data-figma=home-tariffs-cards`, tariffs-section.tsx) yönəldi; başlıq bu hədəfdə yoxlanılmır — mətni sadədir, dəyişməz, əl ilə brauzerdə təsdiqlənib",
+    "refOffset": [30, 14],
+    "refOffsetReason": "Kartların kölgəsi (DROP_SHADOW 0/16/40) Figma export-unu çərçivədən kənara çıxarır (1380×573, node 1320×559): kölgə şəffaflıq həddi ilə tapılan real tərtibat 28,14-dən başlayır"
+  },
+  {
+    "name": "home-contact",
+    "bp": "desktop",
+    "node": "560:15615",
+    "union": ["560:15661"],
+    "unionReason": "home-hero hədəfindəki eyni səbəb: Figma-nın öz 60px kənar boşluğu xaric edilir, hədəf məlumat sütunu (560:15615) + forma (560:15661) ortaq qutusudur",
+    "path": "/",
+    "selector": "[data-figma=home-contact]",
+    "aliases": {
+      "Movzu": "Mövzu",
+      "Mesajınızı bizə göndərin və Zavod.az administratoru sizə tezliklə geri dönüş edəcək. Fabrik.az ilə telefon, e-mail və ya sosial media ilə də əlaqə saxlaya bilərsiz.": "Mesajınızı bizə göndərin və Zavod.az administratoru sizə tezliklə geri dönüş edəcək. Zavod.az ilə telefon, e-mail və ya sosial media ilə də əlaqə saxlaya bilərsiz.",
+      "+994 00 000 00 00": "+994 000 00 00"
+    },
+    "aliasReason": "contact hədəfindəki eyni alias-lar (bax orada) — eyni ContactSection komponenti",
+    "ignore": ["Type here...", "Mesajınızı daxil edin", "0/200", "Müraciət et"],
+    "ignoreReason": "contact hədəfindəki eyni ignore-lar (bax orada)"
+  },
+  {
+    "name": "home-hero",
+    "bp": "mobile",
+    "node": "669:18661",
+    "union": ["669:18699", "1056:42718", "669:18772"],
+    "unionReason": "Figma-da \"Mob/Home page\" mockup başlığı (682:20686) hero foto (669:18660) və tip kartları (669:18698) ilə bir qardaş çərçivədədir (669:18835), hər ikisi özü tam 320 enindədir (daxili 16px boşluqla) — saytda bu mockup yoxdur və [data-figma=home-hero] artıq <main>-in daxilindədir. Foto əsli fon şəkli kimi kənara daşır (CSS `-mx-4`, Figma-da da belədir), mətn daşımır; hədəf yalnız mətn daşıyan hissələrin (başlıq+axtarış 669:18661, 3 tip kartı sırası) ortaq qutusudur (288 en)",
+    "path": "/",
+    "selector": "[data-figma=home-hero]",
+    "crop": 560,
+    "cropReason": "Hədəfin kökü (669:18661, başlıq+axtarış) öz valideynindəki (669:18660) 24px yuxarı padding-dən sonra başlayır; saytda isə [data-figma=home-hero] elə bu valideynin özüdür (bütöv bölmə), ona görə sayt tərəfi 24-25px daha hündür ölçülür (bütün mətnlərin Y-i də eyni qədər sürüşür — struktur fərqi, Figma səhvi deyil). `crop` ölçü yoxlamasını hər iki tərəfdən eyni ədədə endirir ki, bu sabit fərq `size`-ı FAIL etməsin",
+    "ignore": ["Zavodlar, fabriklər...", "Azərbaycanın sənaye platforması", "Axtar", "Zavodlar", "Fabriklər", "Sexlər", "Emalatxanalar", "Kombinatlar", "Aqroparklar"],
+    "ignoreReason": "Yuxarıdakı struktur fərqi (cropReason) bu bölmədəki HƏR mətni eyni 24-25px sabit miqdarda sürüşdürür (±1px dəqiqliklə yoxlana bilmir) — vizual fərq yoxdur, `visual:compare` (piksel, aşağıda) bu hədəfi düzgün kök ilə (manual export: design/reference/mobile/home-hero.png, 669:18660-ın öz üst kənarından) tam yoxlayır",
+    "minTexts": 0,
+    "maxDiff": 4.2,
+    "maxDiffReason": "Uzun başlıq mətni: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi); ikon/rəng/boşluq fərqi yoxdur"
+  },
+  {
+    "name": "home-recommended",
+    "bp": "mobile",
+    "node": "682:19620",
+    "union": ["682:19621", "682:19622"],
+    "unionReason": "home-hero (mobil) hədəfindəki eyni səbəb: Figma-nın öz 16px kənar boşluğu xaric edilir, hədəf başlıq (682:19620) + düymə (682:19621) + kart sırası (682:19622) ortaq qutusudur",
+    "crop": 94,
+    "cropReason": "Kartların tip ardıcıllığı Figma-nın bu mockup-ında kataloqun öz \"recommended\" mockup-ından fərqlidir (aşağıdakı ignoreReason-a bax) — piksel müqayisəsi fərqli şəkil/mətn düzülüşünə görə mənasızdır. Yalnız başlıq+düymə sırası (94px) müqayisə olunur; kartların özü eyni komponentlə artıq yaşıl olan kataloqun \"recommended\" hədəfində yoxlanılır",
+    "path": "/",
+    "selector": "[data-figma=home-recommended]",
+    "aliases": {
+      "Tövsiyyə edilənlər": "Tövsiyə edilənlər"
+    },
+    "aliasReason": "Figma yazı xətası \"Tövsiyyə\" → \"Tövsiyə\" (R17)",
+    "ignore": ["SEX", "Zavod", "ZAVOD", "KOMBİNAT", "AQROPARK", "emalatxana", "fabrİk"],
+    "ignoreReason": "home-recommended (desktop) hədəfindəki eyni səbəb (bax orada): Figma-nın bu mockup-ında kartların tip ardıcıllığı sayt-dəki vahid sıradan fərqlidir",
+    "maxDiff": 3,
+    "maxDiffReason": "Qısa başlıq mətni: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi); ikon/rəng/boşluq fərqi yoxdur"
+  },
+  {
+    "name": "home-zavodlar",
+    "bp": "mobile",
+    "node": "682:19722",
+    "union": ["682:19723", "682:19724"],
+    "unionReason": "home-hero (mobil) hədəfindəki eyni səbəb: Figma-nın öz 16px kənar boşluğu xaric edilir, hədəf başlıq (682:19722) + düymə (682:19723) + kart sırası (682:19724) ortaq qutusudur",
+    "path": "/",
+    "selector": "[data-figma=home-zavod]",
+    "aliases": {
+      "ZAVOD": "Zavod",
+      "Lorem ipsum dolor sit amet, consectetur...": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor..."
+    },
+    "aliasReason": "Kart tip yazısı: DOM-da lüğət sözü, böyük hərf CSS uppercase ilə (R2). Kart təsviri: mobil Figma kartı daha qısa kəsilmiş nümunə göstərir (R17)"
+  },
+  {
+    "name": "home-tariffs",
+    "bp": "mobile",
+    "node": "680:19956",
+    "union": ["680:20025"],
+    "unionReason": "home-hero (mobil) hədəfindəki eyni səbəb: Figma-nın öz 16px kənar boşluğu xaric edilir, hədəf başlıq (680:19956) + kartlar (680:20025) ortaq qutusudur",
+    "path": "/",
+    "selector": "[data-figma=home-tariffs]",
+    "crop": 1428,
+    "cropReason": "Kəsrli hündürlüklərin yuvarlaqlaşması saytı 1px uzadır (1429 vs 1428) — bütün mətnlər ±0.5px daxilindədir (aşağıya bax), sadəcə ümumi ölçü 1px fərqlidir; crop ölçünü hər iki tərəfdə bərabərləşdirir, heç bir mətn kənarda qalmır",
+    "aliases": {
+      "VIP": "VİP"
+    },
+    "aliasReason": "Mobil Figma mockup-ında adi Latın \"I\" ilə yazılıb, sayt (və desktop hədəfi) Azərbaycan dilinə uyğun \"VİP\" göstərir",
+    "maxDiff": 4,
+    "maxDiffReason": "Uzun lorem mətni: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi), mətn yerləri visual:geometry ilə ±1px yoxlanılır; ikon/rəng/boşluq fərqi yoxdur"
+  },
+  {
+    "name": "home-contact",
+    "bp": "mobile",
+    "node": "682:18925",
+    "union": ["682:19038", "682:19159"],
+    "unionReason": "home-hero (mobil) hədəfindəki eyni səbəb: Figma-nın öz 16px kənar boşluğu xaric edilir, hədəf başlıq (682:18925) + giriş mətni (682:19038) + forma (682:19159) ortaq qutusudur",
+    "path": "/",
+    "selector": "[data-figma=home-contact]",
+    "crop": 1186,
+    "cropReason": "Kəsrli hündürlüklərin yuvarlaqlaşması saytı 1px uzadır (1187 vs 1186) — crop ölçünü hər iki tərəfdə bərabərləşdirir, heç bir mətn kənarda qalmır",
+    "aliases": {
+      "Movzu": "Mövzu",
+      "Mesajınızı bizə göndərin və Zavod.az administratoru sizə tezliklə geri dönüş edəcək. Fabrik.az ilə telefon, e-mail və ya sosial media ilə də əlaqə saxlaya bilərsiz.": "Mesajınızı bizə göndərin və Zavod.az administratoru sizə tezliklə geri dönüş edəcək. Zavod.az ilə telefon, e-mail və ya sosial media ilə də əlaqə saxlaya bilərsiz.",
+      "+994 00 000 00 00": "+994 000 00 00"
+    },
+    "aliasReason": "contact hədəfindəki eyni alias-lar (bax orada) — eyni ContactSection komponenti",
+    "ignore": ["Type here...", "Mesajınızı daxil edin", "0/200", "Müraciət et"],
+    "ignoreReason": "contact hədəfindəki eyni ignore-lar (bax orada)",
+    "maxDiff": 6.3,
+    "maxDiffReason": "Kiçik hədəf, mətn payı böyükdür: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi), mətn yerləri visual:geometry ilə ±1px yoxlanılır; ikon/rəng/boşluq fərqi yoxdur"
   }
 ]
