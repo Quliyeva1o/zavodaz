@@ -20,7 +20,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const s = dict(lang).search;
   const { q } = parseSearchParams(await searchParams, lang);
   return {
-    title: `${q ? s.title.replace("{q}", q) : s.titleEmpty} | ${SITE_NAME}`,
+    title: `${q ? s.title.replace("{q}", () => q) : s.titleEmpty} | ${SITE_NAME}`,
     description: s.description,
     robots: { index: false, follow: true },
   };
@@ -41,7 +41,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   return (
     <PageShell lang={lang} title={s.crumb} currentPath={href("search", lang)} heading={false} figma="search">
       <div data-figma="search-main" className="flex flex-col gap-6">
-        <h1 className="text-mob-h2 text-brand-950 lg:text-h4">{q ? s.heading.replace("{q}", q) : s.headingEmpty}</h1>
+        <h1 className="text-mob-h2 text-brand-950 lg:text-h4">{q ? s.heading.replace("{q}", () => q) : s.headingEmpty}</h1>
         <SearchTabs lang={lang} q={q} active={tab} />
         <section aria-label={s.results} className="flex flex-col gap-6">
           {items.length > 0 && tab !== "news" ? (

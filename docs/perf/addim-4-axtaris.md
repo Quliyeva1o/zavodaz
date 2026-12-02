@@ -38,7 +38,7 @@
 ## Qərarlar və brief-dən fərqlər (hamısı ölçü ilə əsaslandırılıb)
 
 1. **`ts_rank`, `ts_rank_cd` yox.** Prefiks sorğusunda (`çay:*`) `ts_rank_cd` 4 526 sətir üçün 87 ms çəkir (sətir başına ~19 µs), `ts_rank` 9 ms. Çəkilər eynidir (ad 1.0, hüquqi ad 0.4, haqqında 0.2). Geniş sözün sıralanması yalnız `ts_rank` ilə 50 ms-ə sığır.
-2. **Trigram sıralamaya əlavə edilmir, yalnız səhv yazılış toru kimi işləyir.** Hər sətir üçün `word_similarity` əlavə etmək geniş sözdə +40 ms idi. İndi: tsquery uyğunluğu `ts_rank` ilə, yalnız trigram ilə tapılan sətir `0.5 × word_similarity` ilə qiymətləndirilir (həqiqi vuruşdan aşağı). Məhsul uyğunluğu bonusu 0.1-dir.
+2. **Trigram sıralamaya əlavə edilmir, yalnız səhv yazılış toru kimi işləyir.** Hər sətir üçün `word_similarity` əlavə etmək geniş sözdə +40 ms idi. İndi: tsquery uyğunluğu `ts_rank` ilə, yalnız trigram ilə tapılan sətir `0.5 × word_similarity` ilə qiymətləndirilir (fuzzyGate-in 0.3 həddi ilə ən az 0.15) — bu, zəif həqiqi vuruşu (yalnız "haqqında"da, ts_rank ~0.1) keçə bilər; bilinən, qəbul edilmiş sıralama nüansıdır (R2), bug deyil. Məhsul uyğunluğu bonusu 0.1-dir.
 3. **Səhv yazılış toru (trigram) yalnız şərtlərlə işləyir:**
    - sorğu ≥ 4 hərfdir (qısa sorğuda trigram prefiks axtarışının bahalı təkrarıdır, indeks cədvəlin çoxunu oxuyur);
    - dəqiq uyğunluqların (zavodun öz mətni + məhsul) sayı `SEARCH_MAX`-dan (96) azdır. Say tip filtrindən asılı deyil, ona görə tablar, say və nəticələr üst-üstə düşür. Geniş sorğuya tor lazım deyil, onsuz trigram indeksi ~14 ms əlavə edirdi.

@@ -24,9 +24,14 @@ test("azNormalize: Kiril kiçilir, rəqəm və lazımsız simvol toxunulmaz qal�
 test("searchTokens: söz ayırma, normallaşdırma, 6 söz limiti", () => {
   assert.deepEqual(searchTokens("  Agro   Trade, Supply! "), ["agro", "trade", "supply"]);
   assert.deepEqual(searchTokens("Şəki-ipək 2026"), ["seki", "ipek", "2026"]);
-  assert.deepEqual(searchTokens("a b c d e f g h"), ["a", "b", "c", "d", "e", "f"]);
+  assert.deepEqual(searchTokens("aa bb cc dd ee ff gg hh"), ["aa", "bb", "cc", "dd", "ee", "ff"]);
   assert.deepEqual(searchTokens("   "), []);
   assert.deepEqual(searchTokens("!!! ---"), []);
+});
+
+test("searchTokens: 1 hərfli sözlər atılır (`e:*` kimi prefiks GIN indeksinin çoxunu açır)", () => {
+  assert.deepEqual(searchTokens("a b c d e f"), []);
+  assert.deepEqual(searchTokens("a bb c dd"), ["bb", "dd"]);
 });
 
 test("searchTokens: sorğu 100 simvola kəsilir", () => {
@@ -40,9 +45,9 @@ test("toPrefixTsQuery: söz:* prefiksləri & ilə birləşir", () => {
 });
 
 test("toPrefixTsQuery: tsquery sintaksisi istifadəçi mətnindən keçmir", () => {
-  const q = toPrefixTsQuery("a&b | !c (d) e:* f' g\h <-> i")!;
+  const q = toPrefixTsQuery("aa&bb | !cc (dd) ee:* ff' g\\hh <-> ii")!;
   assert.ok(q);
-  assert.equal(q, "a:* & b:* & c:* & d:* & e:* & f:*");
+  assert.equal(q, "aa:* & bb:* & cc:* & dd:* & ee:* & ff:*");
   const stripped = q.replace(/:\*/g, "").replace(/ & /g, " ");
   assert.doesNotMatch(stripped, /[&|!():*'\<>-]/);
   assert.equal(toPrefixTsQuery("\\"), null);

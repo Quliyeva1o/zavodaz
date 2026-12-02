@@ -23,10 +23,14 @@ export function azNormalize(s: string): string {
   return out.toLowerCase();
 }
 
-/** Normalised words of the query (≤ 6); the query is cut to 100 characters first. */
+/**
+ * Normalised words of the query (≤ 6, each ≥ 2 chars): the query is cut to 100 characters first. A 1-letter
+ * word is dropped rather than turned into a `:*` prefix — "a:*" would scan most of the GIN index (R-final: a
+ * single short word made every query after it a cache miss too, since the cache key is the joined token list).
+ */
 export function searchTokens(q: string): string[] {
-  const words = azNormalize(q.trim().slice(0, SEARCH_MAX_LEN)).match(/[\p{L}\p{N}]+/gu);
-  return words ? words.slice(0, MAX_TOKENS) : [];
+  const words = azNormalize(q.trim().slice(0, SEARCH_MAX_LEN)).match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.filter((w) => w.length >= SEARCH_MIN_LEN).slice(0, MAX_TOKENS);
 }
 
 /**

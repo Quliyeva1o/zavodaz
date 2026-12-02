@@ -1,4 +1,5 @@
 import { FACTORY_TYPES, type FactoryType } from "../features/catalog/types";
+import { SEARCH_PAGE } from "../features/search/normalize";
 import { defaultLocale, hasLocale, locales, type Locale, type Localized } from "./config";
 
 /**
@@ -93,7 +94,7 @@ export function searchTabSegment(tab: SearchTab, lang: Locale): string {
 export function searchHref(lang: Locale, q: string, tab?: SearchTab | null, n?: number): string {
   const query = [`q=${encodeURIComponent(q)}`];
   if (tab) query.push(`tab=${searchTabSegment(tab, lang)}`);
-  if (n && n > 12) query.push(`n=${n}`);
+  if (n && n > SEARCH_PAGE) query.push(`n=${n}`);
   return href("search", lang) + "?" + query.join("&");
 }
 

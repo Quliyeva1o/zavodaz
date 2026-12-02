@@ -103,10 +103,23 @@ function CatalogueCard({ lang, file }: { lang: Locale; file: FactoryPage["files"
  * then "Məhsullar" (12 per page) and the pagination 60 below (mobile 32). Sections are 24 apart (mobile 32).
  * The two sections share one box (mobile Figma 775:23017 + 775:23103 above the page-wide pagination row).
  */
-export function ProductsTab({ lang, factory: f, list, page }: { lang: Locale; factory: FactoryPage; list: Paged<Card>; page: number }) {
+export function ProductsTab({
+  lang,
+  factory: f,
+  list,
+  page,
+  preview,
+}: {
+  lang: Locale;
+  factory: FactoryPage;
+  list: Paged<Card>;
+  page: number;
+  preview?: boolean;
+}) {
   const t = dict(lang).factory;
   if (f.files.length === 0 && list.items.length === 0) return <Empty>{t.noProducts}</Empty>;
   const base = factoryHref(f.slug, lang, "products");
+  const suffix = preview ? "&preview=1" : "";
   return (
     <div className="flex flex-col gap-8 lg:gap-[60px]">
       <div data-figma="factory-products" className="flex flex-col gap-8 lg:gap-6">
@@ -130,7 +143,13 @@ export function ProductsTab({ lang, factory: f, list, page }: { lang: Locale; fa
         )}
       </div>
       {list.items.length > 0 && (
-        <Pagination current={page} count={list.pageCount} hrefFor={(n) => (n === 1 ? base : `${base}?page=${n}`)} label={t.productsPager} lang={lang} />
+        <Pagination
+          current={page}
+          count={list.pageCount}
+          hrefFor={(n) => (n === 1 ? `${base}${preview ? "?preview=1" : ""}` : `${base}?page=${n}${suffix}`)}
+          label={t.productsPager}
+          lang={lang}
+        />
       )}
     </div>
   );

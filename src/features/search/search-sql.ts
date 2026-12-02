@@ -95,8 +95,9 @@ const defaultOrder = sql`f.tariff_rank desc, f.verified desc, f.created_at desc,
 /**
  * Score of a search hit = relevance of the factory's own text + PRODUCT_BONUS when a published product matches. Own text: a tsquery match
  * scores ts_rank (weights: name 1.0, legal name 0.4, about 0.2); ts_rank_cd needs ~20 µs a row with prefix terms (87 ms for 4 500 rows,
- * docs/perf/addim-4-axtaris.md), ts_rank 2 µs, hence ts_rank. A match only by trigram (a misspelling) scores half its word_similarity,
- * below any real hit; a match only by prefix of the name or by a product scores 0.
+ * docs/perf/addim-4-axtaris.md), ts_rank 2 µs, hence ts_rank. A match only by trigram (a misspelling) scores half its word_similarity
+ * (the fuzzyGate floor of 0.3 gives it ≥ 0.15) — this can outrank a weak real hit (an about-only match scores as low as ~0.1), a
+ * known, accepted ranking nuance (R2), not a bug; a match only by prefix of the name or by a product scores 0.
  */
 const PRODUCT_BONUS = 0.1;
 
