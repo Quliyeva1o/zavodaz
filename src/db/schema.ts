@@ -372,6 +372,80 @@ export const ratings = pgTable(
   ],
 );
 
+// ---------- News and banners (step 5) ----------
+
+/** Admin content, `{az,en,ru}` (spec §8): per-language slug (own URL segment per language), unlike factories/products. */
+export const news = pgTable(
+  "news",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: jsonb("slug").$type<Localized>().notNull(),
+    title: jsonb("title").$type<Localized>().notNull(),
+    excerpt: jsonb("excerpt").$type<Localized>().notNull(),
+    body: jsonb("body").$type<Localized>().notNull(),
+    // Required (plan R1); no onDelete action — sweep.ts never deletes a referenced media row, so this never fires.
+    coverId: uuid("cover_id")
+      .notNull()
+      .references(() => media.id),
+    /** YouTube link shown after the body and gallery; empty = none. */
+    videoUrl: text("video_url").notNull().default(""),
+    /** VIP/Premium "reportaj" (spec §4.10), optional. */
+    factoryId: uuid("factory_id").references(() => factories.id, { onDelete: "set null" }),
+    /** null = qaralama (draft); future = scheduled; past/now = live (spec has no separate status column). */
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** Search (step 5): title A, excerpt B — same az_norm/'simple' approach as factories/products (step 4). */
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', az_norm(coalesce(title->>'az','') || ' ' || coalesce(title->>'en','') || ' ' || coalesce(title->>'ru',''))), 'A')
+        || setweight(to_tsvector('simple', az_norm(coalesce(excerpt->>'az','') || ' ' || coalesce(excerpt->>'en','') || ' ' || coalesce(excerpt->>'ru',''))), 'B')`,
+    ),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("news_slug_az_idx").on(sql`(${t.slug}->>'az')`),
+    uniqueIndex("news_slug_en_idx").on(sql`(${t.slug}->>'en')`),
+    uniqueIndex("news_slug_ru_idx").on(sql`(${t.slug}->>'ru')`),
+    index("news_search_gin").using("gin", t.searchVector).where(sql`${t.publishedAt} is not null`),
+    // Public list + "oxşar xəbərlər": newest first, published only. DESC columns NULLS FIRST (ORDER BY … DESC).
+    index("news_published_idx").on(t.publishedAt.desc().nullsFirst(), t.id.desc().nullsFirst()).where(sql`${t.publishedAt} is not null`),
+    index("news_cover_idx").on(t.coverId),
+    index("news_factory_idx").on(t.factoryId).where(sql`${t.factoryId} is not null`),
+  ],
+);
+
+/** Extra gallery images in the article body (admin, 0–6, "news_images" sort naxışı — factory_images-lə eyni). */
+export const newsImages = pgTable(
+  "news_images",
+  {
+    newsId: uuid("news_id")
+      .notNull()
+      .references(() => news.id, { onDelete: "cascade" }),
+    mediaId: uuid("media_id")
+      .notNull()
+      .references(() => media.id),
+    sort: integer("sort").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.newsId, t.mediaId] }), index("news_images_media_idx").on(t.mediaId)],
+);
+
+/** Reklam yerləri (spec §4): slot = `footer | home-1 | home-2 | home-3 | factory-sidebar | news-sidebar` (plan docs/09). */
+export const banners = pgTable(
+  "banners",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slot: text("slot").notNull(),
+    imageId: jsonb("image_id").$type<Localized>().notNull(),
+    url: text("url").notNull().default(""),
+    activeFrom: timestamp("active_from", { withTimezone: true }),
+    activeTo: timestamp("active_to", { withTimezone: true }),
+    sort: integer("sort").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Active-banner-per-slot lookup (features/banners/queries.ts): slot match, sort ASC, filtered further in SQL by date range.
+    index("banners_slot_idx").on(t.slot, t.sort),
+  ],
+);
+
 /**
  * Old public paths → current ones (301), written when a factory or dictionary slug changes (features/factory/slug-redirect.ts).
  * Chains are kept one hop long: every `to_path` is a live path, never another `from_path`.

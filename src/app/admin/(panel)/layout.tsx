@@ -7,6 +7,8 @@ import { logout } from "../actions";
 const MENU = [
   { label: "Dashboard", href: "/admin" },
   { label: "Zavodlar", href: "/admin/factories" },
+  { label: "Xəbərlər", href: "/admin/news" },
+  { label: "Bannerlər", href: "/admin/banners" },
   { label: "Lüğətlər", href: "/admin/dictionaries" },
   { label: "Sayt ayarları", href: "/admin/settings" },
   { label: "Səhifələr", href: "/admin/pages" },

@@ -4,8 +4,8 @@ import { resolvePublicPath } from "@/i18n/routes";
 import { productRedirectFor } from "@/lib/cache/product-proxy";
 import { redirectFor } from "@/lib/cache/redirect-proxy";
 
-// Internal routes whose slugs can be renamed: a factory (with its tabs and products) and a catalog landing.
-const RENAMEABLE = new RegExp(`^/(?:${locales.join("|")})/(?:factory/|catalog/type/[^/]+/[^/]+$)`);
+// Internal routes whose slugs can be renamed: a factory (with its tabs and products), a catalog landing and a news article.
+const RENAMEABLE = new RegExp(`^/(?:${locales.join("|")})/(?:factory/|catalog/type/[^/]+/[^/]+$|news/[^/]+$)`);
 
 // Proxy runs on the Node.js runtime by default (Next 16), so it can read the database: the redirect map is one query
 // per change (see lib/cache/redirect-proxy.ts), never one per request.

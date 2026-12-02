@@ -19,6 +19,12 @@ export const DICTIONARIES_TAG = "dictionaries";
 export const factoryTag = (id: string) => `factory:${id}`;
 /** Old slug paths → current ones (features/factory/slug-redirect.ts). */
 export const REDIRECTS_TAG = "redirects";
+/** News list, home "Xəbərlər" section and the search "Xəbərlər" tab (admin → Xəbərlər). */
+export const NEWS_TAG = "news";
+/** One news article page (admin writes). */
+export const newsTag = (id: string) => `news:${id}`;
+/** All banner slots (admin → Bannerlər). */
+export const BANNERS_TAG = "banners";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any drizzle Postgres database or transaction
 export type AnyPgDb = PgDatabase<PgQueryResultHKT, any, any>;

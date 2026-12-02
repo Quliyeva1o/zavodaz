@@ -3,7 +3,20 @@ import { revalidateTag, updateTag } from "next/cache";
 import { db } from "@/db";
 import { recordTagInvalidations } from "./tag-store";
 
-export { CONTACT_TAG, DICTIONARIES_TAG, FACTORIES_TAG, factoryTag, FAQ_TAG, pageTag, REDIRECTS_TAG, SETTINGS_TAG, TARIFFS_TAG } from "./tag-store";
+export {
+  BANNERS_TAG,
+  CONTACT_TAG,
+  DICTIONARIES_TAG,
+  FACTORIES_TAG,
+  factoryTag,
+  FAQ_TAG,
+  NEWS_TAG,
+  newsTag,
+  pageTag,
+  REDIRECTS_TAG,
+  SETTINGS_TAG,
+  TARIFFS_TAG,
+} from "./tag-store";
 
 /**
  * Invalidates cache tags in this process (Next.js) and records them in the database, so

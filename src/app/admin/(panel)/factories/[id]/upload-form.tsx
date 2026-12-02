@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { MediaKind } from "@/features/media/url";
-import { UploadField } from "../upload-field";
+import { UploadField } from "../../../_components/upload-field";
 import type { ContentState } from "./actions";
 
 const input = "h-10 w-full rounded-[4px] border border-gray-200 bg-white px-3 text-body-md focus:border-brand-700 focus:outline-none";
