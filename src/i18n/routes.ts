@@ -81,6 +81,11 @@ export function recommendedHref(lang: Locale): string {
   return href("catalog", lang, CATALOG_RECOMMENDED[lang]);
 }
 
+/** News article page; `slug` is already the one stored for `lang` (news.slug{az,en,ru} — each language has its own). */
+export function newsHref(slug: string, lang: Locale): string {
+  return href("news", lang, slug);
+}
+
 /** Search result tabs in Figma order (182:3162…); `news` is the "Xəbərlər" tab (its content arrives in step 5). */
 export const SEARCH_TABS = [...FACTORY_TYPES, "news"] as const;
 export type SearchTab = (typeof SEARCH_TABS)[number];

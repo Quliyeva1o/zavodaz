@@ -4,6 +4,7 @@ import { dict } from "@/i18n/dictionaries";
 import { factoryHref, href, typeHref, type FactoryTab } from "@/i18n/routes";
 import type { FactoryPage } from "@/features/factory/types";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/structured-data";
+import { BannerSlot } from "@/components/layout/banner-slot";
 import { Breadcrumb } from "@/components/page/breadcrumb";
 import { ContactCard } from "./contact-card";
 import { FactoryHeader } from "./factory-header";
@@ -12,9 +13,10 @@ import { TabNav } from "./tab-nav";
 /**
  * Factory page frame, Figma 312:11599 (desktop) / 762:22809 (mobile): breadcrumb (Ana səhifə › type › name), then
  * desktop two columns 893 + 30 + 397 — header, tabs (32 below) and the tab content (24 below) on the left, the
- * contact card on the right; mobile one column with 32 between header, contact card, tabs and content (Figma order).
+ * contact card and (desktop only, Figma 331:10269) the `factory-sidebar` banner on the right, 30 apart; mobile one
+ * column with 32 between header, contact card, tabs and content (Figma order, no sidebar banner on mobile).
  * The breadcrumb sits 30 under the site header (mobile 20) and 30 above the columns (mobile 32), as on PageShell.
- * The right-column banner and the full-width banner under the page arrive with step 5 (controller decision).
+ * The shared footer-before banner (`src/app/[lang]/layout.tsx`) is the step 5 full-width banner under the page.
  */
 export function FactoryShell({
   lang,
@@ -50,7 +52,10 @@ export function FactoryShell({
       </div>
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,893fr)_minmax(0,397fr)] lg:items-start lg:gap-x-[30px] lg:gap-y-0">
         <FactoryHeader lang={lang} factory={factory} heading={!leaf} className="lg:col-start-1 lg:row-start-1" />
-        <ContactCard lang={lang} factory={factory} className="lg:col-start-2 lg:row-span-3 lg:row-start-1" />
+        <div className="flex flex-col gap-[30px] lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          <ContactCard lang={lang} factory={factory} />
+          <BannerSlot slot="factory-sidebar" lang={lang} variant="vertical" aspect="397/533" />
+        </div>
         <TabNav lang={lang} slug={factory.slug} current={tab} preview={preview} className="lg:col-start-1 lg:row-start-2 lg:mt-8" />
         <div data-figma="factory-content" className="min-w-0 lg:col-start-1 lg:row-start-3 lg:mt-6">
           {children}
