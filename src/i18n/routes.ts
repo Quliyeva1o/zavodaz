@@ -20,6 +20,7 @@ export const staticRoutes = {
   search: { az: "axtaris", en: "search", ru: "poisk" },
   login: { az: "daxil-ol", en: "login", ru: "vhod" },
   register: { az: "qeydiyyat", en: "register", ru: "registraciya" },
+  reset: { az: "sifre-berpa", en: "password-reset", ru: "vosstanovlenie-parolya" },
   cabinet: { az: "kabinet", en: "cabinet", ru: "lichnyj-kabinet" },
   factory: { az: "fabrik", en: "factory", ru: "fabrika" },
 } as const satisfies Record<string, Localized>;
