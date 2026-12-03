@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { dict } from "@/i18n/dictionaries";
 import { mediaSrc, mediaSrcSet } from "@/features/media/url";
 import { getActiveBanner } from "@/features/banners/queries";
 import type { BannerSlot as BannerSlotKey } from "@/features/banners/slots";
@@ -36,10 +37,12 @@ export async function BannerSlot({
       ? "aspect-[288/79] w-full overflow-hidden rounded-[6px] bg-photo-placeholder lg:aspect-[1320/240] lg:rounded-[10px]"
       : "hidden w-full overflow-hidden rounded-[10px] bg-photo-placeholder lg:block";
 
+  // MEDIA_WIDTHS tops out at 960 (features/media/url.ts) — softer than the Figma 1320 on very wide/high-DPI
+  // screens, same limit every other image on the site has; not worth a site-wide wider variant for a banner.
   const img = (
     // eslint-disable-next-line @next/next/no-img-element -- own /media route with WebP variants and blur placeholder
     <img
-      src={mediaSrc(banner.image, variant === "wide" ? 1320 : 420)}
+      src={mediaSrc(banner.image, 960)}
       srcSet={mediaSrcSet(banner.image)}
       sizes={variant === "wide" ? "(min-width:1024px) 1320px, 100vw" : "420px"}
       alt=""
@@ -49,10 +52,11 @@ export async function BannerSlot({
     />
   );
 
+  const label = dict(lang).ad;
   const content = (
     <div data-figma="banner" className={`relative ${frame} ${className}`} style={variant === "vertical" && aspect ? { aspectRatio: aspect } : undefined}>
       {banner.url ? (
-        <a href={banner.url} aria-label="Reklam" className="absolute inset-0">
+        <a href={banner.url} aria-label={label} className="absolute inset-0">
           {img}
         </a>
       ) : (

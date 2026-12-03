@@ -33,7 +33,7 @@ export function NewsSection({ lang, items }: { lang: Locale; items: NewsCardData
         <div className="lg:hidden">
           <NewsCard data={items[0]} lang={lang} priority />
         </div>
-        {items[1] && <NewsCard data={items[1]} lang={lang} priority />}
+        {items[1] && <NewsCard data={items[1]} lang={lang} />}
         {items[2] && <NewsCard data={items[2]} lang={lang} />}
         {items[3] && <NewsCard data={items[3]} lang={lang} />}
         {items[4] && (

@@ -3,8 +3,8 @@ import { Fragment } from "react";
 import type { Locale } from "@/i18n/config";
 import { dict } from "@/i18n/dictionaries";
 import { recommendedHref, typeHref } from "@/i18n/routes";
+import { FACTORY_TYPES } from "@/features/catalog/types";
 import { getHomeSections } from "@/features/home/queries";
-import { visibleTypes } from "@/features/home/sections";
 import { getHomeNews } from "@/features/news/queries";
 import { getSiteSettings } from "@/features/settings/queries";
 import { pageMetadata } from "@/lib/seo";
@@ -47,9 +47,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <FactorySection lang={lang} id="home-recommended" figma="home-recommended" title={t.recommended} viewAllHref={recommendedHref(lang)} items={recommended} />
       )}
       <BannerSlot slot="home-1" lang={lang} />
-      {visibleTypes(byType).map((type) => (
+      {FACTORY_TYPES.map((type) => (
         <Fragment key={type}>
-          <FactorySection lang={lang} id={`home-${type}`} figma={`home-${type}`} title={t.factoryTypes[type]} viewAllHref={typeHref(type, lang)} items={byType[type]} />
+          {byType[type].length > 0 && (
+            <FactorySection lang={lang} id={`home-${type}`} figma={`home-${type}`} title={t.factoryTypes[type]} viewAllHref={typeHref(type, lang)} items={byType[type]} />
+          )}
+          {/* Fixed slot positions (Figma order): the banner never depends on whether that type has published factories. */}
           {type === "fabrik" && <BannerSlot slot="home-2" lang={lang} />}
           {type === "emalatxana" && <BannerSlot slot="home-3" lang={lang} />}
         </Fragment>
