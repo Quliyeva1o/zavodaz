@@ -184,6 +184,51 @@ export const az = {
       close: "Bağla",
     },
   },
+  auth: {
+    back: "Geriyə qayıt",
+    register: {
+      step1: {
+        title: "Qeydiyyat üçün müraciət et",
+        label: "İstehsalın tipini seçin",
+        continue: "Davam et",
+        haveAccount: "Saytda şəxsi kabinetiniz var?",
+        login: "Daxil olun",
+        typeRequired: "İstehsalın tipini seçin",
+      },
+      step2: {
+        title: "Qeydiyyat üçün müraciət et",
+        factoryName: "Zavodun adı",
+        firstName: "Müraciət edən şəxsin adı",
+        lastName: "Müraciət edən şəxsin soyadı",
+        email: "E-mail",
+        phone: "Telefon",
+        factoryNamePlaceholder: "Zavodun adını daxil edin",
+        firstNamePlaceholder: "Adınızı daxil edin",
+        lastNamePlaceholder: "Soyadınızı daxil edin",
+        emailPlaceholder: "E-mail ünvanınızı daxil edin",
+        phonePlaceholder: "+994 50 000 00 00",
+        submit: "Müraciət et",
+        haveAccount: "Saytda şəxsi kabinetiniz var?",
+        login: "Daxil olun",
+      },
+      done: {
+        title: "Müraciətiniz qəbul edildi",
+        text: "Müraciətiniz qeydə alındı! Giriş məlumatlarınız (istifadəçi adı və müvəqqəti şifrə) e-poçt ünvanınıza göndərildi.",
+        sentTo: "Məlumatlar bu ünvana göndərildi:",
+        home: "Ana səhifəyə qayıt",
+        noEmail: "E-poçt gəlmədi? Spam qovluğunu yoxlayın.",
+      },
+      errors: {
+        required: "Bu sahə mütləqdir",
+        email: "E-mail düzgün deyil",
+        phone: "Nömrə düzgün deyil",
+        typeRequired: "İstehsalın tipini seçin",
+        duplicate: "Bu email ilə artıq hesabınız var. Daxil olun.",
+        rateLimited: "Çox cəhd edildi. Bir az sonra yenidən yoxlayın.",
+        server: "Xəta baş verdi, yenidən cəhd edin.",
+      },
+    },
+  },
 };
 
 export type Dictionary = typeof az;

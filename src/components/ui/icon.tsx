@@ -42,7 +42,10 @@ export type IconName =
   | "share-facebook"
   | "share-linkedin"
   | "share-x"
-  | "share-telegram";
+  | "share-telegram"
+  // Auth screens (step 6) "Geriyə qayıt": Phosphor ArrowLeft (regular weight) — not in the local Figma
+  // cache as a resolvable vector, drawn from the same icon family as the rest of the design system.
+  | "arrow-left";
 export type SocialName = "facebook" | "instagram" | "linkedin" | "x" | "youtube" | "tiktok";
 
 export function Icon({ name, size, className }: { name: IconName; size: number; className?: string }) {
