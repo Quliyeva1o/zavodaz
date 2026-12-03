@@ -56,7 +56,7 @@ type FieldProps = {
   required?: boolean;
   /** Shows the red asterisk (hidden in the Figma contact form). */
   requiredMark?: boolean;
-  type?: "text" | "email" | "tel";
+  type?: "text" | "email" | "tel" | "password";
   placeholder?: string;
   defaultValue?: string;
   /** Already translated text. */

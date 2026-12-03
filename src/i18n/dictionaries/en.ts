@@ -230,5 +230,25 @@ export const en: Dictionary = {
         server: "Something went wrong, please try again.",
       },
     },
+    login: {
+      title: "Sign in",
+      username: "Username",
+      usernamePlaceholder: "Enter your username",
+      password: "Password",
+      passwordPlaceholder: "Enter your password",
+      forgot: "Forgot your password?",
+      submit: "Sign in",
+      noAccount: "Don't have an account yet?",
+      register: "Apply for registration",
+      errors: {
+        invalid: "Username or password is incorrect",
+        blocked: "Your account has been suspended. Please contact support.",
+        rateLimited: "Too many attempts. Please try again in 15 minutes.",
+      },
+    },
+  },
+  cabinet: {
+    welcome: "Welcome, {name}",
+    logout: "Sign out",
   },
 };

@@ -228,6 +228,26 @@ export const az = {
         server: "Xəta baş verdi, yenidən cəhd edin.",
       },
     },
+    login: {
+      title: "Daxil ol",
+      username: "İstifadəçi adı",
+      usernamePlaceholder: "İstifadəçi adınızı daxil edin",
+      password: "Şifrə",
+      passwordPlaceholder: "Şifrənizi daxil edin",
+      forgot: "Şifrəni unutmuşam",
+      submit: "Daxil ol",
+      noAccount: "Saytda şəxsi kabinetiniz yoxdur?",
+      register: "Qeydiyyat üçün müraciət et",
+      errors: {
+        invalid: "İstifadəçi adı və ya şifrə yanlışdır",
+        blocked: "Hesabınız dayandırılıb. Dəstəklə əlaqə saxlayın.",
+        rateLimited: "Çox cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın.",
+      },
+    },
+  },
+  cabinet: {
+    welcome: "Xoş gəldiniz, {name}",
+    logout: "Çıxış",
   },
 };
 
