@@ -29,6 +29,7 @@ export const en: Dictionary = {
   notFound: { title: "Page not found", back: "Back to home" },
   breadcrumb: "Breadcrumb",
   legalNav: "Legal pages",
+  ad: "Advertisement",
   pages: { terms: "Terms of use", privacy: "Privacy policy", help: "Help", tariffs: "Pricing", contact: "Contact" },
   factoryType: { zavod: "Plant", fabrik: "Factory", sex: "Workshop", emalatxana: "Atelier", kombinat: "Complex", aqropark: "Agropark" },
   factoryTypes: { zavod: "Plants", fabrik: "Factories", sex: "Workshops", emalatxana: "Ateliers", kombinat: "Complexes", aqropark: "Agroparks" },
@@ -85,6 +86,15 @@ export const en: Dictionary = {
     news: "News",
     more: "Show more results",
     empty: "No results found",
+  },
+  news: {
+    title: "News",
+    description: "Industry news and features on Zavod.az.",
+    crumb: "News",
+    more: "Show more",
+    empty: "No news yet",
+    similar: "Related news",
+    share: "Share",
   },
   factory: {
     sections: "Factory sections",

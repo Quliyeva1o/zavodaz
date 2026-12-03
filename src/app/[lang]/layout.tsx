@@ -4,6 +4,7 @@ import { hasLocale, locales } from "@/i18n/config";
 import { inter } from "@/lib/fonts";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { BannerSlot } from "@/components/layout/banner-slot";
 import { siteUrl } from "@/lib/seo";
 import "../globals.css";
 
@@ -27,6 +28,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <body className="flex min-h-dvh flex-col">
         <Header lang={lang} />
         <div className="flex-1">{children}</div>
+        <BannerSlot slot="footer" lang={lang} standalone />
         <Footer lang={lang} />
         {FigmaOverlay && <FigmaOverlay />}
       </body>

@@ -19,14 +19,18 @@
     "bp": "desktop",
     "node": "143:2121",
     "path": "/",
-    "selector": "[data-figma=footer]"
+    "selector": "[data-figma=footer]",
+    "crop": 371,
+    "cropReason": "Kəsrli hündürlüklərin yuvarlaqlaşması saytı 1px uzadır (372 vs 371) — bütün mətnlər ±1px daxilindədir (max Δ 0.86px), sadəcə ümumi ölçü 1px fərqlidir; crop ölçünü hər iki tərəfdə bərabərləşdirir, heç bir mətn kənarda qalmır"
   },
   {
     "name": "footer",
     "bp": "mobile",
     "node": "685:21139",
     "path": "/",
-    "selector": "[data-figma=footer]"
+    "selector": "[data-figma=footer]",
+    "maxDiff": 3,
+    "maxDiffReason": "Çox sayda qısa mətn sətri: Figma və Chrome hərfləri fərqli rasterizə edir (subpiksel qlif mövqeyi), mətn yerləri visual:geometry ilə ±1px yoxlanılır; ikon/rəng/boşluq fərqi yoxdur"
   },
   {
     "name": "mobile-menu",

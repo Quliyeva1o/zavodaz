@@ -6,6 +6,7 @@ import type { FactoryPage, Paged, ProductCard as Card, ProductPage } from "@/fea
 import { formatFileSize } from "@/features/factory/view";
 import { Pagination } from "@/components/catalog/pagination";
 import { Icon } from "@/components/ui/icon";
+import { Prose } from "@/components/ui/prose";
 import { Empty, Title } from "./factory-tabs";
 import { MediaGallery } from "./media-gallery";
 
@@ -183,7 +184,7 @@ export function ProductView({ lang, factory: f, product: p, similar }: { lang: L
           <div className="flex min-w-0 flex-col gap-2.5 lg:gap-6">
             <p className="h-[17.05px] text-body-sm text-brand-500 lg:text-subtitle-3">{p.id}</p>
             <h1 className="text-mob-subtitle leading-[23px] text-brand-950 [overflow-wrap:anywhere] lg:text-h3 lg:leading-[38px]">{p.name}</h1>
-            {p.description.trim() && <p className="whitespace-pre-line text-body-md text-gray-700 [overflow-wrap:anywhere]">{p.description}</p>}
+            {p.description.trim() && <Prose text={p.description} />}
           </div>
         </div>
       </article>

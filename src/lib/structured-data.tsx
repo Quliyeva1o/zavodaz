@@ -2,7 +2,9 @@ import type { Locale } from "@/i18n/config";
 import { SITE_NAME } from "@/features/pages/seo-title";
 import { SOCIALS } from "@/features/settings/links";
 import type { SiteSettings } from "@/features/settings/schema";
+import type { NewsArticle } from "@/features/news/queries";
 import { href } from "@/i18n/routes";
+import { mediaSrc } from "@/features/media/url";
 import { siteUrl } from "@/lib/seo";
 
 export { JsonLd } from "./json-ld";
@@ -45,3 +47,16 @@ export const siteOrganizationJsonLd = (settings: SiteSettings) => {
     ...(sameAs.length ? { sameAs } : {}),
   };
 };
+
+/** spec §7.2: Xəbər → NewsArticle. */
+export const newsArticleJsonLd = (article: NewsArticle, opts: { url: string }) => ({
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  headline: article.title,
+  description: article.excerpt,
+  image: [siteUrl + mediaSrc(article.cover, 960)],
+  datePublished: article.publishedAt.toISOString(),
+  dateModified: article.updatedAt.toISOString(),
+  mainEntityOfPage: { "@type": "WebPage", "@id": opts.url },
+  publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${siteUrl}/brand/logo-header@3x.webp` } },
+});

@@ -4,10 +4,11 @@ import { dict } from "@/i18n/dictionaries";
 import { href, SEARCH_TABS, type SearchTab } from "@/i18n/routes";
 import { FACTORY_TYPES } from "@/features/catalog/types";
 import { parseSearchParams } from "@/features/search/params";
-import { getSearchCounts, getSearchResults } from "@/features/search/queries";
+import { getNewsSearchCount, getSearchCounts, getSearchNewsResults, getSearchResults } from "@/features/search/queries";
 import { SITE_NAME } from "@/features/pages/seo-title";
 import { PageShell } from "@/components/page/page-shell";
 import { SearchEmpty } from "@/components/search/search-empty";
+import { SearchNewsResults } from "@/components/search/search-news-results";
 import { SearchResults } from "@/components/search/search-results";
 import { SearchTabs } from "@/components/search/search-tabs";
 
@@ -32,11 +33,11 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const parsed = parseSearchParams(await searchParams, lang);
   const { q, n } = parsed;
 
-  // The counts decide the default tab (the first type with results) and whether "Daha çox" is needed; they are not shown (Figma has none).
-  const counts = await getSearchCounts(q);
-  const tab: SearchTab = parsed.tab ?? FACTORY_TYPES.find((t) => counts[t] > 0) ?? SEARCH_TABS[0];
-  // "Xəbərlər" has no content before step 5: it always shows the empty state.
+  // The counts decide the default tab (the first type with results, else Xəbərlər) and whether "Daha çox" is needed; not shown (Figma has none).
+  const [counts, newsCount] = await Promise.all([getSearchCounts(q), getNewsSearchCount(q)]);
+  const tab: SearchTab = parsed.tab ?? FACTORY_TYPES.find((t) => counts[t] > 0) ?? (newsCount > 0 ? "news" : SEARCH_TABS[0]);
   const items = tab === "news" ? [] : await getSearchResults(q, tab, n);
+  const newsItems = tab === "news" ? await getSearchNewsResults(q, n, lang) : [];
 
   return (
     <PageShell lang={lang} title={s.crumb} currentPath={href("search", lang)} heading={false} figma="search">
@@ -44,7 +45,15 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
         <h1 className="text-mob-h2 text-brand-950 lg:text-h4">{q ? s.heading.replace("{q}", () => q) : s.headingEmpty}</h1>
         <SearchTabs lang={lang} q={q} active={tab} />
         <section aria-label={s.results} className="flex flex-col gap-6">
-          {items.length > 0 && tab !== "news" ? (
+          {tab === "news" ? (
+            newsItems.length > 0 ? (
+              <SearchNewsResults lang={lang} q={q} items={newsItems} n={n} total={newsCount} />
+            ) : (
+              <div className="lg:mt-2">
+                <SearchEmpty lang={lang} />
+              </div>
+            )
+          ) : items.length > 0 ? (
             <SearchResults lang={lang} q={q} tab={tab} items={items} n={n} total={counts[tab]} />
           ) : (
             <div className="lg:mt-2">

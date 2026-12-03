@@ -8,7 +8,7 @@ import type { CoverRef, DictOptions } from "@/features/factories/admin-db";
 import { ALLOWED_TYPES, MAX_UPLOAD_BYTES, mediaSrc } from "@/features/media/url";
 import { saveFactory, type FactoryState } from "./actions";
 import { COOP_LABELS, SOCIAL_LABELS, STATUS_LABELS, TARIFF_LABELS, TYPE_LABELS } from "./labels";
-import { UploadField } from "./upload-field";
+import { UploadField } from "../../_components/upload-field";
 
 const input = "h-10 w-full rounded-[4px] border border-gray-200 bg-white px-3 text-body-md focus:border-brand-700 focus:outline-none";
 const textarea = "w-full rounded-[4px] border border-gray-200 bg-white px-3 py-2 text-body-md focus:border-brand-700 focus:outline-none";

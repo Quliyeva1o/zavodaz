@@ -2,7 +2,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { and, asc, eq, lt, sql, type SQL } from "drizzle-orm";
-import { factories, factoryCertificates, factoryFiles, factoryImages, media, productImages } from "@/db/schema";
+import { banners, factories, factoryCertificates, factoryFiles, factoryImages, media, news, newsImages, productImages } from "@/db/schema";
 import type { AnyPgDb } from "@/lib/cache/tag-store";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -16,7 +16,10 @@ const unreferenced = (mediaId: SQL) => sql`not exists (select 1 from ${factories
   and not exists (select 1 from ${factoryImages} r where r.media_id = ${mediaId})
   and not exists (select 1 from ${factoryCertificates} r where r.media_id = ${mediaId})
   and not exists (select 1 from ${factoryFiles} r where r.media_id = ${mediaId})
-  and not exists (select 1 from ${productImages} r where r.media_id = ${mediaId})`;
+  and not exists (select 1 from ${productImages} r where r.media_id = ${mediaId})
+  and not exists (select 1 from ${news} n where n.cover_id = ${mediaId})
+  and not exists (select 1 from ${newsImages} r where r.media_id = ${mediaId})
+  and not exists (select 1 from ${banners} b where ${mediaId}::text in (nullif(b.image_id->>'az',''), nullif(b.image_id->>'en',''), nullif(b.image_id->>'ru','')))`;
 const mediaIdColumn = sql`${media}.${sql.identifier("id")}`;
 
 /**

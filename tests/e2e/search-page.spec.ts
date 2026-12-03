@@ -50,7 +50,7 @@ test("tab links switch the list; a wrong tab falls back to the default", async (
   expect(await names(page)).toEqual(["E2E Zqxpage Zavod"]);
 });
 
-test("Xəbərlər tab shows the empty state until step 5", async ({ page }) => {
+test("Xəbərlər tab: a query with no matching news shows the empty state (the fixture factories are not news)", async ({ page }) => {
   await page.goto("/axtaris?q=zqxpage&tab=xeberler");
   await expect(page.getByText(EMPTY)).toBeVisible();
   await expect(cards(page)).toHaveCount(0);

@@ -57,3 +57,29 @@ export function productName(rnd: Rnd, k: number): string {
 export function productDescription(rnd: Rnd): string {
   return `${cap(uniform(rnd, MODIFIERS))} ${uniform(rnd, SECTORS)} məhsulu. ${cap(uniform(rnd, PLACES))} istehsalı.`.repeat(1 + Math.floor(rnd() * 3));
 }
+
+const NEWS_VERBS = ["açıldı", "istehsala başladı", "genişləndi", "investisiya cəlb etdi", "yeni bazarlara çıxdı", "modernləşdirildi", "ixracını artırdı"];
+
+/** Xəbər başlığı: bəzən uydurma ad (`coinedName`) daxil olur — axtarışda "nadir söz" testi üçün. */
+export function newsTitle(rnd: Rnd): string {
+  const sector = skewed(rnd, SECTORS);
+  const place = skewed(rnd, PLACES);
+  const verb = uniform(rnd, NEWS_VERBS);
+  const r = rnd();
+  if (r < 0.4) return `${cap(place)}da yeni ${sector} müəssisəsi ${verb}`;
+  if (r < 0.8) return `${cap(coinedName(rnd))} şirkəti ${sector} istehsalını ${verb}`;
+  return `${cap(sector)} sektorunda ${uniform(rnd, MODIFIERS)} inkişaf: ${cap(place)} nümunəsi`;
+}
+
+export function newsExcerpt(rnd: Rnd): string {
+  const sector = skewed(rnd, SECTORS);
+  const place = skewed(rnd, PLACES);
+  return `${cap(place)} bölgəsində ${sector} sahəsində fəaliyyət göstərən müəssisə üçün mühüm addım atıldı.`;
+}
+
+export function newsBody(rnd: Rnd): string {
+  const a = skewed(rnd, SECTORS);
+  const b = skewed(rnd, SECTORS);
+  const place = skewed(rnd, PLACES);
+  return `${cap(place)} bölgəsində yerləşən müəssisə ${a} və ${b} istiqamətlərində fəaliyyətini davam etdirir. Yeni xəbərə əsasən, şirkət istehsal gücünü artırıb və işçi heyətini genişləndirib.\n\nMütəxəssislərin fikrincə, bu addım regionun iqtisadi inkişafına töhfə verəcək.`;
+}
