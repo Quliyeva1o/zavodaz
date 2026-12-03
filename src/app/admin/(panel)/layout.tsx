@@ -6,6 +6,7 @@ import { logout } from "../actions";
 
 const MENU = [
   { label: "Dashboard", href: "/admin" },
+  { label: "Qeydiyyat müraciətləri", href: "/admin/registrations" },
   { label: "Zavodlar", href: "/admin/factories" },
   { label: "Xəbərlər", href: "/admin/news" },
   { label: "Bannerlər", href: "/admin/banners" },
