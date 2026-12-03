@@ -1,9 +1,12 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
+import type { Locale } from "@/i18n/config";
 import type { FactoryCardData, FactoryType } from "@/features/catalog/types";
-import { FACTORIES_TAG } from "@/lib/cache/tags";
+import type { NewsCardData } from "@/features/news/queries";
+import { FACTORIES_TAG, NEWS_TAG } from "@/lib/cache/tags";
 import { normalizeQuery, SUGGEST_LIMIT } from "./normalize";
+import { countNews, searchNews } from "./news-sql";
 import { countFactoriesByType, searchFactories, suggestFactories, type Suggestion } from "./search-sql";
 
 export type { Suggestion } from "./search-sql";
@@ -47,4 +50,28 @@ export async function getSearchCounts(q: string): Promise<Record<FactoryType, nu
 export async function getSuggestions(q: string): Promise<Suggestion[]> {
   const norm = normalizeQuery(q);
   return norm ? cachedSuggestions(norm) : [];
+}
+
+async function cachedNewsResults(q: string, limit: number, lang: Locale): Promise<NewsCardData[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(NEWS_TAG);
+  return searchNews(db, q, limit, lang);
+}
+
+async function cachedNewsCount(q: string): Promise<number> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(NEWS_TAG);
+  return countNews(db, q);
+}
+
+export async function getSearchNewsResults(q: string, limit: number, lang: Locale): Promise<NewsCardData[]> {
+  const norm = normalizeQuery(q);
+  return norm ? cachedNewsResults(norm, limit, lang) : [];
+}
+
+export async function getNewsSearchCount(q: string): Promise<number> {
+  const norm = normalizeQuery(q);
+  return norm ? cachedNewsCount(norm) : 0;
 }
