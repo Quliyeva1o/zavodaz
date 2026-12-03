@@ -63,10 +63,11 @@ type FieldProps = {
   error?: string;
   autoComplete?: string;
   maxLength?: number;
+  inputMode?: "numeric";
 };
 
 /** Text input (server-safe, no JS). Value text: Body Text/Medium 16/24 -0.16. */
-export function Field({ name, label, required, requiredMark, type = "text", placeholder, defaultValue, error, autoComplete, maxLength }: FieldProps) {
+export function Field({ name, label, required, requiredMark, type = "text", placeholder, defaultValue, error, autoComplete, maxLength, inputMode }: FieldProps) {
   const id = `f-${name}`;
   return (
     <div className="flex flex-col gap-1.5">
@@ -80,6 +81,7 @@ export function Field({ name, label, required, requiredMark, type = "text", plac
         defaultValue={defaultValue}
         autoComplete={autoComplete}
         maxLength={maxLength}
+        inputMode={inputMode}
         aria-invalid={!!error || undefined}
         aria-describedby={error ? `${id}-err` : undefined}
         className={`h-10 text-body-md ${fieldBox}`}
