@@ -5,7 +5,8 @@ import { factoryHref } from "@/i18n/routes";
 import type { Dictionaries } from "@/features/catalog/types";
 import { youtubeVideoId } from "@/features/factory/content-admin";
 import type { FactoryPage, Paged, VacancyCard as Vacancy } from "@/features/factory/types";
-import { factoryFeatures, proseBlocks } from "@/features/factory/view";
+import { factoryFeatures } from "@/features/factory/view";
+import { Prose } from "@/components/ui/prose";
 import { CertificateGrid } from "./certificate-grid";
 import { FeatureCards } from "./feature-cards";
 import { MediaGallery } from "./media-gallery";
@@ -26,25 +27,6 @@ const card = "lg:rounded-[10px] lg:border lg:border-gray-200 lg:p-[19px]";
 
 function lightboxLabels(lang: Locale) {
   return dict(lang).factory.lightbox;
-}
-
-/** Admin plain text (about, equipment): one paragraph per line, 16 apart; "- " lines are a bulleted list (proseBlocks). */
-function Prose({ text }: { text: string }) {
-  return (
-    <div className="flex flex-col gap-4 text-body-md text-gray-700 [overflow-wrap:anywhere]">
-      {proseBlocks(text).map((b, i) =>
-        b.type === "p" ? (
-          <p key={i}>{b.text}</p>
-        ) : (
-          <ul key={i} className="flex list-disc flex-col gap-4 pl-6">
-            {b.items.map((item, k) => (
-              <li key={k}>{item}</li>
-            ))}
-          </ul>
-        ),
-      )}
-    </div>
-  );
 }
 
 /**
