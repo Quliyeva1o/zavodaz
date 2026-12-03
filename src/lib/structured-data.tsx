@@ -56,7 +56,7 @@ export const newsArticleJsonLd = (article: NewsArticle, opts: { url: string }) =
   description: article.excerpt,
   image: [siteUrl + mediaSrc(article.cover, 960)],
   datePublished: article.publishedAt.toISOString(),
-  dateModified: article.publishedAt.toISOString(),
+  dateModified: article.updatedAt.toISOString(),
   mainEntityOfPage: { "@type": "WebPage", "@id": opts.url },
   publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${siteUrl}/brand/logo-header@3x.webp` } },
 });

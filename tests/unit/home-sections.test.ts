@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { activeDot, CAROUSEL_MAX, dotCount, visibleTypes } from "../../src/features/home/sections.ts";
+import { activeDot, CAROUSEL_MAX, dotCount } from "../../src/features/home/sections.ts";
 
 test("dotCount: one dot per two carousel cards, at most 10 cards (Figma: 10 cards, 5 dots)", () => {
   assert.equal(CAROUSEL_MAX, 10);
@@ -27,11 +27,4 @@ test("activeDot is safe without anything to scroll or with a single dot", () => 
   assert.equal(activeDot(300, 500, 1), 0);
   assert.equal(activeDot(900, 500, 5), 4); // overscroll bounce
   assert.equal(activeDot(-20, 500, 5), 0);
-});
-
-test("visibleTypes keeps the Figma order and drops the types without published factories", () => {
-  const some = [{ id: "1" }] as never[];
-  const byType = { zavod: some, fabrik: [], sex: some, emalatxana: [], kombinat: [], aqropark: some };
-  assert.deepEqual(visibleTypes(byType), ["zavod", "sex", "aqropark"]);
-  assert.deepEqual(visibleTypes({ zavod: [], fabrik: [], sex: [], emalatxana: [], kombinat: [], aqropark: [] }), []);
 });

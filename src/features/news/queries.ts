@@ -22,6 +22,8 @@ export type NewsArticle = NewsCardData & {
   body: string;
   videoUrl: string;
   gallery: { id: string; variants: number[]; blur: string }[];
+  /** For NewsArticle JSON-LD `dateModified` (publishedAt alone would never change after an edit). */
+  updatedAt: Date;
 };
 
 /** "Dərc olunub" (not draft, not scheduled) — the only rows the public site ever shows. Evaluated per call, not at module load. */
@@ -83,7 +85,7 @@ export async function getNewsBySlug(slug: string, lang: Locale): Promise<NewsArt
   cacheTag(NEWS_TAG);
   cacheLife("minutes");
   const [row] = await db
-    .select({ ...cardColumns, body: news.body, videoUrl: news.videoUrl })
+    .select({ ...cardColumns, body: news.body, videoUrl: news.videoUrl, updatedAt: news.updatedAt })
     .from(news)
     .innerJoin(media, eq(media.id, news.coverId))
     .where(and(sql`(${news.slug}->>${lang}) = ${slug}`, published()));
@@ -94,7 +96,7 @@ export async function getNewsBySlug(slug: string, lang: Locale): Promise<NewsArt
     .innerJoin(media, eq(media.id, newsImages.mediaId))
     .where(eq(newsImages.newsId, row.id))
     .orderBy(newsImages.sort);
-  return { ...toCardData(row, lang), slugs: row.slug, body: pick(row.body, lang), videoUrl: row.videoUrl, gallery };
+  return { ...toCardData(row, lang), slugs: row.slug, body: pick(row.body, lang), videoUrl: row.videoUrl, gallery, updatedAt: row.updatedAt };
 }
 
 const RELATED_COUNT = 3; // Figma 178:2547 (desktop) / 704:20420 (mobile): 3 "oxşar xəbərlər"

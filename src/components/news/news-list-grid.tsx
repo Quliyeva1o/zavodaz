@@ -30,7 +30,7 @@ export function NewsListGrid({ lang, items, n, total }: { lang: Locale; items: N
         )}
         {rest.map((item, i) => (
           <div key={item.id} id={`n-${i + 2}`} className="scroll-mt-4">
-            <NewsCard data={item} lang={lang} priority={i < 3} />
+            <NewsCard data={item} lang={lang} />
           </div>
         ))}
       </div>
