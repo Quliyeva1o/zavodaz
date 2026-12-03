@@ -32,7 +32,7 @@ export const landingSlugPaths = (slug: string): string[] => locales.flatMap((l) 
  * so those redirect rows go — the proxy redirects before any page renders and would hide the new page.
  * Returns whether a row was removed (the caller then invalidates REDIRECTS_TAG).
  */
-async function releasePaths(db: AnyPgDb, paths: string[]): Promise<boolean> {
+export async function releasePaths(db: AnyPgDb, paths: string[]): Promise<boolean> {
   const gone = await db.delete(redirects).where(inArray(redirects.fromPath, paths)).returning({ from: redirects.fromPath });
   return gone.length > 0;
 }

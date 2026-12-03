@@ -196,7 +196,11 @@
   - 1–4-cü addımların hədəfləri yaşıl qalmalıdır.
 - **Sürət:** `perf:js` (ana səhifə + yeni bölmə, hələ ≤150 000 B), `perf:catalog`/`perf:factory`/`perf:search` təkrar (regressiya yoxlaması), yeni `perf:news` (əgər lazım olsa — xəbər sayı 5000-ə qədər yük seedində, siyahı sorğusu ≤50 ms).
 - **Tam yoxlama:** typecheck, lint, unit, tam e2e, `visual:check` (1–5-ci addımlar).
-- **Final whole-branch review (opus):** `91e6698..HEAD`. Bir düzəliş dalğası (minor-lar aşağıda + review-dan çıxanlar).
+- **Final whole-branch review (opus):** `91e6698..HEAD`. Nəticə: 0 Critical, 1 Important, 3 Minor. Hamısı düzəldildi:
+  - **Important — xəbər yaradılanda köhnə yönləndirmə azad olunmur:** `saveNews`-in "yarat" qolu (`src/app/admin/(panel)/news/actions.ts`) köhnə slug-ı azad edən zavod/lüğət naxışını (`releaseFactorySlug`/`releaseLandingSlug`) təkrarlamırdı — başqa xəbər öz slug-ını dəyişəndə (`redirects`-ə yazılanda), həmin köhnə slug-la YENİ xəbər yaradılsa, proxy həmişə onu köhnə yönləndirməyə görə YANLIŞ xəbərə göndərirdi (yeni xəbər heç vaxt öz slug-ında açılmırdı). Düzəldildi: `src/features/news/slug-redirect.ts`-ə `releaseNewsSlug` əlavə olundu (`factory/slug-redirect.ts`-dəki `releasePaths` indi export olunur), "yarat" tranzaksiyasında çağırılır, `REDIRECTS_TAG` uyğun invalidasiya olunur. Yeni e2e test: "a new article takes back a slug an old one was renamed away from".
+  - **Minor — slug böyük hərflə saxlanıla bilirdi:** `resolvedSlug` validasiyadan ƏVVƏLki (`values`) dəyəri oxuyurdu, `slugField`-in `.toLowerCase()` transform-u tətbiq olunmamış qalırdı. İndi doğrulanmış (`data.slug`) dəyər istifadə olunur.
+  - **Minor — qalereyada sahiblik yoxlanmırdı:** gizli `galleryExisting.N` sahəsi başqa məqalənin (və ya zavod şəklinin) media id-ni qəbul edə bilərdi. İndi yalnız cari məqalənin öz `galleryIds`-ində olan id saxlanılır.
+  - **Minor — banner linkində `rel` yox idi:** ödənişli reklam linki heç bir `rel` olmadan tam "izlənilən" linkdi (SEO riski). `rel="sponsored noopener"` + `target="_blank"` əlavə olundu.
 
 ---
 

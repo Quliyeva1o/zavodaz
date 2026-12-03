@@ -10,7 +10,7 @@ import { invalidateTags, NEWS_TAG, newsTag, REDIRECTS_TAG } from "@/lib/cache/ta
 import { slugify, uniqueSlug } from "@/features/catalog/slug";
 import { formatPublishedAt, newsRawFromForm, parseNews, type NewsRaw } from "@/features/news/admin";
 import { coverRef, deleteNewsRow, factoryExists, getNewsForEdit, newsSlugTaken, replaceGallery } from "@/features/news/admin-db";
-import { recordNewsSlugChange } from "@/features/news/slug-redirect";
+import { recordNewsSlugChange, releaseNewsSlug } from "@/features/news/slug-redirect";
 import { isMediaUnreferenced } from "@/features/media/sweep";
 import { deleteImage } from "@/features/media/store";
 
@@ -34,11 +34,11 @@ const SLUG_FIELD = "slug"; // error key prefix, one per language (slug.az, slug.
 const isUniqueViolation = (e: unknown) => typeof e === "object" && e !== null && (e as { code?: string }).code === "23505";
 
 /** `slug[lang]`, or (blank) a slug made from the language's own title, falling back to AZ's. */
-async function resolvedSlug(raw: NewsRaw, title: Localized, id: string | null): Promise<{ slug: Localized; errors: Record<string, string> }> {
+async function resolvedSlug(validatedSlug: Localized, title: Localized, id: string | null): Promise<{ slug: Localized; errors: Record<string, string> }> {
   const slug: Localized = { az: "", en: "", ru: "" };
   const errors: Record<string, string> = {};
   for (const l of locales) {
-    const typed = raw.slug[l].trim();
+    const typed = validatedSlug[l]; // already trimmed + lowercased by slugField (zod)
     if (typed) {
       if (await newsSlugTaken(typed, l, id)) errors[`${SLUG_FIELD}.${l}`] = "Bu slug artıq başqa xəbərdədir";
       slug[l] = typed;
@@ -75,7 +75,7 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
     return { errors: { cover: "Örtük şəkli mütləqdir" }, values };
   }
 
-  const { slug, errors: slugErrors } = await resolvedSlug(values, data.title, id);
+  const { slug, errors: slugErrors } = await resolvedSlug(data.slug, data.title, id);
   const errors: Record<string, string> = { ...slugErrors };
 
   if (data.factoryId && !(await factoryExists(data.factoryId))) errors.factoryId = "Seçilmiş zavod tapılmadı";
@@ -89,7 +89,7 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
         errors[`gallery.${i}`] = UPLOAD_GONE;
         galleryIds.push(null);
       } else galleryIds.push(galleryUploadIds[i]);
-    } else if (!galleryRemove[i] && galleryExisting[i]) {
+    } else if (!galleryRemove[i] && galleryExisting[i] && existing?.galleryIds.includes(galleryExisting[i])) {
       galleryIds.push(galleryExisting[i]);
     } else {
       galleryIds.push(null);
@@ -113,6 +113,7 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
 
   let savedId: string;
   let slugChanged = false;
+  let redirectsReleased = false;
   try {
     if (id) {
       await db.transaction(async (tx) => {
@@ -128,6 +129,9 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
       savedId = id;
     } else {
       savedId = await db.transaction(async (tx) => {
+        // The new slug may be one an old article was renamed away from: free its redirect rows first, or the
+        // proxy would 301 every visitor past this new article (factories/dictionaries do the same on create).
+        redirectsReleased = await releaseNewsSlug(tx, slug);
         const [{ id: newId }] = await tx.insert(news).values(row).returning({ id: news.id });
         await replaceGallery(tx, newId, finalGallery);
         return newId;
@@ -161,7 +165,7 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
     }
   }
 
-  await invalidateTags([NEWS_TAG, newsTag(savedId), ...(slugChanged ? [REDIRECTS_TAG] : [])]);
+  await invalidateTags([NEWS_TAG, newsTag(savedId), ...(slugChanged || redirectsReleased ? [REDIRECTS_TAG] : [])]);
 
   if (!id) redirect(`/admin/news/${savedId}?saved=1`);
   return {

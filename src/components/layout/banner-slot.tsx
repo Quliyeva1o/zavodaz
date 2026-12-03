@@ -56,7 +56,7 @@ export async function BannerSlot({
   const content = (
     <div data-figma="banner" className={`relative ${frame} ${className}`} style={variant === "vertical" && aspect ? { aspectRatio: aspect } : undefined}>
       {banner.url ? (
-        <a href={banner.url} aria-label={label} className="absolute inset-0">
+        <a href={banner.url} aria-label={label} rel="sponsored noopener" target="_blank" className="absolute inset-0">
           {img}
         </a>
       ) : (

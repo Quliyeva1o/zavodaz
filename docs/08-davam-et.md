@@ -1,4 +1,4 @@
-# Zavod.az — davam etmək üçün təhvil sənədi (2026-11-30)
+# Zavod.az — davam etmək üçün təhvil sənədi (2026-12-03)
 
 > **Claude üçün:** yeni sessiyada bu faylı tam oxu. Bu sənəd əvvəlki kompüterdəki yaddaşın (memory) və iş jurnalının (ledger) yerini tutur. Sonra "Növbəti addım" bölməsindən davam et. İstifadəçiyə bütün cavablar **Azərbaycan dilində** yazılır.
 
@@ -11,15 +11,14 @@
    git clone https://github.com/Quliyeva1o/zavodaz.git zavod.az
    ```
    ```powershell
-   cd zavod.az; git checkout addim-4-ana-axtaris
+   cd zavod.az; git checkout addim-5-xeberler
    ```
-   Repo artıq varsa: `git fetch` və `git checkout addim-4-ana-axtaris`, sonra `git pull`.
+   Repo artıq varsa: `git fetch` və `git checkout addim-5-xeberler`, sonra `git pull`.
 2. **Git-də olmayan fayllar.** İş kompüterindəki `Desktop\zavod-az-ev-ucun.zip` faylını USB və ya şəxsi bulud ilə gətir və layihə qovluğunda aç. İçindəkilər:
    - `.env.local`: gizli açarlar (DB, admin, Figma token, SMTP, IP salt). **Heç vaxt commit etmə, heç kimə göndərmə.**
    - `design/manual-export/`: Figma şəkilləri (fixture, hero);
-   - `design/.cache/`: Figma faylının lokal nüsxəsi (`file.json`, ~81 MB), referens kadrlar və ikonlar;
-   - `.superpowers/sdd/07-addim-4-ana-axtaris-plan/`: 4-cü addımın iş jurnalı.
-   - Zip olmasa: ledger-in nüsxəsi git-də `docs/sdd/07-addim-4-ana-axtaris-plan/`-dadır, `.superpowers/sdd/`-yə köçür. `.env.local`-ı isə `.env.example`-dan yenidən yarat; dəyərləri istifadəçidən soruş.
+   - `design/.cache/`: Figma faylının lokal nüsxəsi (`file.json`, ~81 MB), referens kadrlar və ikonlar.
+   - Zip olmasa: `.env.local`-ı `.env.example`-dan yenidən yarat; dəyərləri istifadəçidən soruş. (5-ci addım ledger skripti istifadə etmir — iş jurnalı yalnız bu sənəd və `09-addim-5-xeberler-plan.md`-dir, zip-ə ehtiyac yoxdur.)
 3. **Proqramlar:**
    - Node.js (iş kompüterində v22+);
    - Docker Desktop;
@@ -49,7 +48,7 @@
    - `npx playwright test` (serveri özü 3100-də qaldırır);
    - `npm run visual:check` üçün əvvəlcə 3100-də prod server lazımdır.
 9. **Claude Code:** layihə qovluğunda yeni sessiya aç və bunu yaz:
-   > `docs/08-davam-et.md`-ni oxu və 4-cü addımdan davam et.
+   > `docs/08-davam-et.md`-ni oxu və 5-ci addımdan davam et.
 
 ---
 
@@ -124,8 +123,8 @@
 | 1 | Statik səhifələr (Qaydalar, Məxfilik, Yardım, Tariflər) + Əlaqə forması + admin | ✅ main-də |
 | 2 | Zavod modeli, lüğətlər, admin-dən zavod, yük seed-i, Kataloq + filtrlər + tip səhifələri + SEO landing | ✅ main-də |
 | 3 | Zavod səhifəsi (5 tab) + məhsul səhifəsi + reytinq | ✅ main-də (PR #4, main = 1d905b9) |
-| **4** | **Ana səhifə + Axtarış (canlı təklif)** | **🔄 gedir, branch `addim-4-ana-axtaris`** |
-| 5 | Xəbərlər (admin + səhifələr) + bannerlər (ana səhifənin xəbər bölməsi və banner yerləri də) | gözləyir |
+| 4 | Ana səhifə + Axtarış (canlı təklif) | ✅ main-də (PR #5, main = 91e6698) |
+| **5** | **Xəbərlər (admin + səhifələr) + bannerlər (ana səhifənin xəbər bölməsi və banner yerləri də)** | **🔄 Tapşırıq 1-6 bitib (final review gedir), branch `addim-5-xeberler`, push/PR istifadəçi təsdiqini gözləyir** |
 | 6 | Qeydiyyat müraciəti → admin təsdiqi → ilk giriş → şifrə bərpası | gözləyir |
 | 7 | Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten) | gözləyir |
 | 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; **dizayner əlavələri** (bax §8) | gözləyir |
@@ -139,101 +138,45 @@ Hər addımdan əvvəl:
 
 Plan yüngül formatdadır, nümunə üçün [07](07-addim-4-ana-axtaris-plan.md)-yə bax.
 
-## 6. 4-cü addımın vəziyyəti (ətraflı)
+## 6. 5-ci addımın vəziyyəti (ətraflı)
 
-**Plan:** [07-addim-4-ana-axtaris-plan.md](07-addim-4-ana-axtaris-plan.md).
-
-**Ledger:** `.superpowers/sdd/07-addim-4-ana-axtaris-plan/progress.md`; git-dəki nüsxəsi `docs/sdd/07-addim-4-ana-axtaris-plan/`-dadır.
-- Tapşırıq brifini yaratmaq üçün: `bash .superpowers/sdd/07-addim-4-ana-axtaris-plan/brief.sh <N>`.
-- Bu skript `superpowers:subagent-driven-development` skill-i ilə işləyir; skill-in öz `scripts/review-package` skripti də istifadə olunur.
+**Plan:** [09-addim-5-xeberler-plan.md](09-addim-5-xeberler-plan.md). Bu addımda `superpowers:subagent-driven-development` ledger skripti istifadə olunmayıb (bu kompüterdə qoşulu deyil) — proses əl ilə eyni qaydada aparılıb: hər tapşırığa bir review, Critical/Important həmin dövrədə düzəldilib, minor-lar sona toplanıb.
 
 | Tapşırıq | Vəziyyət | Commit |
 |---|---|---|
-| 0: Figma export-ları (8 SVG, hero şəkli, 14 referens PNG) | ✅ | 3a664ce. Referenslər `design/.cache/figma-frames/<node>.png`-dədir (zipdə) |
-| 1: Axtarış mühərriki (az_norm, tsvector, trigram, keşlənmiş sorğular, perf:search) | ✅ review təmiz | 82d3f95 |
-| 2: Axtarış səhifəsi + `/api/search/suggest` | ✅ review təmiz, tam e2e 258/258 | cf483af |
-| 3: Ana səhifə | ✅ ev kompüterində tam yoxlanıldı, review təmiz (bax `task-3-report.md`) | 79fa378 |
-| 4: Figma yoxlaması, fixture, tam yoxlama | gözləyir | — |
-| Final review (opus) + düzəliş dalğası | gözləyir | — |
+| 0: Figma yoxlaması, paylaş ikonlarının araşdırılması (natamam qalmışdı) | ✅ | — (qalan hissə Tapşırıq 6-da bağlandı, bax R5) |
+| 1: DB sxemi + admin (xəbərlər) | ✅ review təmiz | cf192fa, düzəlişlər 8f1268e |
+| 2: admin (bannerlər) + ictimai sorğu | ✅ review təmiz | 81c4d0f, düzəlişlər 8f1268e |
+| 3: banner yerləri (bütün sayt) + ana səhifənin Xəbərlər bölməsi | ✅ review təmiz | 190dd4b, düzəlişlər 6763888 |
+| 4: `/xeberler` siyahı və daxili səhifələr | ✅ review təmiz | 4ad47d2, düzəlişlər 33ddc97 |
+| 5: axtarışın Xəbərlər tabının doldurulması | ✅ review təmiz | 714f085 |
+| 6: Figma yoxlaması, `perf:news`, tam reqressiya | ✅ | 90c0b7d |
+| Final whole-branch review (opus) + düzəliş dalğası | ✅ | — (bu sənədin növbəti commit-i) |
 
-### Tapşırıq 3-ün vəziyyəti
+### Tapşırıq 6-nın nəticəsi
 
-**Hazırdır:**
-- `src/app/[lang]/page.tsx`, `src/features/home/*` (`getHomeSections`), `src/components/home/*`;
-- `ContactSection` (əlaqə səhifəsi `h1`, ana səhifə `h2`);
-- `FactoryCard variant="carousel"`;
-- `websiteJsonLd`, `siteOrganizationJsonLd`;
-- `scripts/figma/hero-image.mts` və `public/home/hero-{640,960,1520}.webp` (saturation 0.6);
-- yeni text token-lər `hero-search`, `mob-type-card` (generatorun `EXTRA_TEXT`-i ilə);
-- `Button` variant `soft`, `magnifying-glass` ikonu, lüğətlərdə `home` bloku;
-- `catalog-sql.ts` artıq `cardColumns`, `DEFAULT_ORDER`, `PUBLISHED` export edir;
-- `tests/e2e/home.spec.ts`, `tests/unit/home-sections.test.ts`.
-
-**Son yoxlama:**
-- typecheck və lint təmiz, unit 251/251;
-- əvvəlki build-də `home.spec.ts` 16/16 keçib.
-
-**Son düzəliş yoxlanmayıb:** desktop qridi 1440-da 3 sütun göstərirdi, çünki `lg:grid-cols-3` 4-sütunluq sinfi üstələyirdi. `min-[85rem]:grid-cols-4` ilə düzəldildi. Eyni düzəliş Tapşırıq 2-nin `src/components/search/search-results.tsx` faylına da edildi.
-
-**Qalan iş** (Docker açılandan sonra):
-1. `npm run build`. 1440-da ana səhifə və axtarışda 4 sütun olduğunu yoxla.
-2. `npx playwright test tests/e2e/home.spec.ts`, sonra **bir** tam `npx playwright test`.
-3. `npm run perf:js`: ≤ 150 000 B olmalıdır. Ana səhifə ən ağır səhifədir; aşsa əlaqə formasının hidrasiyası görünəndə başlasın (`use-lazy`).
-4. `npm run visual:check`: 1–3-cü addımların hədəfləri yaşıl qalmalıdır, əlaqə səhifəsi xüsusilə.
-5. Hesabatı `.superpowers/sdd/07-addim-4-ana-axtaris-plan/task-3-report.md`-yə yaz. Sonra Tapşırıq 3 üçün review agenti göndər (sonnet). Review WIP commit-dən əvvəlki `cf483af..HEAD` aralığına baxır.
-
-### Tapşırıq 4: plandakı kimi
-
-- **Fixture:** `db:seed-figma`-da ana səhifənin hər bölməsinin ilk 12 kartı Figma ilə eyni olsun.
-- **Referenslər:** `design/.cache/figma-frames/`-dən `design/reference/<desktop|mobile>/<ad>.png`-yə köçürülür. Kölgə daşanda `refOffset`, uzun kadrda `crop` istifadə olunur.
-- **Hədəflər:** `tests/visual/targets.json`-a 14 hədəf.
-  - Desktop: `home-hero` 38:1043, `home-recommended` 449:13537, `home-zavodlar` 29:720, `home-tariffs` 38:1216, `home-contact` 560:15614, `search-results` 178:2587, `search-empty` 182:7988.
-  - Mobil: 669:18835, 682:19619, 682:19721, 680:19955, 682:18924, 714:21241, 715:22113.
-- **Axtarış hədəfi:** `?q=Lorem&tab=zavodlar` ilə çəkilir. Başlıqdakı söz fərqi alias kimi qeyd olunur.
-- **Sürət:** `perf:search`, `perf:catalog`, `perf:factory`, `perf:js`.
-- **Tam yoxlama:** typecheck, lint, unit, tam e2e, `visual:check` (1–4-cü addımlar).
+- `typecheck && lint`: təmiz. Unit: **265/265**. Tam `npx playwright test`: **297/297** (final review-dan sonra +1 yeni test).
+- `perf:js` (ana səhifə, ən ağır) ≤ 150 000 B (141 901 B); `perf:catalog`/`perf:factory`/`perf:search` əvvəlki nəticələrdən pisləşməyib; yeni `perf:news` qapı daxilində (4233 dərc olunmuş xəbərdə median ≤ 2 ms, qapı 50 ms — bax R6).
+- `visual:check`: 1–5-ci addımların hədəfləri yaşıldır (footer-də tapılan 1px/subpiksel fərq düzəldildi, bax R5–R7 və aşağıdakı Ruling-lər). **`desktop/product` və `mobile/product` FAIL verir — bu Addım 5-ə aid DEYİL**, Addım 8-in hələ qurulmamış "Müraciət et" (ödənişli tarif müraciəti) CTA blokudur (bax §8 aşağıda); `products.tsx` bu branch-də yalnız təsvirin formatlanması üçün dəyişib (R7), CTA-ya toxunulmayıb. Bu FAIL Addım 8-ə qədər davam edəcək.
+- Xəbərlər/bannerlər üçün ayrıca Figma vizual hədəf (`targets.json`) əlavə olunmayıb — fixture (`db:seed-figma`) və `design/reference/` şəkilləri bu addımda hazırlanmayıb (vaxt/əhəmiyyət balansı, controller qərarı). Ölçülər hər tapşırıqda `npm run figma:inspect` ilə əl ilə yoxlanılıb, amma avtomatlaşdırılmış piksel reqressiyası yoxdur. İstəsəniz sonra əlavə oluna bilər.
 
 ### Addımın sonu
 
-1. **Final whole-branch review (opus)** `1d905b9..HEAD` aralığına baxır. Ledger-dəki minor-ları da görür.
-2. **Bir düzəliş dalğası.** Bu minor-lar da daxildir:
-   - **Tapşırıq 1:**
-     - tsquery testi 6 söz limiti ilə maskalanır;
-     - "trigram vuruşu həmişə aşağıdadır" şərhi və sənəd yanlışdır;
-     - uzunluq yoxlaması boşluqları sayır;
-     - test boşluqları: 96 qapısı, məhsul + tip, typo sayları;
-     - `limit` clamp;
-     - deploy qeydi: 0008 miqrasiyası cədvəli yenidən yazır;
-     - `hasTrigram` schema yoxlaması.
-   - **Tapşırıq 2:**
-     - `az.ts`-dəki artıq boşluq;
-     - mobil "Daha çox" 288 eni, Figma-da 244;
-     - hostile-query e2e yoxlaması zəifdir.
-   - **3-cü addımdan qalanlar:**
-     - mobil breadcrumb-da görünməyən fokus;
-     - məhsul təsviri `proseBlocks` ilə formatlanmalıdır;
-     - `capture.mjs` `routeVideoStill`-ə timeout;
-     - DB asılanda gözləyən yükləmələrin limiti;
-     - `preview` parametri səhifələmədə itir.
-3. **Bitəndə:**
-   - `superpowers:finishing-a-development-branch`;
-   - istifadəçidən push üçün icazə al və PR linkini ver;
-   - ledger-dəki bütün `Ruling:` sətirlərini istifadəçiyə siyahı kimi göstər;
-   - iş qovluğunu sil.
+1. **Final whole-branch review (opus)** `91e6698..HEAD` aralığına baxdı: 0 Critical, 1 Important, 3 Minor (ətraflı: `09-addim-5-xeberler-plan.md`-nin "Final whole-branch review" bölməsi).
+2. **Düzəliş dalğası tətbiq olundu:** xəbər yaradılanda köhnə yönləndirmənin azad edilməməsi (Important), slug böyük hərflə qalması, qalereya sahiblik yoxlaması, banner linkində `rel` yoxluğu (3 Minor) — hamısı düzəldildi, yeni e2e test əlavə olundu, tam reqressiya (297/297, unit 265/265) təkrar yaşıl.
+3. **Qalıb:** istifadəçidən push üçün icazə almaq və PR linkini vermək (`github.com/Quliyeva1o/zavodaz/pull/new/addim-5-xeberler`) — bu sənəddəki bütün Ruling-lər aşağıda istifadəçiyə göstərilir.
 
-### 4-cü addımda verilmiş qərarlar (Rulings)
+### 5-ci addımda verilmiş qərarlar (Rulings)
 
-- **R1:** Figma export-ları Tapşırıq 1 gedərkən controller tərəfindən edildi.
-- **R2:** Tapşırıq 1-in performans üçün etdiyi fərqlər qəbul edildi; 50 ms qapısını saxlayırlar:
-  - `ts_rank_cd` əvəzinə `ts_rank`;
-  - trigram yalnız ≥4 hərfdə və dəqiq uyğunluq 96-dan az olanda işləyir;
-  - məhsul uyğunluğu ≥3 hərfdə;
-  - təkliflər iki mərhələlidir.
-- **Planın öz qərarları:**
-  - xəbərlər və bannerlər 5-ci addımdadır; "Xəbərlər" tabı indi boş haldır;
-  - tablarda say göstərilmir (Figma-da yoxdur);
-  - "Daha çox" `?n=24…96` ilə LIMIT edir; spec §6.2-dəki keyset qaydasının istisnasıdır;
-  - canlı təkliflər panelinin Figma dizaynı yoxdur, token-lərlə qurulur.
+- **R1 — Xəbər məqaləsinin məzmunu:** admin örtük şəkli (vacib) + başlıq + tarix + mətn (vacib) + əlavə şəkillər (0–3) + video linki (YouTube, könüllü) + əlaqəli zavod (könüllü). Figma-da admin kadrı yoxdur, sadə funksional forma qurulub.
+- **R2 — Banner yerləri:** 6 slot: `footer` (bütün səhifələrdə ortaq, layout-da bir dəfə), `home-1/2/3` (ana səhifə), `factory-sidebar`, `news-sidebar`.
+- **R3 — Bir slotda 1 banner:** rotasiya yoxdur (istifadəçi bunu sonra dəqiqləşdirəcək), ən kiçik `sort`-lu aktiv banner göstərilir.
+- **R4 — Qalereya 0–3** (planlaşdırılan 0–6 əvəzinə, sadəlik üçün, Tapşırıq 1 review-dan sonra).
+- **R5 — Paylaş düymələrinin həqiqi platformaları:** Tapşırıq 0-da araşdırılmamış qalmışdı (Figma vektor node-ları lokal keşdə görünmür), ilk tətbiqdə təxmini WhatsApp+E-mail+"linki kopyala" seçilmişdi. Tapşırıq 6-da daxili brauzerlə Figma UI-dan birbaşa yoxlanıldı: əsil platformalar **Facebook, LinkedIn, X, Telegram**-dır. Düzəldildi, "linki kopyala" götürüldü (Figma-da yoxdur).
+- **R6 — `perf:news` əlavə edildi:** yük seedinə 5000 xəbər + 40 media; siyahı və axtarış sorğuları 50 ms qapısı daxilində.
+- **R7 — Məhsul təsviri `Prose` ilə:** köhnə uyğunsuzluq (zavod "haqqında" mətni `Prose` istifadə edirdi, məhsul təsviri etmirdi) aradan qalxdı — eyni formatlanma (sətir=paraqraf, "- " = bullet).
+- **R8 — Final review-dan çıxan Important (düzəldildi):** xəbər yaradılanda (admin) köhnə yönləndirmə azad olunmurdu — başqa xəbər öz slug-ını dəyişəndə yaranan 301 köhnə qalırdı, həmin köhnə slug-la yeni xəbər yaradılsa, proxy həmişə onu KÖHNƏ xəbərin yeni ünvanına göndərirdi (yeni xəbər öz slug-ında heç vaxt açılmırdı). `releaseNewsSlug` əlavə olundu (zavod/lüğət admin-lərinin eyni naxışı).
+- **Planın öz qərarları:** xəbər siyahısı keyset əvəzinə kumulyativ `LIMIT` ilə (axtarış səhifəsinin `?n=` naxışı, spec §6.2-nin sənədləşdirilmiş istisnası); paylaş sosial SDK/tracking olmadan sadə `?url=` linkləridir; oxşar xəbərlər `factory_id` uyğunluğu axtarmır, sadəcə ən son 3 dərc olunan.
 
 ## 7. Açıq suallar (istifadəçiyə)
 
@@ -260,10 +203,10 @@ Mobil versiyalar da var. Bu kadrlar lokal Figma nüsxəsində yoxdur, 8-ci addı
 - **Figma:** `npm run figma:inspect -- <node-id> [depth]` (API → lokal nüsxə), `npm run figma:tokens`, `npm run figma:icons`.
 - **Seed-lər:**
   - `npm run db:seed-figma`: vizual yoxlama üçün Figma fixture-ları;
-  - `npm run db:seed-load -- --count 20000`: yük bazası.
+  - `npm run db:seed-load -- --count 20000`: yük bazası (5-ci addımdan bəri 5000 xəbər + 40 media də daxildir).
 - **Sürət:**
-  - `npm run perf:catalog`, `npm run perf:factory`, `npm run perf:search` (yük bazasında, qapı ≤ 50 ms);
-  - `npm run perf:js` (ilkin JS ≤ 150 000 B; 3-cü addımın sonunda maksimum 141 387 B idi).
+  - `npm run perf:catalog`, `npm run perf:factory`, `npm run perf:search`, `npm run perf:news` (yük bazasında, qapı ≤ 50 ms);
+  - `npm run perf:js` (ilkin JS ≤ 150 000 B; 5-ci addımın sonunda maksimum 141 901 B idi).
 - **Vizual yoxlama:**
   - `npm run visual:check` = capture + geometry + compare;
   - `VISUAL_ONLY=<ad>` ilə yalnız bir hədəf yoxlanır;

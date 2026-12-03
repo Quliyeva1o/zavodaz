@@ -134,6 +134,31 @@ test("slug rename: the old URL 301s to the new one", async ({ page, request }) =
   expect(res.headers().location).toContain("/xeberler/e2e-news-yeni-slug");
 });
 
+test("a new article takes back a slug an old one was renamed away from (the stale redirect is released)", async ({ page, request }) => {
+  await loginAsAdmin(page);
+  await createNews(page, { title: "E2E News Azad Olan Slug A", slug: "e2e-news-azad-olan-slug" });
+  const idA = (await sql<{ id: string }[]>`select id from news where title->>'az' = 'E2E News Azad Olan Slug A'`)[0].id;
+
+  await gotoHydrated(page, `/admin/news/${idA}`);
+  await page.getByLabel(/Slug \(AZ\)/).fill("e2e-news-azad-olan-slug-2");
+  await page.getByRole("button", { name: "Yadda saxla" }).click();
+  await expect(page.getByRole("status")).toHaveText("Yadda saxlanıldı");
+
+  const redirectBefore = await sql<{ to_path: string }[]>`select to_path from redirects where from_path = '/xeberler/e2e-news-azad-olan-slug'`;
+  expect(redirectBefore[0]?.to_path).toBe("/xeberler/e2e-news-azad-olan-slug-2");
+
+  await createNews(page, { title: "E2E News Azad Olan Slug B", slug: "e2e-news-azad-olan-slug", publishedAt: "2020-01-02T10:00" });
+
+  const redirectAfter = await sql<{ to_path: string }[]>`select to_path from redirects where from_path = '/xeberler/e2e-news-azad-olan-slug'`;
+  expect(redirectAfter).toHaveLength(0);
+
+  // Both "found" and the soft-404 page return 200 (noindex) — the cache (NEWS_TAG) is also stale-while-revalidate,
+  // so poll the body itself, not the status.
+  await expect
+    .poll(async () => (await request.get("/xeberler/e2e-news-azad-olan-slug", { maxRedirects: 0 })).text(), { timeout: 15_000 })
+    .toContain("E2E News Azad Olan Slug B");
+});
+
 test("sitemap: a published article's URL is included, a draft one is not", async ({ request }) => {
   const res = await request.get("/sitemap.xml");
   const body = await res.text();
