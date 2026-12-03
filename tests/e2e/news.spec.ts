@@ -89,8 +89,12 @@ test("detail: cover, body, gallery, video and share links render; the breadcrumb
   await expect(page.getByText("İkinci paraqraf.")).toBeVisible();
   await expect(page.getByRole("link", { name: "E2E News Tam Məqalə", exact: true })).toHaveCount(0); // breadcrumb current item has no link
   await expect(page.getByRole("navigation", { name: "Naviqasiya" }).getByText("E2E News Tam Məqalə")).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText("Paylaş")).toBeVisible();
-  await expect(page.getByRole("link", { name: "WhatsApp", exact: true })).toHaveAttribute("href", /wa\.me/);
+  const main = page.locator("article").first();
+  await expect(main.getByText("Paylaş")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Facebook", exact: true })).toHaveAttribute("href", /facebook\.com\/sharer/);
+  await expect(main.getByRole("link", { name: "LinkedIn", exact: true })).toHaveAttribute("href", /linkedin\.com\/sharing/);
+  await expect(main.getByRole("link", { name: "X", exact: true })).toHaveAttribute("href", /twitter\.com\/intent\/tweet/);
+  await expect(main.getByRole("link", { name: "Telegram", exact: true })).toHaveAttribute("href", /t\.me\/share/);
 
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   const article = ld.map((t) => JSON.parse(t)).find((d) => d["@type"] === "NewsArticle");

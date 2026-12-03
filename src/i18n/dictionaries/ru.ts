@@ -95,8 +95,6 @@ export const ru: Dictionary = {
     empty: "Пока нет новостей",
     similar: "Похожие новости",
     share: "Поделиться",
-    copyLink: "Скопировать ссылку",
-    linkCopied: "Ссылка скопирована",
   },
   factory: {
     sections: "Разделы предприятия",

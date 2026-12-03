@@ -93,8 +93,6 @@ export const az = {
     empty: "Hələ xəbər yoxdur",
     similar: "Oxşar xəbərlər",
     share: "Paylaş",
-    copyLink: "Linki kopyala",
-    linkCopied: "Link kopyalandı",
   },
   factory: {
     sections:"Zavod bölmələri",

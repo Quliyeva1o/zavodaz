@@ -102,7 +102,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/[lang]/news
           {videoId && (
             <VideoFacade id={videoId} label={t.factory.play.replace("{name}", article.title)} className="aspect-[840/505] w-full" playClass="size-[60px] lg:size-[90px]" />
           )}
-          <ShareButtons url={url} lang={lang} />
+          <ShareButtons url={url} title={article.title} lang={lang} />
         </article>
         <div className="flex flex-col gap-[30px] lg:col-start-2 lg:row-start-1">
           <RelatedNews lang={lang} items={related} />

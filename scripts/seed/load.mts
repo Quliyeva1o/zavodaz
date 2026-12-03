@@ -3,11 +3,11 @@ import { count, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { dictCities, dictIndustries, dictProductionModels, dictProductTypes, factories, products, ratings, redirects, vacancies } from "../../src/db/schema";
+import { dictCities, dictIndustries, dictProductionModels, dictProductTypes, factories, media, news, products, ratings, redirects, vacancies } from "../../src/db/schema";
 import { COOPERATION, FACTORY_TYPES } from "../../src/features/catalog/types";
 import { seedDictionaries } from "./dictionaries-seed";
 import { assertLoadDb, mulberry32, withDatabase } from "./load-lib";
-import { factoryAbout, factoryName, productDescription, productName } from "./load-words";
+import { factoryAbout, factoryName, newsBody, newsExcerpt, newsTitle, productDescription, productName } from "./load-words";
 
 const BATCH = 1000;
 const THREE_YEARS_MS = 3 * 365 * 24 * 3600 * 1000;
@@ -41,7 +41,8 @@ const [cityIds, industryIds, productTypeIds, modelIds] = await Promise.all([
   ids(dictProductionModels),
 ]);
 
-// 3) zavodlar (deterministik)
+// 3) zavodlar (deterministik). `media` əvvəlcə boşaldılır (cascade: news/news_images də) — factories özü reinsert olunacaq.
+await db.execute(sql`truncate table ${media} restart identity cascade`);
 await db.execute(sql`truncate table ${factories} restart identity cascade`);
 const rnd = mulberry32(42);
 const pick = <T,>(list: readonly T[]): T => list[Math.floor(rnd() * list.length)];
@@ -178,7 +179,49 @@ for (let start = 1; start < pubFactories.length; start += 400) {
 }
 await db.update(factories).set({ ratingCount: RATINGS }).where(eq(factories.id, rated.id));
 
+// 5) media (xəbərlərin örtük şəkli üçün, real fayl yoxdur — SQL performansı fayl sisteminə bağlı deyil) + xəbərlər
+// (spec: "5000-ə qədər xəbər" yük seedində, 5-ci addımın axtarış/siyahı sorğularının `perf:news`-lə ölçülməsi üçün).
+const MEDIA_COUNT = 40;
+const mediaRows = Array.from({ length: MEDIA_COUNT }, () => ({
+  kind: "image" as const,
+  width: 1600,
+  height: 900,
+  variants: [320, 640, 960],
+  blur: "data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==",
+  size: 50_000,
+}));
+const mediaIds = (await db.insert(media).values(mediaRows).returning({ id: media.id })).map((r) => r.id);
+
+const NEWS_TOTAL = 5000;
+let newsRows: (typeof news.$inferInsert)[] = [];
+let newsTotal = 0;
+const DAY_MS = 24 * 3600 * 1000;
+const TWO_YEARS_MS = 2 * 365 * DAY_MS;
+for (let i = 0; i < NEWS_TOTAL; i++) {
+  const title = newsTitle(rnd);
+  const excerpt = newsExcerpt(rnd);
+  const body = newsBody(rnd);
+  const sr = rnd();
+  const publishedAt = sr < 0.85 ? new Date(now - Math.floor(rnd() * TWO_YEARS_MS)) : sr < 0.93 ? null : new Date(now + Math.floor(rnd() * 60 * DAY_MS));
+  newsRows.push({
+    slug: { az: `load-news-${i + 1}`, en: `load-news-en-${i + 1}`, ru: `load-news-ru-${i + 1}` },
+    title: { az: title, en: title, ru: title },
+    excerpt: { az: excerpt, en: excerpt, ru: excerpt },
+    body: { az: body, en: body, ru: body },
+    coverId: pick(mediaIds),
+    factoryId: rnd() < 0.1 ? pubFactories[Math.floor(rnd() * pubFactories.length)].id : null,
+    publishedAt,
+  });
+  if (newsRows.length >= BATCH || i === NEWS_TOTAL - 1) {
+    await db.insert(news).values(newsRows);
+    newsTotal += newsRows.length;
+    newsRows = [];
+  }
+}
+
 await db.execute(sql`vacuum analyze`); // vacuum: görünürlük xəritəsi (index-only scan), analyze: statistika
 const [{ n }] = await db.select({ n: count() }).from(factories);
-console.log(`zavod_load hazırdır: ${n} zavod, ${productTotal} məhsul, ${vacancyTotal} vakansiya, ${REDIRECTS} yönləndirmə, ${RATINGS}+${otherRatings} reytinq (zavod ${rated.slug})`);
+console.log(
+  `zavod_load hazırdır: ${n} zavod, ${productTotal} məhsul, ${vacancyTotal} vakansiya, ${REDIRECTS} yönləndirmə, ${RATINGS}+${otherRatings} reytinq (zavod ${rated.slug}), ${newsTotal} xəbər, ${MEDIA_COUNT} media`,
+);
 await client.end();

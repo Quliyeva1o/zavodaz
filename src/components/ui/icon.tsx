@@ -35,7 +35,14 @@ export type IconName =
   | "file-pdf"
   | "download-simple"
   // Home hero search field (step 4): MagnifyingGlass 24×24 component, exported from the Figma UI; drawn white with CSS `invert`.
-  | "magnifying-glass";
+  | "magnifying-glass"
+  // News share row (step 5), Figma "Frame 120" 178:2791 (Facebook/LinkedIn/X/Telegram, 178:2794, 255:9990, 255:9992,
+  // 178:2796 — confirmed via the Figma UI, the vector nodes don't resolve in the local JSON cache): official brand
+  // glyph on a `gray-100` circle, same composition as `social-light-*` but with the real brand colour.
+  | "share-facebook"
+  | "share-linkedin"
+  | "share-x"
+  | "share-telegram";
 export type SocialName = "facebook" | "instagram" | "linkedin" | "x" | "youtube" | "tiktok";
 
 export function Icon({ name, size, className }: { name: IconName; size: number; className?: string }) {

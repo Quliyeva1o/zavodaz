@@ -95,8 +95,6 @@ export const en: Dictionary = {
     empty: "No news yet",
     similar: "Related news",
     share: "Share",
-    copyLink: "Copy link",
-    linkCopied: "Link copied",
   },
   factory: {
     sections: "Factory sections",

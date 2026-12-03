@@ -177,7 +177,7 @@ test("products tab → product → similar product (3 languages, h1, JSON-LD, br
   await gotoHydrated(page, productPath("az")); // a clean DOM for the detailed checks
   await expect(page).toHaveTitle(`E2E Məhsul 14 — ${NAME} | Zavod.az`);
   await expect(page.getByText(String(code["e2e-fpr-p14"]), { exact: true })).toBeVisible();
-  expect(await page.locator("article p").filter({ hasText: "Birinci sətir." }).innerText()).toBe("Birinci sətir.\nİkinci sətir.");
+  await expect(page.locator("article p").filter({ hasText: /^(Birinci|İkinci) sətir\.$/ })).toHaveText(["Birinci sətir.", "İkinci sətir."]);
   await expect(page.getByRole("navigation", { name: "Zavod bölmələri" }).locator('[aria-current="page"]')).toHaveText("Məhsullar");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${productPath("az")}$`));
   await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute("href", new RegExp(`${productPath("ru")}$`));

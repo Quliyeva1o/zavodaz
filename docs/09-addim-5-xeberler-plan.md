@@ -22,6 +22,9 @@
 - **R2 — Banner yerləri:** bütün səhifələrin footer-dən əvvəlki 240px (mobil 79px) yeri **bir ortaq slot** (`footer`) kimi qurulur, sayt-boyu bir dəfə (layout-da). Ana səhifənin bölmələr-arası 3 yeri (`home-1/2/3`) və zavod/xəbər-daxili səhifələrin şaquli sidebar yeri (`factory-sidebar`, `news-sidebar`) ayrıca slotlardır. Cəmi **6 slot**.
 - **R3 — Bir slotda çox banner:** hələlik **yalnız 1 banner göstərilir** (slotun aktiv bannerlərindən `sort`-u ən kiçik olan). Rotasiya/dövr etmə yoxdur. İstifadəçi sonra bunu dəqiqləşdirəcək (indi rotasiya **qurulmur**, sonra asan əlavə olunacaq şəkildə sadə saxlanılır).
 - **R4 — Qalereya 0–3 (controller, Tapşırıq 1 review-dan sonra):** planlaşdırılan 0–6 əvəzinə 3 sabit yer saxlanıldı (admin formu 3 ayrıca `UploadField` göstərir, `replaceGallery` hər save-də qalereyanı tam əvəz edir). Səbəb: sadəlik və admin formu daha yüngüldür; `news_images` cədvəli özü limitsizdir, sonra artırmaq asandır. `schema.ts`-dəki şərh və bu sənəd buna uyğunlaşdırıldı.
+- **R5 — Paylaş ikonlarının həqiqi platformaları (controller, Tapşırıq 6):** Tapşırıq 0-da bu araşdırılmamışdı (vektor node-lar lokal keşdə görünmür), ona görə ilk tətbiqdə təxmini WhatsApp+E-mail+"linki kopyala" seçildi. Tapşırıq 6-da daxili brauzerlə Figma UI-dan (178:2791) birbaşa baxılıb: **Facebook, LinkedIn, X, Telegram** (bu sırayla). `ShareButtons` bu 4 platformanın həqiqi paylaşım linkləri ilə yenidən yazıldı (sosial SDK/tracking yoxdur, hər biri sadə `?url=...` paylaşım linkidir), "linki kopyala" düyməsi götürüldü (Figma-da yoxdur, 5-ci ikon olardı). Yeni ikonlar `public/icons/share-{facebook,linkedin,x,telegram}.svg` — mövcud `social-*` ikonlarının qlifləri (marka rəngi, `gray-100` dairə fonu), Telegram üçün yeni çəkilib (bu rəng/kompozisiya Figma-dakı kimidir).
+- **R6 — `perf:news` əlavə edildi (Tapşırıq 6):** `scripts/seed/load.mts`-ə 40 media + 5000 xəbər (85% dərc/8% qaralama/7% planlaşdırılmış paylanması, 2 illik tarix aralığı) əlavə olundu; `scripts/perf/news.mts` siyahı (n=12/96, cəmi say) və axtarış (`searchNews`/`countNews`) sorğularını EXPLAIN ANALYZE ilə ölçür, qapı ≤50 ms (`news` cədvəlində seq scan yoxdur). Bütün sorğular hədəf daxilindədir (4233 dərc olunmuş xəbərdə).
+- **R7 — Məhsul təsviri `Prose` ilə (Tapşırıq 6, köhnə minor həll edildi):** `products.tsx`-dəki məhsul daxili səhifəsinin tam təsviri (`whitespace-pre-line` tək `<p>`) xəbər mətni ilə eyni `Prose` komponentinə keçirildi (hər sətir öz `<p>`-si, "- " sətirləri bullet siyahı) — `08-davam-et.md`-dəki köhnə uyğunsuzluq (zavod "haqqında" mətni artıq `Prose` istifadə edir, məhsul təsviri etmirdi) aradan qalxdı. `tests/e2e/factory-products.spec.ts`-dəki uyğun test yeniləndi (iki sətir indi iki ayrı `<p>`-dir, `factory-page.spec.ts`-in "about" testi ilə eyni naxış).
 
 ## Arxitektura
 
@@ -199,9 +202,11 @@
 
 ## Final dalğasına yığılacaq minor-lar (indiyədək məlum)
 
-- Paylaş ikonlarının həqiqi platformaları (Tapşırıq 0-da aydınlaşdırılmalı).
-- Məhsul təsviri ilə xəbər mətninin `proseBlocks` formatlanması eyniləşdirilməlidir (08-davam-et.md-dəki köhnə minor, bu addımda xəbərlər üçün də tətbiq olunur).
-- `perf:news` lazım olub-olmaması Tapşırıq 6-da qərarlaşdırılır (yük seedində 5000 xəbər spec-də artıq nəzərdə tutulub, amma `scripts/seed/load.mts`-ə əlavə lazımdır — yoxdursa bu addımda əlavə olunur).
+- ~~Paylaş ikonlarının həqiqi platformaları (Tapşırıq 0-da aydınlaşdırılmalı).~~ Həll edildi, bax R5.
+- ~~Məhsul təsviri ilə xəbər mətninin `proseBlocks` formatlanması eyniləşdirilməlidir.~~ Həll edildi, bax R7.
+- ~~`perf:news` lazım olub-olmaması Tapşırıq 6-da qərarlaşdırılır.~~ Əlavə edildi, bax R6.
+- `visual:check`: desktop/footer (1px yuvarlaqlaşma) və mobile/footer (2.67% subpiksel) — Addım 5-ə aid deyil (banner slotu boşdursa heç nə render olunmur), amma reqressiya zamanı rast gəlindi, eyni "crop"/"maxDiff" naxışı ilə düzəldildi (bax `tests/visual/targets.json`).
+- `visual:check`: desktop/product və mobile/product FAIL verir — **Addım 5-ə aid deyil, Addım 8-in hələ qurulmamış "Müraciət et" CTA bloku** (bax `08-davam-et.md` §8). `products.tsx`/`rating-*` faylları bu branch-də toxunulmayıb; FAIL Addım 8-ə qədər davam edəcək, istifadəçiyə bildirilir.
 
 ## Addım 5 bitdi sayılır, əgər:
 
