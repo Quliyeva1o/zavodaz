@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { formatDateTime } from "@/features/contact/submissions";
 import { listBannersAdmin } from "@/features/banners/admin-db";
-import { SLOT_LABELS } from "@/features/banners/slots";
+import { slotLabel } from "@/features/banners/slots";
 import { DeleteBannerButton } from "./delete-button";
 
 export default async function BannersAdminPage() {
@@ -34,7 +34,7 @@ export default async function BannersAdminPage() {
           {rows.map((r) => (
             <tr key={r.id} className="border-t border-gray-100">
               <td className="px-4 py-3">
-                <Link href={`/admin/banners/${r.id}`} className="underline">{SLOT_LABELS[r.slot]}</Link>
+                <Link href={`/admin/banners/${r.id}`} className="underline">{slotLabel(r.slot)}</Link>
               </td>
               <td className="max-w-50 truncate px-4 py-3 text-body-sm">{r.url || "—"}</td>
               <td className="px-4 py-3 text-body-sm">
@@ -43,7 +43,7 @@ export default async function BannersAdminPage() {
               <td className="px-4 py-3">{r.sort}</td>
               <td className="px-4 py-3">{r.active ? "Aktiv" : "Qeyri-aktiv"}</td>
               <td className="px-4 py-3">
-                <DeleteBannerButton id={r.id} label={SLOT_LABELS[r.slot]} />
+                <DeleteBannerButton id={r.id} label={slotLabel(r.slot)} />
               </td>
             </tr>
           ))}

@@ -3,6 +3,7 @@ import { and, count, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { factories, media, news, newsImages } from "@/db/schema";
 import type { Locale, Localized } from "@/i18n/config";
+import type { AnyPgDb } from "@/lib/cache/tag-store";
 
 export const ADMIN_PAGE_SIZE = 50;
 
@@ -69,10 +70,16 @@ export async function factoryOptions() {
   return rows;
 }
 
-export async function replaceGallery(id: string, mediaIds: string[]): Promise<void> {
-  await db.delete(newsImages).where(eq(newsImages.newsId, id));
+/** Does this factory id exist? (the "reportaj" select is free-text-safe, but a stale/forged id must not 500.) */
+export async function factoryExists(id: string): Promise<boolean> {
+  const [row] = await db.select({ id: factories.id }).from(factories).where(eq(factories.id, id)).limit(1);
+  return !!row;
+}
+
+export async function replaceGallery(conn: AnyPgDb, id: string, mediaIds: string[]): Promise<void> {
+  await conn.delete(newsImages).where(eq(newsImages.newsId, id));
   if (mediaIds.length === 0) return;
-  await db.insert(newsImages).values(mediaIds.map((mediaId, i) => ({ newsId: id, mediaId, sort: i })));
+  await conn.insert(newsImages).values(mediaIds.map((mediaId, i) => ({ newsId: id, mediaId, sort: i })));
 }
 
 export async function deleteNewsRow(id: string): Promise<{ coverId: string; galleryIds: string[] } | null> {

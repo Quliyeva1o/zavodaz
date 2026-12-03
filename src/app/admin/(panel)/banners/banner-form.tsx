@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { Locale } from "@/i18n/config";
 import { mediaSrc } from "@/features/media/url";
 import type { BannerRaw } from "@/features/banners/admin";
+import type { ImageRef } from "@/features/banners/admin-db";
 import { BANNER_SLOTS, SLOT_LABELS } from "@/features/banners/slots";
 import { UploadField } from "../../_components/upload-field";
 import { saveBanner, type BannerState } from "./actions";
@@ -11,8 +12,6 @@ import { saveBanner, type BannerState } from "./actions";
 const input = "h-10 w-full rounded-[4px] border border-gray-200 bg-white px-3 text-body-md focus:border-brand-700 focus:outline-none";
 const LANG_LABEL: Record<Locale, string> = { az: "AZ", en: "EN", ru: "RU" };
 const LANGS: Locale[] = ["az", "en", "ru"];
-
-type ImageRef = { id: string; variants: number[] };
 
 export function BannerForm({ id, initial, images, saved }: { id: string | null; initial: BannerRaw; images: Partial<Record<Locale, ImageRef>>; saved: boolean }) {
   const [state, action, pending] = useActionState(async (prev: BannerState, form: FormData): Promise<BannerState> => {

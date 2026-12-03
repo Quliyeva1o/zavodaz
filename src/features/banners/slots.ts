@@ -22,3 +22,6 @@ export const SLOT_VARIANT: Record<BannerSlot, "wide" | "vertical"> = {
   "factory-sidebar": "vertical",
   "news-sidebar": "vertical",
 };
+
+/** A DB `slot` value is free text (no enum) — an unrecognised one is shown, not hidden, so it stays manageable. */
+export const slotLabel = (slot: string): string => (isBannerSlot(slot) ? SLOT_LABELS[slot] : `Naməlum slot: ${slot}`);

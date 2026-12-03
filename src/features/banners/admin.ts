@@ -21,11 +21,11 @@ export function bannerRawFromForm(form: FormData): BannerRaw {
   };
 }
 
-/** `<input type="date">` (YYYY-MM-DD) → UTC instant at local Baku midnight, or null when empty/invalid. */
+/** `<input type="date">` (YYYY-MM-DD) → UTC instant at Baku midnight, or null when empty/invalid/overflowing (e.g. 2026-02-30). */
 export function parseDate(value: string, endOfDay = false): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const d = new Date(`${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+04:00`);
-  return Number.isNaN(d.getTime()) ? null : d;
+  return Number.isNaN(d.getTime()) || formatDate(d) !== value ? null : d;
 }
 
 export function formatDate(d: Date | null): string {

@@ -17,10 +17,11 @@
 ## Açıq sualların cavabları (istifadəçi, bu planın hazırlanması zamanı)
 
 - **R1 — Xəbər məqaləsinin şəkil/video-su:** admin örtük şəklindən başqa **əlavə şəkil(lər) və video linki də** əlavə edə bilməlidir. Figma-da ayrıca "Xəbər əlavə et" admin kadrı **yoxdur** (admin panelinin heç bir hissəsi Figma-da yoxdur — spec §9.8-dəki digər admin bölmələri kimi sadə və funksional qurulur, dizaynerə sual vermirik).
-  - Qərar: admin formu → örtük şəkli (vacib) + başlıq + tarix + mətn (vacib) + **əlavə şəkillər** (0–6, `news_images`, factory/product şəkilləri kimi) + **video linki** (YouTube URL, könüllü) + əlaqəli zavod (könüllü select, VIP/Premium "reportaj" üçün, spec-in `news.factory_id`-i).
+  - Qərar: admin formu → örtük şəkli (vacib) + başlıq + tarix + mətn (vacib) + **əlavə şəkillər** (0–3 — Tapşırıq 1-də sadələşdirildi, aşağıdakı "Controller qərarları"na bax, `news_images`, factory/product şəkilləri kimi) + **video linki** (YouTube URL, könüllü) + əlaqəli zavod (könüllü select, VIP/Premium "reportaj" üçün, spec-in `news.factory_id`-i).
   - Daxili səhifədə sıra: örtük → tarix+başlıq → mətn → qalereya (varsa) → video (varsa) → Paylaş. Figma-dakı mətn-arası lorem şəkil/video bəzəkdir, bu sıra ilə əvəzlənir.
 - **R2 — Banner yerləri:** bütün səhifələrin footer-dən əvvəlki 240px (mobil 79px) yeri **bir ortaq slot** (`footer`) kimi qurulur, sayt-boyu bir dəfə (layout-da). Ana səhifənin bölmələr-arası 3 yeri (`home-1/2/3`) və zavod/xəbər-daxili səhifələrin şaquli sidebar yeri (`factory-sidebar`, `news-sidebar`) ayrıca slotlardır. Cəmi **6 slot**.
 - **R3 — Bir slotda çox banner:** hələlik **yalnız 1 banner göstərilir** (slotun aktiv bannerlərindən `sort`-u ən kiçik olan). Rotasiya/dövr etmə yoxdur. İstifadəçi sonra bunu dəqiqləşdirəcək (indi rotasiya **qurulmur**, sonra asan əlavə olunacaq şəkildə sadə saxlanılır).
+- **R4 — Qalereya 0–3 (controller, Tapşırıq 1 review-dan sonra):** planlaşdırılan 0–6 əvəzinə 3 sabit yer saxlanıldı (admin formu 3 ayrıca `UploadField` göstərir, `replaceGallery` hər save-də qalereyanı tam əvəz edir). Səbəb: sadəlik və admin formu daha yüngüldür; `news_images` cədvəli özü limitsizdir, sonra artırmaq asandır. `schema.ts`-dəki şərh və bu sənəd buna uyğunlaşdırıldı.
 
 ## Arxitektura
 
@@ -95,7 +96,7 @@
 - testlər: `tests/unit/news-validation.test.ts`, `tests/e2e/admin-news.spec.ts`.
 
 **Davranış:**
-- Forma: başlıq/təsvir/mətn `{az,en,ru}` tab-larla (boş AZ-a fallback, qırmızı nişan — `pages` admin naxışı); örtük şəkli (vacib, `UploadField`); əlavə şəkillər (0–6, sort sürüşdürmə — `factory images` naxışı); video linki (YouTube URL, sadə regex yoxlaması); əlaqəli zavod (select, könüllü); tarix (`published_at`, boş = qaralama, saat/tarix picker).
+- Forma: başlıq/təsvir/mətn `{az,en,ru}` tab-larla (boş AZ-a fallback, qırmızı nişan — `pages` admin naxışı); örtük şəkli (vacib, `UploadField`); əlavə şəkillər (0–3, 3 sabit yer — `replaceGallery` hamısını əvəz etdiyi üçün planlaşdırılan 0–6 sadələşdirildi, review R4); video linki (YouTube URL, sadə regex yoxlaması); əlaqəli zavod (select, könüllü, mövcudluğu yoxlanılır); tarix (`published_at`, boş = qaralama, saat/tarix picker, Asia/Baku sabit saat qurşağı ilə).
 - Slug admin-dən yazılır (və ya başlıqdan avtomatik), unikal olmalıdır; dəyişəndə `redirects`-ə yazılır.
 - Silmə: təsdiq modalı (digər admin siyahıları kimi), şəkillər `media` cədvəlindən də təmizlənir (sweep).
 - `invalidateTags(["news"])` və (əgər varsa) `news:{id}` yazma/silmədə.

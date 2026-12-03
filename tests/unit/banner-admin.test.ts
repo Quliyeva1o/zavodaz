@@ -39,6 +39,12 @@ test("parseDate: start of day vs end of day in Baku time (UTC+4)", () => {
   assert.equal(parseDate("not-a-date"), null);
 });
 
+test("parseDate: an overflowing calendar date (2026-02-30) is rejected, not silently rolled to March", () => {
+  assert.equal(parseDate("2026-02-30"), null);
+  assert.equal(parseDate("2026-02-30", true), null);
+  assert.ok(parseDate("2026-02-28"));
+});
+
 test("formatDate / bannerRowToRaw round-trip", () => {
   const d = parseDate("2026-12-25");
   assert.equal(formatDate(d), "2026-12-25");

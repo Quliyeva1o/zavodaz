@@ -52,11 +52,16 @@ export function NewsForm({
   factories: FactoryOption[];
   saved: boolean;
 }) {
+  // Cover/gallery uploads must survive a failed save (the admin should not have to re-pick a file just because the
+  // title was empty) — they are only forgotten (remounted) when the server says the upload itself was dropped.
+  const [coverSeq, setCoverSeq] = useState(0);
+  const [gallerySeq, setGallerySeq] = useState<[number, number, number]>([0, 0, 0]);
   const [state, action, pending] = useActionState(async (prev: NewsState, form: FormData): Promise<NewsState> => {
     const result = await saveNews(prev, form);
-    return { ...result, seq: (prev?.seq ?? 0) + 1 };
+    if (result?.ok || result?.uploadDropped) setCoverSeq((s) => s + 1);
+    setGallerySeq((prev) => prev.map((s, i) => (result?.ok || result?.errors?.[`gallery.${i}`] ? s + 1 : s)) as [number, number, number]);
+    return result;
   }, undefined);
-  const seq = state?.seq ?? 0;
   const v = state?.values ?? initial;
   const currentCover = state?.cover !== undefined ? state.cover : cover;
   const currentGallery = state?.gallery !== undefined ? state.gallery : gallery;
@@ -73,7 +78,7 @@ export function NewsForm({
       {ok && <p role="status" className="text-body-sm text-green-600">Yadda saxlanıldı</p>}
       {state?.error && <p role="alert" className="text-body-sm text-red-700">{state.error}</p>}
 
-      <LangTabs key={seq} empty={emptyLang}>
+      <LangTabs empty={emptyLang}>
         {(l) => (
           <>
             <label className="flex flex-col gap-1.5 text-body-sm">
@@ -103,27 +108,28 @@ export function NewsForm({
       <div className="grid grid-cols-2 gap-4">
         <label className="flex flex-col gap-1.5 text-body-sm">
           Dərc tarixi — boş = qaralama, gələcək tarix = planlaşdırılıb
-          <input key={seq} type="datetime-local" name="publishedAt" defaultValue={v.publishedAt} className={input} />
+          <input type="datetime-local" name="publishedAt" defaultValue={v.publishedAt} className={input} />
         </label>
         <label className="flex flex-col gap-1.5 text-body-sm">
           Əlaqəli zavod (könüllü)
-          <select key={seq} name="factoryId" defaultValue={v.factoryId} className={input}>
+          <select name="factoryId" defaultValue={v.factoryId} className={input}>
             <option value="">— yoxdur —</option>
             {factories.map((f) => (
               <option key={f.id} value={f.id}>{f.name}</option>
             ))}
           </select>
+          {errors.factoryId && <span role="alert" className="text-caption text-red-700">{errors.factoryId}</span>}
         </label>
       </div>
 
       <label className="flex flex-col gap-1.5 text-body-sm">
         Video linki (YouTube, könüllü)
-        <input key={seq} name="videoUrl" defaultValue={v.videoUrl} maxLength={500} placeholder="https://www.youtube.com/watch?v=" className={input} />
+        <input name="videoUrl" defaultValue={v.videoUrl} maxLength={500} placeholder="https://www.youtube.com/watch?v=" className={input} />
         {errors.videoUrl && <span role="alert" className="text-caption text-red-700">{errors.videoUrl}</span>}
       </label>
 
       <div className="flex flex-col gap-2">
-        <UploadField key={`cover-${seq}`} label="Örtük şəkli (vacib)" kind="image" name="coverUploadId" error={errors.cover} previewAlt="Yeni örtük şəkli" />
+        <UploadField key={`cover-${coverSeq}`} label="Örtük şəkli (vacib)" kind="image" name="coverUploadId" error={errors.cover} previewAlt="Yeni örtük şəkli" />
         {currentCover && (
           <div className="flex items-end gap-4 text-body-sm">
             {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of an already resized variant */}
@@ -137,7 +143,7 @@ export function NewsForm({
         <h2 className="text-h5">Əlavə şəkillər (0–3, könüllü)</h2>
         <div className="grid grid-cols-3 gap-4">
           {[0, 1, 2].map((i) => (
-            <GallerySlot key={`gallery-${i}-${seq}`} index={i} existing={currentGallery[i] ?? null} error={errors[`gallery.${i}`]} />
+            <GallerySlot key={`gallery-${i}-${gallerySeq[i]}`} index={i} existing={currentGallery[i] ?? null} error={errors[`gallery.${i}`]} />
           ))}
         </div>
       </div>

@@ -412,7 +412,7 @@ export const news = pgTable(
   ],
 );
 
-/** Extra gallery images in the article body (admin, 0–6, "news_images" sort naxışı — factory_images-lə eyni). */
+/** Extra gallery images in the article body (admin, 0–3 — a controller simplification of the planned 0–6, sort naxışı factory_images-lə eyni). */
 export const newsImages = pgTable(
   "news_images",
   {

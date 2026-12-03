@@ -46,17 +46,28 @@ const slugField = z.object(
   >,
 );
 
-/** `<input type="datetime-local">` (local wall-clock, no timezone) → UTC instant, or null (qaralama) when empty/invalid. */
+// Baku has no DST (always UTC+4), so a fixed offset is exact — same approach as factories/admin.ts tariffUntilFromInput.
+const BAKU_OFFSET = "+04:00";
+
+/** `<input type="datetime-local">` ("YYYY-MM-DDTHH:mm", wall-clock in Baku, not the server's own timezone) → UTC instant, or null (qaralama). */
 export function parsePublishedAt(value: string): Date | null {
-  if (!value) return null;
-  const d = new Date(value);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const d = new Date(`${value}:00${BAKU_OFFSET}`);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export function formatPublishedAt(d: Date | null): string {
   if (!d) return "";
-  // en-CA gives YYYY-MM-DD; datetime-local wants "YYYY-MM-DDTHH:mm" in the browser's local time.
-  const parts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+  // en-CA gives YYYY-MM-DD; datetime-local wants "YYYY-MM-DDTHH:mm" in Baku wall-clock time (not the server's own timezone).
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Baku",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
   const p = (t: string) => parts.find((x) => x.type === t)?.value ?? "00";
   return `${p("year")}-${p("month")}-${p("day")}T${p("hour")}:${p("minute")}`;
 }

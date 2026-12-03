@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { invalidateTags, NEWS_TAG, newsTag, REDIRECTS_TAG } from "@/lib/cache/tags";
 import { slugify, uniqueSlug } from "@/features/catalog/slug";
 import { formatPublishedAt, newsRawFromForm, parseNews, type NewsRaw } from "@/features/news/admin";
-import { coverRef, deleteNewsRow, getNewsForEdit, newsSlugTaken, replaceGallery } from "@/features/news/admin-db";
+import { coverRef, deleteNewsRow, factoryExists, getNewsForEdit, newsSlugTaken, replaceGallery } from "@/features/news/admin-db";
 import { recordNewsSlugChange } from "@/features/news/slug-redirect";
 import { isMediaUnreferenced } from "@/features/media/sweep";
 import { deleteImage } from "@/features/media/store";
@@ -25,7 +25,6 @@ export type NewsState =
       cover?: { id: string; variants: number[] } | null;
       gallery?: { id: string; variants: number[] }[];
       uploadDropped?: boolean;
-      seq?: number;
     }
   | undefined;
 
@@ -79,6 +78,7 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
   const { slug, errors: slugErrors } = await resolvedSlug(values, data.title, id);
   const errors: Record<string, string> = { ...slugErrors };
 
+  if (data.factoryId && !(await factoryExists(data.factoryId))) errors.factoryId = "Seçilmiş zavod tapılmadı";
   if (coverUploadId) {
     if (!UUID.test(coverUploadId) || !(await isMediaUnreferenced(db, coverUploadId, "image"))) errors.cover = UPLOAD_GONE;
   }
@@ -112,15 +112,26 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
   };
 
   let savedId: string;
+  let slugChanged = false;
   try {
     if (id) {
       await db.transaction(async (tx) => {
+        // The slug update, its redirect rows and the gallery replace are one transaction (R4, factories pattern);
+        // the old slug is read under a row lock so a concurrent edit of the same row cannot be lost.
+        const [old] = await tx.select({ slug: news.slug }).from(news).where(eq(news.id, id)).for("update");
         await tx.update(news).set(row).where(eq(news.id, id));
+        await replaceGallery(tx, id, finalGallery);
+        const oldSlug = old?.slug as Localized | undefined;
+        slugChanged = !!oldSlug && locales.some((l) => oldSlug[l] !== slug[l]);
+        if (slugChanged && oldSlug) await recordNewsSlugChange(tx, oldSlug, slug);
       });
       savedId = id;
     } else {
-      const [{ id: newId }] = await db.insert(news).values(row).returning({ id: news.id });
-      savedId = newId;
+      savedId = await db.transaction(async (tx) => {
+        const [{ id: newId }] = await tx.insert(news).values(row).returning({ id: news.id });
+        await replaceGallery(tx, newId, finalGallery);
+        return newId;
+      });
     }
   } catch (e) {
     if (coverUploadId) {
@@ -133,8 +144,6 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
     if (isUniqueViolation(e)) return { errors: { slug: "Slug artıq istifadə olunur, yenidən cəhd edin" }, values, uploadDropped: true };
     throw e;
   }
-
-  await replaceGallery(savedId, finalGallery);
 
   if (existing && existing.coverId !== coverId) {
     try {
@@ -152,10 +161,6 @@ export async function saveNews(_prev: NewsState, form: FormData): Promise<NewsSt
     }
   }
 
-  const slugChanged = !!existing && locales.some((l) => existing!.slug[l] !== slug[l]);
-  if (slugChanged) {
-    await db.transaction((tx) => recordNewsSlugChange(tx, existing!.slug, slug));
-  }
   await invalidateTags([NEWS_TAG, newsTag(savedId), ...(slugChanged ? [REDIRECTS_TAG] : [])]);
 
   if (!id) redirect(`/admin/news/${savedId}?saved=1`);
