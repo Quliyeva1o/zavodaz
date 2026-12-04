@@ -165,3 +165,32 @@ export async function saveVideo(_prev: VideoState, form: FormData): Promise<Vide
   await invalidateTags([factoryTag(factoryId), FACTORIES_TAG]);
   return { ok: true };
 }
+
+// ---------- Cover + logo (Figma "Örtük şəklini seç") ----------
+
+export type CoverLogoState = { ok?: boolean; error?: string } | undefined;
+
+export async function saveCoverLogo(_prev: CoverLogoState, form: FormData): Promise<CoverLogoState> {
+  const factoryId = await myFactoryId();
+  if (!factoryId) return { error: "Zavod tapılmadı" };
+  const newCoverId = uuidOf(form, "coverUploadId");
+  const newLogoId = uuidOf(form, "logoUploadId");
+  if (!newCoverId && !newLogoId) return { ok: true };
+
+  const error = await db.transaction(async (tx) => {
+    const [{ coverId: oldCoverId, logoId: oldLogoId }] = await tx.select({ coverId: factories.coverId, logoId: factories.logoId }).from(factories).where(eq(factories.id, factoryId)).for("update");
+    if (newCoverId && !(await uploadUsable(newCoverId, "image", tx))) return UPLOAD_GONE;
+    if (newLogoId && !(await uploadUsable(newLogoId, "image", tx))) return UPLOAD_GONE;
+    await tx
+      .update(factories)
+      .set({ ...(newCoverId ? { coverId: newCoverId } : {}), ...(newLogoId ? { logoId: newLogoId } : {}) })
+      .where(eq(factories.id, factoryId));
+    return { oldCoverId, oldLogoId };
+  });
+  if (typeof error === "string") return { error };
+
+  const toDrop = [newCoverId && error.oldCoverId, newLogoId && error.oldLogoId].filter((v): v is string => !!v);
+  if (toDrop.length > 0) await dropMedia(toDrop);
+  await invalidateTags([factoryTag(factoryId), FACTORIES_TAG]);
+  return { ok: true };
+}

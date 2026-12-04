@@ -306,6 +306,7 @@ export const az = {
     },
     main: {
       coverPick: "Örtük şəklini seç",
+      logo: "Loqo",
       verified: "Təsdiqlənib",
       images: "Şəkillər",
       imagesText:

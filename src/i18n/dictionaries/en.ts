@@ -308,6 +308,7 @@ export const en: Dictionary = {
     },
     main: {
       coverPick: "Choose a cover photo",
+      logo: "Logo",
       verified: "Verified",
       images: "Photos",
       imagesText: "Share high-quality photos of your factory, equipment and products to build trust and a professional impression with potential customers.",

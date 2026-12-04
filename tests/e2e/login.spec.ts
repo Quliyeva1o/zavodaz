@@ -35,7 +35,8 @@ test("correct credentials sign in and land in the cabinet", async ({ page }) => 
     await page.getByLabel("Şifrə").fill(PASSWORD);
     await page.getByRole("button", { name: "Daxil ol" }).click();
     await expect(page).toHaveURL(/\/kabinet$/);
-    await expect(page.getByRole("heading", { name: "Şəxsi kabinet — E2E Login" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Şəxsi kabinet", exact: true })).toBeVisible();
+    await expect(page.getByText("E2E Login Factory")).toBeVisible();
     await page.getByRole("button", { name: "Çıxış" }).click();
     await expect(page).toHaveURL(/\/daxil-ol$/);
   } finally {
