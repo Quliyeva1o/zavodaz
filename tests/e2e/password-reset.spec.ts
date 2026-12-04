@@ -15,7 +15,8 @@ async function makeUser(username: string, email: string, mustChangePassword = fa
     insert into users (role, username, email, name, password_hash, must_change_password, status)
     values ('factory', ${username}, ${email}, 'E2E Reset', ${passwordHash}, ${mustChangePassword}, 'active')
     returning id`;
-  await sql`insert into factories (user_id, type, slug, name, status) values (${user.id}, 'fabrik', ${`e2e-reset-${username}`}, 'E2E Reset Factory', 'draft')`;
+  // profile_setup_done = true: this fixture tests password reset, not the step-7 post-registration anket.
+  await sql`insert into factories (user_id, type, slug, name, status, profile_setup_done) values (${user.id}, 'fabrik', ${`e2e-reset-${username}`}, 'E2E Reset Factory', 'draft', true)`;
   return user.id;
 }
 

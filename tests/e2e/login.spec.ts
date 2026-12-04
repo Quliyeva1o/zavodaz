@@ -14,7 +14,8 @@ async function makeUser(username: string, o: { mustChangePassword?: boolean; sta
     insert into users (role, username, name, password_hash, must_change_password, status)
     values ('factory', ${username}, 'E2E Login', ${passwordHash}, ${o.mustChangePassword ?? false}, ${o.status ?? "active"})
     returning id`;
-  await sql`insert into factories (user_id, type, slug, name, status) values (${user.id}, 'fabrik', ${`e2e-login-${username}`}, 'E2E Login Factory', 'draft')`;
+  // profile_setup_done = true: this fixture tests login mechanics, not the step-7 post-registration anket (profile-setup.spec.ts).
+  await sql`insert into factories (user_id, type, slug, name, status, profile_setup_done) values (${user.id}, 'fabrik', ${`e2e-login-${username}`}, 'E2E Login Factory', 'draft', true)`;
   return user.id;
 }
 
@@ -34,7 +35,7 @@ test("correct credentials sign in and land in the cabinet", async ({ page }) => 
     await page.getByLabel("Şifrə").fill(PASSWORD);
     await page.getByRole("button", { name: "Daxil ol" }).click();
     await expect(page).toHaveURL(/\/kabinet$/);
-    await expect(page.getByRole("heading", { name: "Xoş gəldiniz, E2E Login" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Şəxsi kabinet — E2E Login" })).toBeVisible();
     await page.getByRole("button", { name: "Çıxış" }).click();
     await expect(page).toHaveURL(/\/daxil-ol$/);
   } finally {

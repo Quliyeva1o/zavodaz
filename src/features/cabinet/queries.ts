@@ -1,12 +1,18 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { cache } from "react";
+import { eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
-import { factories, media } from "@/db/schema";
+import { dictCities, dictIndustries, dictProductTypes, dictProductionModels, factories, media } from "@/db/schema";
 import type { CoverRef } from "@/features/factories/admin-db";
+import type { ProfileInput } from "./profile-schema";
 
-/** The signed-in factory's own `factories` row (admin's `getFactoryForEdit`, keyed by `userId` instead of `id`). */
-export async function getMyFactory(userId: string) {
+/**
+ * The signed-in factory's own `factories` row (admin's `getFactoryForEdit`, keyed by `userId` instead of
+ * `id`). Request-memoised: the cabinet layout's guard and the page it wraps both call this once per
+ * request, same reasoning as `getSessionUser` (lib/auth/session.ts).
+ */
+export const getMyFactory = cache(async (userId: string) => {
   const logo = alias(media, "logo");
   const [row] = await db
     .select({
@@ -46,7 +52,7 @@ export async function getMyFactory(userId: string) {
   const cover: CoverRef | null = coverId && coverVariants ? { id: coverId, variants: coverVariants } : null;
   const logoRef: CoverRef | null = logoId && logoVariants ? { id: logoId, variants: logoVariants } : null;
   return { factory, cover, logo: logoRef };
-}
+});
 
 export type MyFactory = NonNullable<Awaited<ReturnType<typeof getMyFactory>>>["factory"];
 
@@ -54,4 +60,23 @@ export type MyFactory = NonNullable<Awaited<ReturnType<typeof getMyFactory>>>["f
 export async function getMyFactoryId(userId: string): Promise<string | null> {
   const [row] = await db.select({ id: factories.id }).from(factories).where(eq(factories.userId, userId));
   return row?.id ?? null;
+}
+
+/** Field errors for dictionary ids that do not exist (admin's `missingDictRefs`, for the self-service schema's shape). */
+export async function missingProfileDictRefs(d: Pick<ProfileInput, "cityId" | "industryId" | "productTypeId" | "productionModelIds">): Promise<Record<string, string>> {
+  const errors: Record<string, string> = {};
+  const one = async (field: string, t: typeof dictCities | typeof dictIndustries | typeof dictProductTypes, id: number) => {
+    const [row] = await db.select({ id: t.id }).from(t).where(eq(t.id, id));
+    if (!row) errors[field] = "Seçilmiş dəyər tapılmadı";
+  };
+  await Promise.all([
+    one("cityId", dictCities, d.cityId),
+    one("industryId", dictIndustries, d.industryId),
+    one("productTypeId", dictProductTypes, d.productTypeId),
+    (async () => {
+      const rows = await db.select({ id: dictProductionModels.id }).from(dictProductionModels).where(inArray(dictProductionModels.id, d.productionModelIds));
+      if (rows.length !== d.productionModelIds.length) errors.productionModelIds = "Seçilmiş dəyər tapılmadı";
+    })(),
+  ]);
+  return errors;
 }
