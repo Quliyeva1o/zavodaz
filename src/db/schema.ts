@@ -20,7 +20,9 @@ export const userStatus = pgEnum("user_status", ["active", "blocked"]);
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   role: userRole("role").notNull(),
-  /** Admins sign in with email; factories with a username (Figma "İstifadəçi adı"). */
+  /** Admins sign in with email; factories with a username (Figma "İstifadəçi adı"). Factories still
+   * get an email on file (step 6, from the registration form) — it is only used to look a user up
+   * for password reset, never to sign in. */
   email: text("email").unique(),
   username: text("username").unique(),
   name: text("name").notNull(),
@@ -42,6 +44,24 @@ export const sessions = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+/** Password-reset codes (spec §9.1 bənd 4): 4 digits, 10 min, max 5 attempts. The raw code is never stored. */
+export const authCodes = pgTable(
+  "auth_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    purpose: text("purpose").$type<"reset">().notNull().default("reset"),
+    /** SHA-256 of the 4-digit code — same hashing as sessions.id. */
+    codeHash: text("code_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    attempts: smallint("attempts").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("auth_codes_user_idx").on(t.userId)],
 );
 
 // ---------- Infrastructure ----------
@@ -123,6 +143,28 @@ export const contactMessages = pgTable(
 
 export const factoryType = pgEnum("factory_type", ["zavod", "fabrik", "sex", "emalatxana", "kombinat", "aqropark"]);
 export const factoryStatus = pgEnum("factory_status", ["draft", "published", "hidden"]);
+
+export const registrationRequestStatus = pgEnum("registration_request_status", ["new", "approved", "rejected"]);
+
+/**
+ * One row per "Qeydiyyat üçün müraciət" submission (spec §4, step 6). The account is created
+ * immediately on submit (no admin approval gate — user decision 2026-12-03): status is always
+ * written as "approved" with user_id set in the same transaction. "new"/"rejected" are kept in the
+ * enum for a future admin-approval gate (or a SİMA-verified flow) without a schema change; nothing
+ * sets them yet.
+ */
+export const registrationRequests = pgTable("registration_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  factoryType: factoryType("factory_type").notNull(),
+  factoryName: text("factory_name").notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  phone: text("phone").notNull(),
+  email: text("email").notNull(),
+  status: registrationRequestStatus("status").notNull().default("approved"),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 const dictColumns = () => ({
   id: serial("id").primaryKey(),

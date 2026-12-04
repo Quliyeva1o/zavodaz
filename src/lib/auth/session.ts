@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 import { and, eq, gt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/db";
@@ -29,6 +30,11 @@ export async function deleteSession() {
   store.delete(COOKIE);
 }
 
+/** Every other device's session is signed out (e.g. right after a password change/reset). */
+export async function deleteUserSessions(userId: string) {
+  await db.delete(sessions).where(eq(sessions.userId, userId));
+}
+
 export type SessionUser = {
   id: string;
   role: "admin" | "factory";
@@ -38,8 +44,12 @@ export type SessionUser = {
   mustChangePassword: boolean;
 };
 
-/** Signed-in active user or null. Reads the request cookie, so callers sit behind Suspense. */
-export async function getSessionUser(): Promise<SessionUser | null> {
+/**
+ * Signed-in active user or null. Reads the request cookie, so callers sit behind Suspense.
+ * `cache()`: a layout and the page it wraps (e.g. `/kabinet`) each call this once; within the same
+ * request they get one DB round trip, not two.
+ */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const [row] = await db
@@ -56,4 +66,4 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date()), eq(users.status, "active")))
     .limit(1);
   return row ?? null;
-}
+});

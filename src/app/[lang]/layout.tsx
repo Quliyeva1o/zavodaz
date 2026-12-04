@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, locales } from "@/i18n/config";
 import { inter } from "@/lib/fonts";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
-import { BannerSlot } from "@/components/layout/banner-slot";
 import { siteUrl } from "@/lib/seo";
 import "../globals.css";
 
@@ -17,7 +14,12 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
+/**
+ * Bare html/body shell, shared by every page. The header/footer chrome itself lives in the nested
+ * `(site)/layout.tsx` — auth screens (register/login/reset, step 6) sit outside that group so they
+ * render without it, matching Figma's standalone auth frames.
+ */
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   // Dev only. A static import would put the overlay into the production client bundle (the client reference
@@ -26,10 +28,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className={inter.variable}>
       <body className="flex min-h-dvh flex-col">
-        <Header lang={lang} />
-        <div className="flex-1">{children}</div>
-        <BannerSlot slot="footer" lang={lang} standalone />
-        <Footer lang={lang} />
+        {children}
         {FigmaOverlay && <FigmaOverlay />}
       </body>
     </html>

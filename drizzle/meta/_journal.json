@@ -71,6 +71,13 @@
       "when": 1796234046415,
       "tag": "0009_robust_shen",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796328897516,
+      "tag": "0010_chubby_blizzard",
+      "breakpoints": true
     }
   ]
 }
