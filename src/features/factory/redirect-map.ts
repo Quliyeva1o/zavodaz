@@ -15,6 +15,8 @@ type Options = {
   /** A load that takes longer counts as failed (its late result is still used); also the longest a cold start waits. */
   timeoutMs?: number;
   log?: (message: string, error: unknown) => void;
+  /** How a path is matched against the loaded map; defaults to the renamed-slug lookup (parent-path prefixes). */
+  matcher?: (map: ReadonlyMap<string, string>, path: string) => string | null;
 };
 
 /**
@@ -39,6 +41,7 @@ export class RedirectMapCache {
   private readonly retryMs: number;
   private readonly timeoutMs: number;
   private readonly log: (message: string, error: unknown) => void;
+  private readonly matcher: (map: ReadonlyMap<string, string>, path: string) => string | null;
 
   constructor(private readonly opts: Options) {
     this.now = opts.now ?? Date.now;
@@ -46,6 +49,7 @@ export class RedirectMapCache {
     this.retryMs = opts.retryMs ?? 5_000;
     this.timeoutMs = opts.timeoutMs ?? 1_500;
     this.log = opts.log ?? ((message, error) => console.error(message, error));
+    this.matcher = opts.matcher ?? lookupRedirect;
   }
 
   private stale(): boolean {
@@ -98,6 +102,6 @@ export class RedirectMapCache {
       const loading = this.reload();
       if (!this.loaded) await loading;
     }
-    return lookupRedirect(this.map, path);
+    return this.matcher(this.map, path);
   }
 }
