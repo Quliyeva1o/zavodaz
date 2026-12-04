@@ -14,7 +14,7 @@ export function ForcedNewPasswordForm({ lang, t }: { lang: Locale; t: Dictionary
   const [state, action, pending] = useActionState<ForcedPasswordState, FormData>(setForcedNewPassword, undefined);
   const r = t.reset;
   return (
-    <AuthShell back={{ href: href("home", lang), label: t.back }} tagline={r.forcedTitle} footer={null}>
+    <AuthShell figma="forced-new-password" back={{ href: href("home", lang), label: t.back }} tagline={r.forcedTitle} footer={null}>
       <form action={action} noValidate className="flex flex-col gap-8">
         <input type="hidden" name="lang" value={lang} />
         <h1 className="text-h3 text-brand-950">{r.forcedTitle}</h1>

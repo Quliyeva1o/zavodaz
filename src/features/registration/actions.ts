@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { after } from "next/server";
 import { db } from "@/db";
 import { users } from "@/db/schema";
@@ -10,7 +10,7 @@ import { sendMail } from "@/lib/mail";
 import { credentialsEmail, registrationAdminNotice } from "@/lib/mail-templates/auth";
 import { consumeAttempt } from "@/lib/rate-limit";
 import { getContactSettings } from "@/features/contact/queries";
-import { createFactoryAccount } from "./create-account";
+import { createFactoryAccount, DuplicateEmailError } from "./create-account";
 import { parseRegistrationForm } from "./schema";
 
 export type RegistrationState =
@@ -32,8 +32,9 @@ export async function applyForRegistration(_prev: RegistrationState, form: FormD
 
   // R2: no admin approval, but a second application with an email already on file must not create
   // a second account (and would hit the users.email unique constraint anyway) — a friendly message
-  // instead, pointing at daxil-ol / şifrəni bərpa et.
-  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, d.email)).limit(1);
+  // instead, pointing at daxil-ol / şifrəni bərpa et. (A concurrent submission can still race past
+  // this read; createFactoryAccount's own DuplicateEmailError below catches that case too.)
+  const [existing] = await db.select({ id: users.id }).from(users).where(and(eq(users.email, d.email), eq(users.role, "factory"))).limit(1);
   if (existing) return { formError: "duplicate", values: { ...d } };
 
   const langRaw = String(form.get("lang") ?? "az");
@@ -43,6 +44,7 @@ export async function applyForRegistration(_prev: RegistrationState, form: FormD
   try {
     account = await createFactoryAccount(d);
   } catch (error) {
+    if (error instanceof DuplicateEmailError) return { formError: "duplicate", values: { ...d } };
     console.error("registration: account creation failed", error);
     return { formError: "server", values: { ...d } };
   }

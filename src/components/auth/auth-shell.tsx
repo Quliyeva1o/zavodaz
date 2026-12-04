@@ -12,7 +12,7 @@ import { AuthPromoPanel } from "./auth-promo-panel";
  */
 type Back = { label: string } & ({ href: string; onClick?: never } | { href?: never; onClick: () => void });
 
-export function AuthShell({ back, tagline, footer, children }: { back: Back; tagline: string; footer: ReactNode; children: ReactNode }) {
+export function AuthShell({ figma, back, tagline, footer, children }: { figma: string; back: Back; tagline: string; footer: ReactNode; children: ReactNode }) {
   const backLink = (
     <>
       <Icon name="arrow-left" size={20} />
@@ -20,7 +20,7 @@ export function AuthShell({ back, tagline, footer, children }: { back: Back; tag
     </>
   );
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col gap-10 px-4 py-6 lg:flex-row lg:items-stretch lg:gap-[60px] lg:px-0 lg:py-0 lg:pl-[30px]">
+    <main data-figma={figma} className="mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col gap-10 px-4 py-6 lg:flex-row lg:items-stretch lg:gap-[60px] lg:px-0 lg:py-0 lg:pl-[30px]">
       <div className="flex w-full flex-col gap-10 lg:w-[565px] lg:shrink-0 lg:justify-between lg:py-[30px]">
         {back.onClick ? (
           <button type="button" onClick={back.onClick} className="inline-flex w-fit items-center gap-1.5 text-body-md text-brand-950">

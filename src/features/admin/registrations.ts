@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq, gte } from "drizzle-orm";
+import { count, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
 import { factories, registrationRequests, users } from "@/db/schema";
 
@@ -49,8 +49,8 @@ export async function listRegistrations(): Promise<RegistrationRow[]> {
 export async function todayRegistrationCount(): Promise<number> {
   const since = new Date();
   since.setUTCHours(0, 0, 0, 0);
-  const rows = await db.select({ id: registrationRequests.id }).from(registrationRequests).where(gte(registrationRequests.createdAt, since));
-  return rows.length;
+  const [row] = await db.select({ n: count() }).from(registrationRequests).where(gte(registrationRequests.createdAt, since));
+  return row.n;
 }
 
 /** Suspends or reactivates the account a registration created (spec §9.1 bənd 5) — fake/bad accounts, since there is no approval gate anymore. */

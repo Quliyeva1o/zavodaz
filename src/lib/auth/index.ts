@@ -23,4 +23,4 @@ export async function requireFactory(lang: Locale): Promise<SessionUser> {
   return user;
 }
 
-export { createSession, deleteSession, getSessionUser, type SessionUser } from "./session";
+export { createSession, deleteSession, deleteUserSessions, getSessionUser, type SessionUser } from "./session";

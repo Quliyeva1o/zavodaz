@@ -51,7 +51,7 @@ export function ForgotPasswordWizard({ lang, t }: { lang: Locale; t: Dictionary[
 
   if (step === "email") {
     return (
-      <AuthShell back={{ href: homeHref, label: t.back }} tagline={r.emailTitle} footer={null}>
+      <AuthShell figma="forgot-email" back={{ href: homeHref, label: t.back }} tagline={r.emailTitle} footer={null}>
         <form action={emailAction} noValidate className="flex flex-col gap-8">
           <input type="hidden" name="lang" value={lang} />
           <h1 className={title}>{r.emailTitle}</h1>
@@ -67,8 +67,9 @@ export function ForgotPasswordWizard({ lang, t }: { lang: Locale; t: Dictionary[
 
   if (step === "code") {
     return (
-      <AuthShell back={{ onClick: () => setStep("email"), label: t.back }} tagline={r.emailTitle} footer={null}>
+      <AuthShell figma="forgot-code" back={{ onClick: () => setStep("email"), label: t.back }} tagline={r.emailTitle} footer={null}>
         <form action={codeAction} noValidate className="flex flex-col gap-8">
+          <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="email" value={email} />
           <h1 className={title}>{r.codeTitle}</h1>
           <p className="text-body-md text-gray-700">{r.codeText}</p>
@@ -85,7 +86,7 @@ export function ForgotPasswordWizard({ lang, t }: { lang: Locale; t: Dictionary[
   }
 
   return (
-    <AuthShell back={{ onClick: () => setStep("code"), label: t.back }} tagline={r.emailTitle} footer={null}>
+    <AuthShell figma="forgot-new-password" back={{ onClick: () => setStep("code"), label: t.back }} tagline={r.emailTitle} footer={null}>
       <form action={passwordAction} noValidate className="flex flex-col gap-8">
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="email" value={email} />

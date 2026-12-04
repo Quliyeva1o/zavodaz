@@ -17,7 +17,7 @@ export const registrationSchema = z.object({
   factoryName: line(200),
   firstName: line(60),
   lastName: line(60),
-  email: z.string().trim().min(1, "required").max(200, "required").pipe(z.email("email")),
+  email: z.string().trim().toLowerCase().min(1, "required").max(200, "required").pipe(z.email("email")),
   phone: z.string().trim().min(1, "required").regex(/^\+?[\d ()-]{9,20}$/, "phone"),
 });
 

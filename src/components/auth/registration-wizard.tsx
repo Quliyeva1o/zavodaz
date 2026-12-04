@@ -36,7 +36,7 @@ export function RegistrationWizard({ lang, t, typeLabels }: Props) {
 
   if (state?.ok) {
     return (
-      <AuthShell back={{ href: homeHref, label: t.back }} tagline={r.step1.title} footer={null}>
+      <AuthShell figma="register-done" back={{ href: homeHref, label: t.back }} tagline={r.step1.title} footer={null}>
         <h1 className={title}>{r.done.title}</h1>
         <p className="text-body-md text-gray-700">{r.done.text}</p>
         <div className="flex flex-col gap-1 rounded-[4px] bg-gray-50 p-4">
@@ -53,7 +53,7 @@ export function RegistrationWizard({ lang, t, typeLabels }: Props) {
 
   if (step === "type") {
     return (
-      <AuthShell back={{ href: homeHref, label: t.back }} tagline={r.step1.title} footer={footer}>
+      <AuthShell figma="register-step1" back={{ href: homeHref, label: t.back }} tagline={r.step1.title} footer={footer}>
         <h1 className={title}>{r.step1.title}</h1>
         <FactoryTypePicker label={r.step1.label} options={typeLabels} value={type} onChange={setType} />
         <Button type="button" variant="primary" size="lg" className="w-full" disabled={!type} onClick={() => type && setStep("details")}>
@@ -70,7 +70,7 @@ export function RegistrationWizard({ lang, t, typeLabels }: Props) {
   };
 
   return (
-    <AuthShell back={{ onClick: () => setStep("type"), label: t.back }} tagline={r.step1.title} footer={footer}>
+    <AuthShell figma="register-step2" back={{ onClick: () => setStep("type"), label: t.back }} tagline={r.step1.title} footer={footer}>
       <form action={action} noValidate className="flex flex-col gap-8">
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="factoryType" value={type} />

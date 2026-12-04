@@ -17,6 +17,7 @@ export function LoginForm({ lang, t }: { lang: Locale; t: Dictionary["auth"] }) 
 
   return (
     <AuthShell
+      figma="login"
       back={{ href: homeHref, label: t.back }}
       tagline={l.title}
       footer={
