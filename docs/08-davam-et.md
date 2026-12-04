@@ -1,4 +1,4 @@
-# Zavod.az — davam etmək üçün təhvil sənədi (2026-12-03)
+# Zavod.az — davam etmək üçün təhvil sənədi (2026-12-04)
 
 > **Claude üçün:** yeni sessiyada bu faylı tam oxu. Bu sənəd əvvəlki kompüterdəki yaddaşın (memory) və iş jurnalının (ledger) yerini tutur. Sonra "Növbəti addım" bölməsindən davam et. İstifadəçiyə bütün cavablar **Azərbaycan dilində** yazılır.
 
@@ -11,14 +11,14 @@
    git clone https://github.com/Quliyeva1o/zavodaz.git zavod.az
    ```
    ```powershell
-   cd zavod.az; git checkout addim-5-xeberler
+   cd zavod.az; git checkout addim-6-qeydiyyat
    ```
-   Repo artıq varsa: `git fetch` və `git checkout addim-5-xeberler`, sonra `git pull`.
+   Repo artıq varsa: `git fetch` və `git checkout addim-6-qeydiyyat`, sonra `git pull`.
 2. **Git-də olmayan fayllar.** İş kompüterindəki `Desktop\zavod-az-ev-ucun.zip` faylını USB və ya şəxsi bulud ilə gətir və layihə qovluğunda aç. İçindəkilər:
    - `.env.local`: gizli açarlar (DB, admin, Figma token, SMTP, IP salt). **Heç vaxt commit etmə, heç kimə göndərmə.**
    - `design/manual-export/`: Figma şəkilləri (fixture, hero);
    - `design/.cache/`: Figma faylının lokal nüsxəsi (`file.json`, ~81 MB), referens kadrlar və ikonlar.
-   - Zip olmasa: `.env.local`-ı `.env.example`-dan yenidən yarat; dəyərləri istifadəçidən soruş. (5-ci addım ledger skripti istifadə etmir — iş jurnalı yalnız bu sənəd və `09-addim-5-xeberler-plan.md`-dir, zip-ə ehtiyac yoxdur.)
+   - Zip olmasa: `.env.local`-ı `.env.example`-dan yenidən yarat; dəyərləri istifadəçidən soruş. (Ledger skripti istifadə olunmur — iş jurnalı yalnız bu sənəd və addım planlarıdır, zip-ə ehtiyac yoxdur.)
 3. **Proqramlar:**
    - Node.js (iş kompüterində v22+);
    - Docker Desktop;
@@ -48,7 +48,7 @@
    - `npx playwright test` (serveri özü 3100-də qaldırır);
    - `npm run visual:check` üçün əvvəlcə 3100-də prod server lazımdır.
 9. **Claude Code:** layihə qovluğunda yeni sessiya aç və bunu yaz:
-   > `docs/08-davam-et.md`-ni oxu və 5-ci addımdan davam et.
+   > `docs/08-davam-et.md`-ni oxu və 7-ci addımdan davam et.
 
 ---
 
@@ -124,8 +124,8 @@
 | 2 | Zavod modeli, lüğətlər, admin-dən zavod, yük seed-i, Kataloq + filtrlər + tip səhifələri + SEO landing | ✅ main-də |
 | 3 | Zavod səhifəsi (5 tab) + məhsul səhifəsi + reytinq | ✅ main-də (PR #4, main = 1d905b9) |
 | 4 | Ana səhifə + Axtarış (canlı təklif) | ✅ main-də (PR #5, main = 91e6698) |
-| **5** | **Xəbərlər (admin + səhifələr) + bannerlər (ana səhifənin xəbər bölməsi və banner yerləri də)** | **🔄 Tapşırıq 1-6 bitib (final review gedir), branch `addim-5-xeberler`, push/PR istifadəçi təsdiqini gözləyir** |
-| 6 | Qeydiyyat müraciəti → admin təsdiqi → ilk giriş → şifrə bərpası | gözləyir |
+| 5 | Xəbərlər (admin + səhifələr) + bannerlər (ana səhifənin xəbər bölməsi və banner yerləri də) | ✅ main-də (PR #6, main = e230802) |
+| **6** | **Qeydiyyat (dərhal hesab, admin təsdiqi YOXDUR — R2), ilk giriş → məcburi şifrə dəyişmə, şifrə bərpası** | **🔄 Tapşırıq 1-6 bitib (opus final review + düzəliş dalğası tətbiq olunub), branch `addim-6-qeydiyyat`, push/PR istifadəçi təsdiqini gözləyir** |
 | 7 | Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten) | gözləyir |
 | 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; **dizayner əlavələri** (bax §8) | gözləyir |
 | 9 | Tariflər, limitlər, ödəniş modulu (v1 əl ilə), statistika, cron email-lər | gözləyir |
@@ -178,7 +178,27 @@ Plan yüngül formatdadır, nümunə üçün [07](07-addim-4-ana-axtaris-plan.md
 - **R8 — Final review-dan çıxan Important (düzəldildi):** xəbər yaradılanda (admin) köhnə yönləndirmə azad olunmurdu — başqa xəbər öz slug-ını dəyişəndə yaranan 301 köhnə qalırdı, həmin köhnə slug-la yeni xəbər yaradılsa, proxy həmişə onu KÖHNƏ xəbərin yeni ünvanına göndərirdi (yeni xəbər öz slug-ında heç vaxt açılmırdı). `releaseNewsSlug` əlavə olundu (zavod/lüğət admin-lərinin eyni naxışı).
 - **Planın öz qərarları:** xəbər siyahısı keyset əvəzinə kumulyativ `LIMIT` ilə (axtarış səhifəsinin `?n=` naxışı, spec §6.2-nin sənədləşdirilmiş istisnası); paylaş sosial SDK/tracking olmadan sadə `?url=` linkləridir; oxşar xəbərlər `factory_id` uyğunluğu axtarmır, sadəcə ən son 3 dərc olunan.
 
-## 7. Açıq suallar (istifadəçiyə)
+## 7. 6-cı addımın vəziyyəti (ətraflı)
+
+**Plan:** [10-addim-6-qeydiyyat-plan.md](10-addim-6-qeydiyyat-plan.md). Branch `addim-6-qeydiyyat`, `main`-dən (e230802).
+
+| Tapşırıq | Vəziyyət |
+|---|---|
+| 1: DB sxemi (`registration_requests`, `auth_codes`) + auth util-ləri + email şablonları | ✅ |
+| (ara) Header/Footer-i `(site)` route-qrupuna köçürmə (R7) | ✅ |
+| 2: Qeydiyyat axını (`/qeydiyyat`) | ✅ |
+| 3: Giriş axını (`/daxil-ol`) + minimal `/kabinet` | ✅ |
+| 4: Şifrə bərpası + məcburi ilk dəyişmə (`/sifre-berpa`) | ✅ |
+| 5: Admin "Qeydiyyat müraciətləri" siyahısı | ✅ |
+| 6: Figma yoxlaması, tam reqressiya, final review (opus) + düzəliş dalğası | ✅ |
+
+**Qərarlar (R1–R8):** planın "Açıq sualların cavabları" bölməsində — ən vacibi: **admin təsdiqi götürülüb** (R2, istifadəçi qərarı: qeydiyyat dərhal hesab yaradır), **SİMA İmza gələcək addımdır** (R1, API/token hələ yoxdur, hesab-yaratma kodu bunun üçün hazırdır), köhnə "niyə 3 tip" sualı özü-özünə həll olub (R5, Figma artıq 6 tip göstərir).
+
+**Final review (opus) tapıntıları:** 3 Critical (ən vacibi: şifrə bərpa kodunun cəhd sayğacı atomik deyildi — paralel sorğularla 5 cəhd limiti keçilə bilərdi), 5 Important (sessiya təmizlənməsi, email böyük/kiçik hərf, rate limit-lər), hamısı düzəldilib — ətraflı siyahı plan sənədinin R9-cu bəndində.
+
+**Qalıb:** istifadəçidən push üçün icazə almaq və PR linkini vermək (`github.com/Quliyeva1o/zavodaz/pull/new/addim-6-qeydiyyat`).
+
+## 8. Açıq suallar (istifadəçiyə)
 
 1. **1-ci addımdan:** canlı Figma-da "Əlaqə" desktop kadrında bütün məzmun 159 px aşağı düşüb. Görünür, dizayner yuxarıya ~127 px-lik yeni element əlavə edib. Sayt köhnə, təsdiqlənmiş versiyaya uyğundur. Ana səhifənin əlaqə bölməsi də eyni komponentdir. Tapşırıq 4-də yenidən soruş.
 2. **Mobil məhsul kartı:** ad bir neçə simvoldan sonra kəsilir. Figma belədir, amma oxumaq çətindir; dizayn qərarı lazımdır.
@@ -186,9 +206,9 @@ Plan yüngül formatdadır, nümunə üçün [07](07-addim-4-ana-axtaris-plan.md
    - Məhsul müraciətində pulsuz tarifdə deaktiv düymə və tariflərə keçid hər ziyarətçiyə görünür, yoxsa yalnız zavod sahibinə?
    - Müraciət gələndə zavoda email getsin? Bu imkan hansı tarifdədir?
    - Müraciətlər cədvəlində silmə, yükləmə və səhifələmə vakansiya müraciətlərindəki kimi olsunmu?
-4. **Figma şərhləri:** faylda dizaynerin şərhləri var, məsələn "müraciət et", "müraciətlər", "burdan parol dəyişdirilməsi prosesi olsun", "qeydiyyat üçün müraciət etini bir az yuxarı qaldıraq". 6–8-ci addımlardan əvvəl Figma-nın "Comments" tabını oxu.
+4. **Figma şərhləri:** faylda dizaynerin şərhləri var, məsələn "müraciət et", "müraciətlər", "burdan parol dəyişdirilməsi prosesi olsun", "qeydiyyat üçün müraciət etini bir az yuxarı qaldıraq". **6-cı addım üçün bu artıq oxunub** (bax 10-addim-6-qeydiyyat-plan.md, R6) — 7-8-ci addımlardan əvvəl yenə oxu (profil anketi, məhsul/vakansiya müraciətləri üçün yeni şərhlər ola bilər).
 
-## 8. Dizayner əlavələri (2026-11-26, 8-ci addım)
+## 9. Dizayner əlavələri (2026-11-26, 8-ci addım)
 
 1. **Məhsul səhifəsinin ikinci versiyası.**
    - Ödənişli tarifdə "Müraciət et" düyməsi aktivdir və müraciət formasına aparır, müraciət kabinetə düşür.
@@ -198,7 +218,7 @@ Plan yüngül formatdadır, nümunə üçün [07](07-addim-4-ana-axtaris-plan.md
 
 Mobil versiyalar da var. Bu kadrlar lokal Figma nüsxəsində yoxdur, 8-ci addımdan əvvəl yenidən oxu. Spec-də yeri: §4 `product_inquiries`, §9.3, §12, §13.
 
-## 9. Faydalı əmrlər və faktlar
+## 10. Faydalı əmrlər və faktlar
 
 - **Figma:** `npm run figma:inspect -- <node-id> [depth]` (API → lokal nüsxə), `npm run figma:tokens`, `npm run figma:icons`.
 - **Seed-lər:**

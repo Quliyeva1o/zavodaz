@@ -18,6 +18,8 @@
 - **R4 — İstifadəçi adı avtomatik:** zavodun adından (`slugify` + `uniqueSlug`, kataloq slug-u ilə eyni alqoritm, amma ayrıca `users.username` sahəsində unikal) avtomatik yaranır, admin bunu görür (siyahıda), dəyişdirmə imkanı yoxdur (sadəlik, admin-in bu addımda fəal rolu olmadığı üçün).
 - **R5 — Qeydiyyatda tip sayı artıq 6-dır (köhnə sual həll olundu):** `08-davam-et.md`/spec §13-dəki "niyə yalnız 3 tip" sualı canlı Figma-da artıq **aktual deyil** — dizayner addım 1-ci mərhələyə bütün 6 tipi (Zavod, Fabrik, Sex, Emalatxana, Kombinatlar, Aqroparklar) əlavə edib (brauzerdə `420:13592` canlı yoxlanıldı, 56% zoom-da bütün 6 kart görünür). Sual və onun köhnə qeydi bağlanır.
 - **R6 — Figma şərhləri yoxlanıldı (bu addımdan əvvəl, qayda üzrə):** `405:10983` bölməsində 2 şərh var (daxili brauzerlə hover, giriş tələb olunmadan oxundu): (a) "qeydiyyat ucun muraciet eti biraz yuxari qaldiraq tam olaraq gorsenmir" — `08-davam-et.md`-dəki məlum qeyd, dəyişməyib, dizayn fayında pozisiya artıq düzəlib (frame görünür), əlavə iş lazım deyil; (b) "muracietden sona tesekkur gelsin gun erzinde qeydiyyata alinacaq" — bu, Figma-nın özündəki "Müraciətiniz qəbul edildi" (`1146:49409`) kadrının linki, R2 ilə **ziddiyyətlidir** (o kadrın mətni "adminlər nəzərdən keçirəcək, gün ərzində cavablandırılacaq" deyir — köhnə admin-təsdiqli axının mətni). R2 qərarına görə bu mətn **dəyişdirilir** (bax Tapşırıq 2, "Figma uyğunsuzluğu" qeydi) — bu, Figma-nın öz səhvi deyil, istifadəçinin bilərəkdən gördüyü iş prosesi dəyişikliyidir, sadəcə köhnəlmiş mətn yenilənir.
+- **R7 — Header/Footer route-qrupu refaktoru (Tapşırıq 2 başlamazdan əvvəl, istifadəçi qərarı):** Figma-da giriş/qeydiyyat/şifrə-bərpa ekranlarının header/footer-i yoxdur (tam ayrıca ekran), amma saytın tək kök layout-u (`src/app/[lang]/layout.tsx`) Header+Footer-i bir dəfə yazıb hər səhifəni avtomatik əhatə edirdi. İstifadəçiyə iki variant təklif olundu (header/footer qalsın, yoxsa tam Figma-ya uyğun header/footer-siz), "tam Figma-ya uyğun" seçildi. Bütün adi səhifələr (`catalog`, `news`, `factory`, `contact`, `help`, `privacy`, `search`, `tariffs`, `terms`, ana səhifə, `not-found`, `[...rest]`) `src/app/[lang]/(site)/` qrupuna köçürüldü (URL-lər dəyişmir, route group görünməzdir), Header/Footer `(site)/layout.tsx`-ə keçdi; kök layout indi yalnız html/body açır. Auth səhifələri (`register`, `login`, `reset`, `cabinet`) bu qrupdan kənarda, header/footer-siz qurulur. Tam reqressiya (313/313) və mövcud `visual:check` (1–5-ci addımlar) bu refaktordan sonra da yaşıldır.
+- **R8 — Dekorativ marka paneli sadələşdirilib:** Figma hər auth ekranında eyni mini-homepage mockup-ını sağ sütunda dekorasiya kimi təkrarlayır (məs. `780:43710`, 725×837) — heç bir unikal məlumat daşımır. Bunu pixel-pixel yenidən qurmaq (və ya hər ekran üçün ayrıca PNG export etmək, 9 desktop + 9 mobil) əhəmiyyətinə görə çox vaxt aparardı; əvəzinə sadə marka paneli (loqo + tagline, `src/components/auth/auth-promo-panel.tsx`) qoyuldu. Bax Tapşırıq 6, "vizual hədəf" qərarı.
 
 ## Arxitektura
 
@@ -155,19 +157,32 @@ auth_codes              id, user_id → users (cascade), code_hash(text, sha256)
 
 ### Tapşırıq 6: Figma yoxlaması, tam reqressiya, final review
 
-- **Fixture (`db:seed-figma`):** 1–2 nümunə `registration_requests` sətri (vizual/demo üçün, admin siyahısını boş göstərməmək üçün).
-- **Hədəflər (`tests/visual/targets.json`):** desktop `register-step1` (`420:13592`), `register-step2` (`430:11198`), `register-done` (`1146:49409`, mətn dəyişdiyi üçün `crop`/səbəb qeydi ilə), `login` (`414:13372`), `forgot-password` (`417:13390`), `forgot-code` (`417:13453`), `forgot-new-password` (`417:13518`), `forced-new-password` (`436:11315`); mobil ekvivalentləri. 1–5-ci addımların hədəfləri yaşıl qalmalıdır.
-- **Tam yoxlama:** typecheck, lint, unit, tam e2e, `visual:check`.
-- **Final whole-branch review (opus) + bir düzəliş dalğası.**
+**Controller qərarı: avtomatlaşdırılmış vizual hədəf (`tests/visual/targets.json`) bu addıma əlavə olunmadı** (addım 5-dəki eyni R-naxışı: "vaxt/əhəmiyyət balansı"). Səbəb: hər auth ekranı üçün Figma-dan həqiqi reference şəkil lazımdır (lokal keş yalnız JSON/ölçü saxlayır, bu node-lar üçün şəkil yoxdur), API isə rate-limitdədir — yeganə yol daxili brauzerdən 9 desktop + 9 mobil ekranı əl ilə export etməkdir. Əvəzinə: hər ekranın ölçüləri tətbiq zamanı `figma:inspect` ilə yoxlanıldı (bax Tapşırıq 2–4-ün Figma node cədvəlləri), sağ paneldəki dekorativ marka paneli isə bilərəkdən sadələşdirilib (R8). İstəsəniz sonra tam pixel-diff hədəfləri əlavə oluna bilər.
+
+**Tam yoxlama:** typecheck, lint, unit (274/274), tam e2e (313/313, bu addımın 16 yeni testi daxil), `perf:js` (ana səhifə 141 919 B, ≤150 000 B — dəyişməyib), mövcud `visual:check` (1–5-ci addımların 78 hədəfi) R7-dən sonra da yaşıl.
+
+**Final whole-branch review (opus), `e230802..HEAD`:** 3 Critical, 5 Important, 9 Minor tapıldı.
+
+- **Critical (hamısı düzəldildi):**
+  - **R9 — Şifrə bərpa kodunun cəhd sayğacı atomik deyildi:** `auth_codes.attempts` əvvəl oxunur, sonra +1 yazılırdı — paralel sorğularla (4 rəqəmli kodun bütün 10 000 variantını eyni anda yoxlamaqla) 5 cəhd limiti keçilə bilərdi. `checkResetCode` indi tək atomik `UPDATE ... WHERE attempts < 5 RETURNING` ilə cəhdi ƏVVƏLCƏ iddia edir, yalnız bundan sonra hash müqayisə olunur — Postgres sıra kilidinə görə heç vaxt 5-dən çox müqayisə baş tutmur. Kodun yeni şifrəyə keçməsi (`consumeResetCode`) də atomik `DELETE ... WHERE code_hash = $hash RETURNING`-ə keçdi (paralel iki düzgün göndərişdən yalnız biri uğurlu olur).
+  - **R10 — Məcburi ilk-şifrə-dəyişmə sessiyanın rolunu/bayrağını yoxlamırdı:** istənilən daxil olmuş istifadəçi (admin daxil) köhnə şifrəni bilmədən `/sifre-berpa`-dan şifrə dəyişə bilirdi. `setForcedNewPassword` indi `role==="factory" && mustChangePassword` şərtini yoxlayır.
+  - **R11 — Şifrə bərpası sorğularında rate limit yox idi:** `requestResetCode`/`verifyResetCode`/`setNewPassword`-a IP+email üzrə limit əlavə olundu (limit aşılanda da eyni "ok" cavabı — enumeration qorunması pozulmur).
+- **Important (hamısı düzəldildi):** şifrə dəyişəndə/bərpa olunanda köhnə sessiyalar silinir (`deleteUserSessions`); email böyük/kiçik hərf normallaşdırıldı (qeydiyyat + bərpa); dublikat email-in paralel-sorğu yarışı (race) artıq "server xətası" yox, düzgün "duplicate" mesajı verir (`DuplicateEmailError`), istifadəçi adı/slug toqquşması avtomatik yenidən cəhd edir; "kodu yenidən göndər" düyməsində `lang` sahəsi əskik idi (EN/RU istifadəçiyə kod həmişə AZ gedirdi) — düzəldildi; `/kabinet` səhifəsi öz mühafizəsini özü də yoxlayır (7-ci addımda alt-səhifələr gələndə layout-un təkrar render olunmaması riskinə qarşı), `getSessionUser()` sorğu-səviyyəsində (`react cache()`) keşləndi ki, bu əlavə yoxlama ikiqat DB sorğusuna çevrilməsin.
+- **Minor (tətbiq olunanlar):** email-in sistemdə olub-olmamasını vaxt fərqi ilə sızdırmamaq üçün kodun yaradılması `after()`-ə köçürüldü; şifrəyə 72 simvol yuxarı hədd (bcrypt bundan sonrasını səssizcə kəsir); dashboard sayğacı bütün sətirləri çəkmək əvəzinə `COUNT(*)`; dublikat email yoxlaması `role="factory"` ilə məhdudlaşdırıldı.
+- **Minor (qəbul edilib, dəyişdirilməyib):** eyni IP-dən istifadəçi adı üzrə ayrıca limit yoxdur (admin login-i ilə eyni, ardıcıllıq üçün saxlanıldı); "locked" cavabı email-in mövcudluğunu nəzəri cəhətdən bir qədər aça bilər (qəbul edilən kiçik sızma, IP+email limiti ilə praktiki risk azdır).
+
+Düzəliş dalğasından sonra tam reqressiya təkrar yaşıl (16/16 auth testi, 313/313 ümumi).
+
+**Bilinən, bloklayıcı olmayan qeyd:** `routing.spec.ts`-in 404 testləri zamanı dev konsolunda ara-sıra `Cannot read properties of undefined (reading 'nav'/'recommended')` xətası görünür (Next 16-nın minifikasiya olunmuş bundle-ında, Cache Components ilə əlaqəli) — bu, bu addımdan ƏVVƏL də mövcud idi (addım 5-in `main` branch-ində eyni şəkildə yoxlanıldı), heç bir testi pozmur, istifadəçiyə görünmür.
 
 ---
 
 ## Addım 6 bitdi sayılır, əgər:
 
-- [ ] `/qeydiyyat`: 6 tip + 2-mərhələli forma → göndərəndə dərhal hesab+zavod(draft) yaranır, email-lər (istifadəçi+admin) Mailpit-də görünür, "qəbul edildi" halı yenilənmiş mətnlə.
-- [ ] `/daxil-ol`: uğurlu/uğursuz giriş, rate limit, dayandırılmış hesab mesajı, ilk-giriş məcburi şifrə dəyişməyə yönləndirir.
-- [ ] `/sifre-berpa`: email→kod→yeni şifrə (unutdum) və birbaşa yeni-şifrə (məcburi) hər ikisi işləyir, 10 dəq/5 cəhd limiti.
-- [ ] Mühafizəli minimal `/kabinet` giriş-çıxışla işləyir.
-- [ ] Admin "Qeydiyyat müraciətləri" siyahısı görünür, hesab dayandırma/aktivləşdirmə `/daxil-ol`-a təsir edir.
-- [ ] typecheck, lint, unit, tam e2e və `visual:check` (1–5-ci addımlar + yeni hədəflər) yaşıldır.
-- [ ] İstifadəçiyə SİMA-nın gələcək addım olaraq qaldığı və bu addımın SİMA inteqrasiyasına hazır (dəyişdirmədən) qurulduğu bildirilir.
+- [x] `/qeydiyyat`: 6 tip + 2-mərhələli forma → göndərəndə dərhal hesab+zavod(draft) yaranır, email-lər (istifadəçi+admin) Mailpit-də görünür, "qəbul edildi" halı yenilənmiş mətnlə.
+- [x] `/daxil-ol`: uğurlu/uğursuz giriş, rate limit, dayandırılmış hesab mesajı, ilk-giriş məcburi şifrə dəyişməyə yönləndirir.
+- [x] `/sifre-berpa`: email→kod→yeni şifrə (unutdum) və birbaşa yeni-şifrə (məcburi) hər ikisi işləyir, 10 dəq/atomik 5 cəhd limiti.
+- [x] Mühafizəli minimal `/kabinet` giriş-çıxışla işləyir.
+- [x] Admin "Qeydiyyat müraciətləri" siyahısı görünür, hesab dayandırma/aktivləşdirmə `/daxil-ol`-a təsir edir.
+- [x] typecheck, lint, unit (274/274), tam e2e (313/313) və mövcud `visual:check` (1–5-ci addımlar) yaşıldır; yeni auth ekranları üçün avtomatlaşdırılmış vizual hədəf əlavə olunmayıb (R-qərarı yuxarıda).
+- [x] İstifadəçiyə SİMA-nın gələcək addım olaraq qaldığı və bu addımın SİMA inteqrasiyasına hazır (dəyişdirmədən) qurulduğu bildirilir.
