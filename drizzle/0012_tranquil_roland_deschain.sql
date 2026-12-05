@@ -1,0 +1,2 @@
+DROP INDEX "factories_custom_slug_idx";--> statement-breakpoint
+CREATE UNIQUE INDEX "factories_custom_slug_idx" ON "factories" USING btree (lower("custom_slug")) WHERE "factories"."custom_slug" is not null;

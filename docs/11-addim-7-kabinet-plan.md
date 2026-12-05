@@ -123,16 +123,30 @@ notification_prefs         user_id (PK → users, cascade), keys(jsonb not null 
 
 **Fayllar yoxdur — yalnız yoxlama.** `npm run figma:inspect` ilə Tapşırıq 2–4-ün bütün node-larının ölçüləri son dəfə təsdiqlənir; əgər vaxt imkan verirsə `tests/visual/targets.json`-a bu addımın hədəfləri əlavə olunur (əks halda addım 5/6-dakı R-qərarı təkrarlanır və səbəb yazılır). `typecheck && lint && test:unit`, tam `playwright test`, `perf:js` (kabinet səhifələri cache-siz olduğu üçün hədəfə aid deyil, amma JS bundle-ın ümumi ölçüsünə təsiri yoxlanır).
 
-**Final whole-branch review (opus):** `{son main commit}..HEAD` aralığı, Critical/Important/Minor tapıntıları + düzəliş dalğası bu sənədə əlavə olunacaq.
+**Vizual/perf nəticələr:** `npm run perf:js` dəyişməyib (ana səhifə 141 925 B, ≤150 000 B — kabinet səhifələri bu büdcəyə aid deyil, SSR+cache-siz). `npm run visual:check`: 1–6-cı addımların bütün hədəfləri yaşıl; yalnız ƏVVƏLDƏN məlum, Addım 8-ə aid `desktop/product`/`mobile/product` FAIL-ları davam edir (bax `08-davam-et.md` §6) — Addım 7 heç bir yeni hədəf əlavə etməyib (R-qərarı, addım 5/6-dakı eyni səbəb: yeni ekranlar üçün Figma-dan həqiqi reference şəkil yoxdur). Daxili brauzerlə canlı yoxlamada bir hidrasiya xətası (iç-içə `<form>`, ProfileForm-un Şəkillər bölməsi) tapıldı və dərhal düzəldildi (ayrıca commit, aşağıya bax).
+
+**Final whole-branch review (8 paralel axtarış aşkarı: sətir-sətir, silinmiş-davranış, çarpaz-fayl, təkrar istifadə, sadələşdirmə, səmərəlilik, hündürlük, qaydalar):**
+
+- **Important (hamısı düzəldildi):**
+  - `content-actions.ts`-də `addImage`/`addCertificate`/`addFile`/`moveImageAction` admin-in eyni funksiyalarından fərqli olaraq `factories` sətrini kilidləmirdi (`.for("update")` yox idi) — paralel sorğularla qalereya limiti keçilə, sertifikat/fayl sıra nömrələri toqquşa bilərdi. Hər 4 funksiyaya kilid əlavə olundu.
+  - `profile-schema.ts`: `socials.<şəbəkə>` xətaları "socials" açarı ilə qaytarılırdı, amma `ProfileForm` "social_<şəbəkə>" axtarırdı — səhv sosial media linki sakitcə heç bir xəta göstərmədən "yox olurdu". Admin-in `parseFactory`-dəki eyni "social_" açarlama naxışı tətbiq olundu.
+  - `saveProfile`: başqa sahə səhv olanda təqdim edilmiş Fərdi URL dəyəri geri qaytarılmırdı (forma köhnə saxlanmış dəyərə "sıçrayırdı", heç bir itki xəbərdarlığı olmadan). İndi hər xəta yolunda `customSlug` əks olunur.
+  - `factories.custom_slug`-un unikallığı yalnız tətbiq kodunda case-insensitive yoxlanılırdı, DB indeksi isə case-sensitive idi — iki paralel sorğu fərqli böyük/kiçik hərfli eyni adı keçirə bilərdi. İndeks `lower(custom_slug)` üzərində yenidən yaradıldı (`0012` migrasiyası) + unikal-pozma xətası indi adi sahə xətasına çevrilir.
+  - `changePassword`/`saveNewsletterPrefs` sessiya yoxlamasını əl ilə təkrarlayır və uğursuzluqda sərt "az" dilinə yönləndirirdi (`mustChangePassword` yoxlaması da yox idi) — hər ikisi `requireFactory(lang)`-a keçirildi (hidden `lang` sahəsi əlavə olundu).
+  - Bir neçə yeni mətn (sertifikat/kataloq başlıq etiketləri, yükləmə status/xəta mətnləri, qalereya yuxarı/aşağı/sil etiketləri) dictionary-dən keçmədən birbaşa Azərbaycanca yazılmışdı (spec §8-in 3-dilli interfeys qaydasını pozur) — hamısı `cabinet.{main,gallery,upload}` açarlarına köçürüldü, az/en/ru-da əlavə olundu.
+- **Minor (tətbiq olunanlar):** `dropMedia`-nın ardıcıl sil-dövrəsi və `saveCoverLogo`-nun iki ardıcıl `uploadUsable` yoxlaması `Promise.all`-a keçirildi; `saveProfile`-da iki asılı olmayan oxuma paralelləşdirildi; sertifikat/fayl siyahılarının kiçik düymə stilinə `disabled:opacity-40` əlavə olundu (qalereya ilə uyğunlaşdırıldı).
+- **Qəbul edilib, dəyişdirilməyib (sənədləşdirilmiş qərarlar):** `productionModelIds`-in admin-dən çoxlu seçilmiş dəyərinin özünəxidmət formasında tək dəyərə endirilməsi R1-in bilərəkdən qərarıdır (Figma tək-seçimdir); yeni `profile_setup_done=false` bayrağının mövcud hesablara geriyə doldurulmaması narahatlıq doğurmur, çünki sayt hələ canlıya çıxmayıb (deploy yalnız Addım 10-dan sonra, istifadəçi qaydası) — bu bayraq yalnız development/seed hesablarına təsir edir; şifrə xətalarının sırası (əvvəl cari şifrə, sonra uzunluq/təkrar) UX-ə görə dəyişdirildi, təhlükəsizliyə təsiri yox idi.
+
+Düzəliş dalğasından sonra tam reqressiya təkrar yaşıl: unit 290/290, e2e 319/319.
 
 ---
 
 ## Addım 7 bitdi sayılır, əgər:
 
-- [ ] İlk girişdən sonra (şifrə dəyişdikdən sonra) istifadəçi məcburi `/qeydiyyat/profil` anketinə yönləndirilir, doldurub "Yadda saxla" edəndə `/kabinet`-ə keçir.
-- [ ] `/kabinet`: real sidebar (Figma `442:11397`), "Şəxsi kabinet" əsas səhifəsi — cover/logo, Şəkillər (max 6)/Sertifikatlar/Reklam videosu/Fayllar əlavə-sil-sırala işləyir.
-- [ ] `/kabinet/tenzimlemeler`: profil redaktəsi + Fərdi URL (unikal, qadağan sözlər yoxlanır, açıq saytda 301 işləyir) + Şifrəni dəyiş + Xəbər bülleteni (7 checkbox) işləyir.
-- [ ] Məhsullar/Vakansiyalar/Tariflər/Statistika sidebar-da deaktiv+"tezliklə" görünür, klikləmir.
-- [ ] Profili silmək funksiyası YOXDUR (R3, qəsdən).
-- [ ] typecheck, lint, unit, tam e2e yaşıldır; mövcud `visual:check` (1–6-cı addımlar) pozulmayıb.
+- [x] İlk girişdən sonra (şifrə dəyişdikdən sonra) istifadəçi məcburi `/qeydiyyat/profil` anketinə yönləndirilir, doldurub "Yadda saxla" edəndə `/kabinet`-ə keçir.
+- [x] `/kabinet`: real sidebar (Figma `442:11397`), "Şəxsi kabinet" əsas səhifəsi — cover/logo, Şəkillər (max 6)/Sertifikatlar/Reklam videosu/Fayllar əlavə-sil-sırala işləyir.
+- [x] `/kabinet/tenzimlemeler`: profil redaktəsi + Fərdi URL (unikal, qadağan sözlər yoxlanır, açıq saytda 301 işləyir) + Şifrəni dəyiş + Xəbər bülleteni (7 checkbox) işləyir.
+- [x] Məhsullar/Vakansiyalar/Tariflər/Statistika sidebar-da deaktiv+"tezliklə" görünür, klikləmir.
+- [x] Profili silmək funksiyası YOXDUR (R3, qəsdən).
+- [x] typecheck, lint, unit (290/290), tam e2e (319/319) yaşıldır; mövcud `visual:check` (1–6-cı addımlar) pozulmayıb.
 - [ ] İstifadəçidən push üçün icazə alınır, PR linki verilir.

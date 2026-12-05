@@ -56,3 +56,12 @@ test("an invalid YouTube link is rejected", () => {
   const r = parseProfile({ ...valid, youtubeUrl: "https://example.com/video" });
   assert.equal(r.ok, false);
 });
+
+test("an invalid social-media URL keys its error as social_<network> (ProfileForm looks it up that way, same convention as the admin schema)", () => {
+  const r = parseProfile({ ...valid, socials: { ...valid.socials, instagram: "not-a-url" } });
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.ok("social_instagram" in r.errors, "error should key as social_instagram, not socials");
+    assert.ok(!("socials" in r.errors));
+  }
+});

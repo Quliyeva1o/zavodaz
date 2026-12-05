@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { saveVideo, type VideoState } from "@/features/cabinet/content-actions";
 
 /** "Reklam videosu" block — edits the same `factories.youtubeUrl` column the profile form shows. */
-export function VideoField({ initial, label, submitLabel }: { initial: string; label: string; submitLabel: string }) {
+export function VideoField({ initial, label, submitLabel, savedLabel }: { initial: string; label: string; submitLabel: string; savedLabel: string }) {
   const [state, action, pending] = useActionState<VideoState, FormData>(saveVideo, undefined);
   return (
     <form action={action} noValidate className="flex max-w-md flex-col gap-3">
@@ -27,7 +27,7 @@ export function VideoField({ initial, label, submitLabel }: { initial: string; l
         </button>
         {state?.ok && !pending && (
           <p role="status" className="text-body-sm text-green-600">
-            Yadda saxlanıldı
+            {savedLabel}
           </p>
         )}
       </div>

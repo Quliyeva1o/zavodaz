@@ -2,15 +2,17 @@
 
 import { mediaSrc } from "@/features/media/url";
 
-const small = "h-8 rounded-[4px] border border-gray-200 px-3 text-body-sm hover:bg-gray-100";
+const small = "h-8 rounded-[4px] border border-gray-200 px-3 text-body-sm hover:bg-gray-100 disabled:opacity-40";
 
 /** Certificates (title + image), Figma "Sertifikatlar" block — admin's certificate list, self-service. */
 export function CertificateList({
   items,
   onDelete,
+  deleteLabel,
 }: {
   items: { id: string; title: string; mediaId: string; variants: number[] }[];
   onDelete: (form: FormData) => Promise<void>;
+  deleteLabel: string;
 }) {
   if (items.length === 0) return null;
   return (
@@ -22,8 +24,8 @@ export function CertificateList({
           <p className="truncate text-body-sm text-brand-950">{c.title}</p>
           <form action={onDelete}>
             <input type="hidden" name="id" value={c.id} />
-            <button type="submit" aria-label={`Sil: ${c.title}`} className={`${small} text-red-700`}>
-              Sil
+            <button type="submit" aria-label={`${deleteLabel}: ${c.title}`} className={`${small} text-red-700`}>
+              {deleteLabel}
             </button>
           </form>
         </li>

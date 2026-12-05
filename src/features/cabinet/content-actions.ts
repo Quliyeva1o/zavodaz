@@ -31,13 +31,15 @@ async function myFactoryId(): Promise<string | null> {
 }
 
 async function dropMedia(ids: string[]) {
-  for (const id of ids) {
-    try {
-      await deleteImage(id);
-    } catch (e) {
-      console.error("cabinet content: could not delete media", id, e);
-    }
-  }
+  await Promise.all(
+    ids.map(async (id) => {
+      try {
+        await deleteImage(id);
+      } catch (e) {
+        console.error("cabinet content: could not delete media", id, e);
+      }
+    }),
+  );
 }
 
 // ---------- Gallery (max 6) ----------
@@ -48,6 +50,7 @@ export async function addImage(_prev: ContentState, form: FormData): Promise<Con
   const mediaId = uuidOf(form, "mediaId");
   if (!mediaId) return { error: UPLOAD_GONE };
   const error = await db.transaction(async (tx) => {
+    await tx.select({ id: factories.id }).from(factories).where(eq(factories.id, factoryId)).for("update");
     const [{ n, top }] = await tx.select({ n: count(), top: max(factoryImages.sort) }).from(factoryImages).where(eq(factoryImages.factoryId, factoryId));
     if (n >= MAX_FACTORY_IMAGES) return `Ən çox ${MAX_FACTORY_IMAGES} şəkil əlavə etmək olar`;
     if (!(await uploadUsable(mediaId, "image", tx))) return UPLOAD_GONE;
@@ -78,6 +81,7 @@ export async function moveImageAction(form: FormData): Promise<void> {
   const dir = str(form, "dir");
   if (!factoryId || !mediaId || (dir !== "up" && dir !== "down")) return;
   await db.transaction(async (tx) => {
+    await tx.select({ id: factories.id }).from(factories).where(eq(factories.id, factoryId)).for("update");
     const rows = await tx.select({ mediaId: factoryImages.mediaId }).from(factoryImages).where(eq(factoryImages.factoryId, factoryId)).orderBy(asc(factoryImages.sort), asc(factoryImages.mediaId));
     const order = moveItem(
       rows.map((r) => r.mediaId),
@@ -101,6 +105,7 @@ export async function addCertificate(_prev: ContentState, form: FormData): Promi
   if (!title.ok) return { errors: { title: title.error } };
   if (!mediaId) return { errors: { file: "Şəkli seçin" } };
   const error = await db.transaction(async (tx) => {
+    await tx.select({ id: factories.id }).from(factories).where(eq(factories.id, factoryId)).for("update");
     if (!(await uploadUsable(mediaId, "image", tx))) return UPLOAD_GONE;
     const [{ top }] = await tx.select({ top: max(factoryCertificates.sort) }).from(factoryCertificates).where(eq(factoryCertificates.factoryId, factoryId));
     await tx.insert(factoryCertificates).values({ factoryId, mediaId, title: title.title, sort: (top ?? -1) + 1 });
@@ -131,6 +136,7 @@ export async function addFile(_prev: ContentState, form: FormData): Promise<Cont
   if (!title.ok) return { errors: { title: title.error } };
   if (!mediaId) return { errors: { file: "PDF faylını seçin" } };
   const error = await db.transaction(async (tx) => {
+    await tx.select({ id: factories.id }).from(factories).where(eq(factories.id, factoryId)).for("update");
     if (!(await uploadUsable(mediaId, "pdf", tx))) return UPLOAD_GONE;
     const [{ top }] = await tx.select({ top: max(factoryFiles.sort) }).from(factoryFiles).where(eq(factoryFiles.factoryId, factoryId));
     await tx.insert(factoryFiles).values({ factoryId, mediaId, title: title.title, sort: (top ?? -1) + 1 });
@@ -179,8 +185,8 @@ export async function saveCoverLogo(_prev: CoverLogoState, form: FormData): Prom
 
   const error = await db.transaction(async (tx) => {
     const [{ coverId: oldCoverId, logoId: oldLogoId }] = await tx.select({ coverId: factories.coverId, logoId: factories.logoId }).from(factories).where(eq(factories.id, factoryId)).for("update");
-    if (newCoverId && !(await uploadUsable(newCoverId, "image", tx))) return UPLOAD_GONE;
-    if (newLogoId && !(await uploadUsable(newLogoId, "image", tx))) return UPLOAD_GONE;
+    const [coverOk, logoOk] = await Promise.all([newCoverId ? uploadUsable(newCoverId, "image", tx) : true, newLogoId ? uploadUsable(newLogoId, "image", tx) : true]);
+    if (!coverOk || !logoOk) return UPLOAD_GONE;
     await tx
       .update(factories)
       .set({ ...(newCoverId ? { coverId: newCoverId } : {}), ...(newLogoId ? { logoId: newLogoId } : {}) })

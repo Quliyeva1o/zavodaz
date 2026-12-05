@@ -169,8 +169,8 @@ export function ProfileForm({
 
       <section className="flex flex-col gap-4">
         <h2 className={sectionTitle}>{t.sectionImages}</h2>
-        <ImageGrid items={images} max={MAX_FACTORY_IMAGES} onMove={moveImageAction} onDelete={deleteImageAction} hint={t.imagesHint} />
-        {images.length < MAX_FACTORY_IMAGES && <CabinetUploadForm action={addImage} />}
+        <ImageGrid items={images} max={MAX_FACTORY_IMAGES} onMove={moveImageAction} onDelete={deleteImageAction} hint={t.imagesHint} t={dict.cabinet.gallery} />
+        {images.length < MAX_FACTORY_IMAGES && <CabinetUploadForm action={addImage} fileLabel={t.sectionImages} submitLabel={images.length > 0 ? dict.cabinet.main.addAnother : dict.cabinet.main.add} t={dict.cabinet} />}
       </section>
     </div>
   );

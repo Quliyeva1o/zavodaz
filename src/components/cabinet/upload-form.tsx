@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { ContentState } from "@/features/cabinet/content-actions";
 import type { MediaKind } from "@/features/media/url";
 import { CabinetUploadField } from "./upload-field";
@@ -13,15 +14,17 @@ import { CabinetUploadField } from "./upload-field";
 export function CabinetUploadForm({
   action,
   kind = "image",
-  fileLabel = "Yeni şəkil",
+  fileLabel,
   titleLabel,
-  submitLabel = "Əlavə et",
+  submitLabel,
+  t,
 }: {
   action: (prev: ContentState, form: FormData) => Promise<ContentState>;
   kind?: MediaKind;
-  fileLabel?: string;
+  fileLabel: string;
   titleLabel?: string;
-  submitLabel?: string;
+  submitLabel: string;
+  t: Dictionary["cabinet"];
 }) {
   const [round, setRound] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -52,14 +55,14 @@ export function CabinetUploadForm({
           {state?.errors?.title && <span className="text-caption text-red-700">{state.errors.title}</span>}
         </div>
       )}
-      <CabinetUploadField key={round} label={fileLabel} kind={kind} name="mediaId" error={state?.errors?.file ?? (titleLabel ? undefined : state?.error)} onBusyChange={setBusy} previewAlt={fileLabel} />
+      <CabinetUploadField key={round} label={fileLabel} kind={kind} name="mediaId" error={state?.errors?.file ?? (titleLabel ? undefined : state?.error)} onBusyChange={setBusy} previewAlt={fileLabel} t={t.upload} />
       <div className="flex items-center gap-4">
         <button type="submit" disabled={pending || busy} className="h-10 rounded-[4px] border border-gray-200 px-6 text-body-md hover:bg-gray-100 disabled:opacity-60">
           {submitLabel}
         </button>
         {state?.ok && !pending && (
           <p role="status" className="text-body-sm text-green-600">
-            Əlavə olundu
+            {t.main.added}
           </p>
         )}
         {state?.error && !titleLabel && (

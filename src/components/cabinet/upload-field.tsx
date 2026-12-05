@@ -1,36 +1,17 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { ALLOWED_TYPES, MAX_PDF_BYTES, MAX_UPLOAD_BYTES, mediaSrc, type MediaKind } from "@/features/media/url";
-
-const MESSAGES: Record<string, string> = {
-  type: "Fayl növü uyğun deyil",
-  size: "Fayl çox böyükdür",
-  decode: "Fayl oxunmadı",
-  auth: "Sessiya bitib, yenidən daxil olun",
-};
 
 export type Uploaded = { id: string; variants?: number[]; size?: number };
 type State = { status: "idle" } | { status: "uploading" } | { status: "done"; file: Uploaded } | { status: "error"; message: string };
+type UploadDict = Dictionary["cabinet"]["upload"];
 
-const RULES: Record<MediaKind, { accept: string; max: number; types: readonly string[]; typeMessage: string; sizeMessage: string; hint: string }> = {
-  image: {
-    accept: "image/jpeg,image/png,image/webp",
-    max: MAX_UPLOAD_BYTES,
-    types: ALLOWED_TYPES,
-    typeMessage: "Yalnız JPG, PNG və ya WebP",
-    sizeMessage: "Fayl 8 MB-dan böyük ola bilməz",
-    hint: "JPG, PNG və ya WebP, ən çox 8 MB",
-  },
-  pdf: {
-    accept: "application/pdf",
-    max: MAX_PDF_BYTES,
-    types: ["application/pdf"],
-    typeMessage: "Yalnız PDF faylı",
-    sizeMessage: "Fayl 20 MB-dan böyük ola bilməz",
-    hint: "PDF, ən çox 20 MB",
-  },
-};
+const rulesFor = (kind: MediaKind, t: UploadDict) =>
+  kind === "image"
+    ? { accept: "image/jpeg,image/png,image/webp", max: MAX_UPLOAD_BYTES, types: ALLOWED_TYPES as readonly string[], typeMessage: t.image.typeError, sizeMessage: t.image.sizeError, decodeMessage: t.image.decodeError, hint: t.image.hint }
+    : { accept: "application/pdf", max: MAX_PDF_BYTES, types: ["application/pdf"], typeMessage: t.pdf.typeError, sizeMessage: t.pdf.sizeError, decodeMessage: t.pdf.decodeError, hint: t.pdf.hint };
 
 /**
  * Cabinet sibling of `app/admin/_components/upload-field.tsx`: identical behaviour, posts to
@@ -43,7 +24,8 @@ export function CabinetUploadField({
   name,
   error,
   onBusyChange,
-  previewAlt = "Yeni şəkil",
+  previewAlt = "",
+  t,
 }: {
   label: string;
   kind: MediaKind;
@@ -51,9 +33,10 @@ export function CabinetUploadField({
   error?: string;
   onBusyChange?: (busy: boolean) => void;
   previewAlt?: string;
+  t: UploadDict;
 }) {
   const id = useId();
-  const rules = RULES[kind];
+  const rules = rulesFor(kind, t);
   const [state, setState] = useState<State>({ status: "idle" });
   const seq = useRef(0);
   const busy = state.status === "uploading";
@@ -73,12 +56,10 @@ export function CabinetUploadField({
       body.append("file", file);
       const res = await fetch(`/api/kabinet/media?kind=${kind}`, { method: "POST", body });
       const data = (await res.json().catch(() => null)) as (Uploaded & { error?: string }) | null;
-      next = res.ok && data?.id ? { status: "done", file: data } : { status: "error", message: MESSAGES[data?.error ?? ""] ?? "Fayl yüklənmədi" };
-      if (!res.ok && data?.error === "type") next = { status: "error", message: rules.typeMessage };
-      if (!res.ok && data?.error === "size") next = { status: "error", message: rules.sizeMessage };
-      if (!res.ok && data?.error === "decode") next = { status: "error", message: kind === "image" ? "Şəkil oxunmadı" : "Fayl oxunmadı" };
+      const byCode: Record<string, string> = { type: rules.typeMessage, size: rules.sizeMessage, decode: rules.decodeMessage, auth: t.authError };
+      next = res.ok && data?.id ? { status: "done", file: data } : { status: "error", message: byCode[data?.error ?? ""] ?? t.genericError };
     } catch {
-      next = { status: "error", message: "Fayl yüklənmədi, bağlantını yoxlayın" };
+      next = { status: "error", message: t.networkError };
     }
     if (mine === seq.current) setState(next); // a newer pick wins
   }
@@ -94,7 +75,7 @@ export function CabinetUploadField({
         </span>
       )}
       <p aria-live="polite" className="text-caption text-gray-500">
-        {busy ? "Fayl yüklənir…" : state.status === "done" ? "Fayl yükləndi, yadda saxlayanda tətbiq olunacaq" : ""}
+        {busy ? t.uploading : state.status === "done" ? t.uploaded : ""}
       </p>
       {state.status === "done" && (
         <>

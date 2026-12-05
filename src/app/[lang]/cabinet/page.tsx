@@ -42,35 +42,35 @@ export default async function CabinetPage({ params }: PageProps<"/[lang]/cabinet
     <CabinetShell lang={lang} t={t} current="main" crumb={t.cabinet.nav.main} name={found.factory.name} username={user.username} typeLabel={t.factoryType[found.factory.type]}>
       <section className="flex flex-col gap-4">
         <h1 className="text-h4 text-brand-950">{t.cabinet.nav.main}</h1>
-        <CoverLogoForm cover={found.cover} logo={found.logo} coverLabel={m.coverPick} logoLabel={m.logo} submitLabel={t.cabinet.profile.save} />
+        <CoverLogoForm cover={found.cover} logo={found.logo} coverLabel={m.coverPick} logoLabel={m.logo} submitLabel={t.cabinet.profile.save} savedLabel={t.cabinet.profile.saved} t={t.cabinet.upload} />
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className={card}>
           <h2 className="text-subtitle-1-medium text-brand-950">{m.images}</h2>
           <p className="text-body-sm text-gray-500">{m.imagesText}</p>
-          <ImageGrid items={images} max={MAX_FACTORY_IMAGES} onMove={moveImageAction} onDelete={deleteImageAction} hint={t.cabinet.profile.imagesHint} />
-          {images.length < MAX_FACTORY_IMAGES && <CabinetUploadForm action={addImage} fileLabel={m.images} submitLabel={images.length > 0 ? m.addAnother : m.add} />}
+          <ImageGrid items={images} max={MAX_FACTORY_IMAGES} onMove={moveImageAction} onDelete={deleteImageAction} hint={t.cabinet.profile.imagesHint} t={t.cabinet.gallery} />
+          {images.length < MAX_FACTORY_IMAGES && <CabinetUploadForm action={addImage} fileLabel={m.images} submitLabel={images.length > 0 ? m.addAnother : m.add} t={t.cabinet} />}
         </section>
 
         <section className={card}>
           <h2 className="text-subtitle-1-medium text-brand-950">{m.certificates}</h2>
           <p className="text-body-sm text-gray-500">{m.certificatesText}</p>
-          <CertificateList items={certificates} onDelete={deleteCertificate} />
-          <CabinetUploadForm action={addCertificate} kind="image" fileLabel={m.certificates} titleLabel="Sertifikatın adı" submitLabel={certificates.length > 0 ? m.addAnother : m.add} />
+          <CertificateList items={certificates} onDelete={deleteCertificate} deleteLabel={t.cabinet.gallery.delete} />
+          <CabinetUploadForm action={addCertificate} kind="image" fileLabel={m.certificates} titleLabel={m.certificateTitle} submitLabel={certificates.length > 0 ? m.addAnother : m.add} t={t.cabinet} />
         </section>
 
         <section className={card}>
           <h2 className="text-subtitle-1-medium text-brand-950">{m.video}</h2>
           <p className="text-body-sm text-gray-500">{m.videoText}</p>
-          <VideoField initial={found.factory.youtubeUrl} label={t.cabinet.profile.youtube} submitLabel={m.add} />
+          <VideoField initial={found.factory.youtubeUrl} label={t.cabinet.profile.youtube} submitLabel={m.add} savedLabel={t.cabinet.profile.saved} />
         </section>
 
         <section className={card}>
           <h2 className="text-subtitle-1-medium text-brand-950">{m.files}</h2>
           <p className="text-body-sm text-gray-500">{m.filesText}</p>
-          <FileList items={files} onDelete={deleteFile} />
-          <CabinetUploadForm action={addFile} kind="pdf" fileLabel={m.files} titleLabel="Kataloqun adı" submitLabel={files.length > 0 ? m.addAnother : m.add} />
+          <FileList items={files} onDelete={deleteFile} deleteLabel={t.cabinet.gallery.delete} />
+          <CabinetUploadForm action={addFile} kind="pdf" fileLabel={m.files} titleLabel={m.catalogueTitle} submitLabel={files.length > 0 ? m.addAnother : m.add} t={t.cabinet} />
         </section>
       </div>
 

@@ -51,7 +51,7 @@ export default async function CabinetSettingsPage({ params, searchParams }: Page
 
       {tab === "profile" && <ProfileTab lang={lang} t={t} factory={found} />}
       {tab === "password" && <SettingsPasswordTab lang={lang} t={t.cabinet.settings.password} />}
-      {tab === "newsletter" && <NewsletterTab t={t.cabinet} userId={user.id} />}
+      {tab === "newsletter" && <NewsletterTab lang={lang} t={t.cabinet} userId={user.id} />}
     </CabinetShell>
   );
 }
@@ -72,7 +72,7 @@ async function ProfileTab({ lang, t, factory }: { lang: Locale; t: ReturnType<ty
   );
 }
 
-async function NewsletterTab({ t, userId }: { t: ReturnType<typeof dict>["cabinet"]; userId: string }) {
+async function NewsletterTab({ lang, t, userId }: { lang: Locale; t: ReturnType<typeof dict>["cabinet"]; userId: string }) {
   const initial = await getNotificationPrefs(userId);
-  return <SettingsNewsletterTab t={t} initial={initial} />;
+  return <SettingsNewsletterTab lang={lang} t={t} initial={initial} />;
 }

@@ -269,7 +269,9 @@ export const factories = pgTable(
     // The orphan sweep (features/media/sweep.ts) asks "is this media row still referenced?" with NOT EXISTS on both columns.
     index("factories_cover_idx").on(t.coverId).where(sql`${t.coverId} is not null`),
     index("factories_logo_idx").on(t.logoId).where(sql`${t.logoId} is not null`),
-    uniqueIndex("factories_custom_slug_idx").on(t.customSlug).where(sql`${t.customSlug} is not null`),
+    // lower(...): isCustomSlugTaken (features/cabinet/queries.ts) checks case-insensitively — the index must match, or two
+    // concurrent saves of case-variant slugs ("AgroTrade" / "agrotrade") could both pass that check and both insert.
+    uniqueIndex("factories_custom_slug_idx").on(sql`lower(${t.customSlug})`).where(sql`${t.customSlug} is not null`),
   ],
 );
 

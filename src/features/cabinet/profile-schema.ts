@@ -186,7 +186,11 @@ export function parseProfile(raw: ProfileRaw): { ok: true; data: ProfileInput } 
   const r = profileFormSchema.safeParse(raw);
   if (r.success) return { ok: true, data: r.data };
   const errors: Record<string, string> = {};
-  for (const i of r.error.issues) errors[String(i.path[0] ?? "form")] ??= i.message;
+  for (const i of r.error.issues) {
+    // Same convention as admin's parseFactory: a nested socials.<key> issue keys as "social_<key>" (ProfileForm looks it up that way, one field per network).
+    const key = i.path[0] === "socials" && typeof i.path[1] === "string" ? "social_" + i.path[1] : String(i.path[0] ?? "form");
+    errors[key] ??= i.message;
+  }
   return { ok: false, errors };
 }
 

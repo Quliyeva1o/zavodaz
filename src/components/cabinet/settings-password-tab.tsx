@@ -21,6 +21,7 @@ export function SettingsPasswordTab({ lang, t }: { lang: Locale; t: Dictionary["
 
   return (
     <form action={action} noValidate className="flex max-w-md flex-col gap-5" key={state?.ok ? "done" : "form"}>
+      <input type="hidden" name="lang" value={lang} />
       <Field name="current" label={t.current} type="password" required defaultValue="" error={state?.error === "current" ? ERROR_MESSAGE.current(t) : undefined} />
       <a href={forgotHref} className="self-start text-body-sm text-brand-700 underline">
         {t.forgot}
