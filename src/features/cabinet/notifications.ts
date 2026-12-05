@@ -2,12 +2,9 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notificationPrefs } from "@/db/schema";
+import { NOTIFICATION_KEYS, type NotificationPrefs } from "./notification-keys";
 
-/** Figma "Xəbər bülleteni" (R10), in its on-screen order. The actual sending (cron) is step 9 — this just stores the choice. */
-export const NOTIFICATION_KEYS = ["adminImportant", "infoMessages", "vacancyApplications", "siteNews", "newsArticles", "monthlyStats", "tariffExpiry"] as const;
-export type NotificationKey = (typeof NOTIFICATION_KEYS)[number];
-
-export type NotificationPrefs = Record<NotificationKey, boolean>;
+export { NOTIFICATION_KEYS, type NotificationKey, type NotificationPrefs } from "./notification-keys";
 
 const ALL_ON = (): NotificationPrefs => Object.fromEntries(NOTIFICATION_KEYS.map((k) => [k, true])) as NotificationPrefs;
 

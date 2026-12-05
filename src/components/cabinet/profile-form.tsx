@@ -38,6 +38,7 @@ export function ProfileForm({
   options,
   images,
   redirectOnSuccess,
+  customSlug,
 }: {
   lang: Locale;
   t: Dictionary["cabinet"]["profile"];
@@ -46,10 +47,13 @@ export function ProfileForm({
   options: DictOptions;
   images: MediaRef[];
   redirectOnSuccess: boolean;
+  /** Only the Tənzimləmələr tab passes this (R5) — the anket has no fərdi URL field. */
+  customSlug?: string;
 }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(saveProfile, undefined);
   const v = state?.values ?? initial;
   const e = state?.errors ?? {};
+  const customSlugValue = state?.customSlug ?? customSlug ?? "";
   const filters = dict.catalog.filters;
   const contact = dict.factory.contact;
   const features = dict.factory.features;
@@ -132,6 +136,18 @@ export function ProfileForm({
           ))}
         </div>
       </section>
+
+      {customSlug !== undefined && (
+        <section className="flex flex-col gap-3">
+          <h2 className={sectionTitle}>{dict.cabinet.settings.customUrlTitle}</h2>
+          <div className="flex items-end gap-2">
+            <span className="pb-2.5 text-body-md text-gray-500">{dict.cabinet.settings.customUrlPrefix}</span>
+            <div className="flex-1">
+              <Field name="customSlug" label={dict.cabinet.settings.customUrlTitle} defaultValue={customSlugValue} maxLength={60} error={e.customSlug} />
+            </div>
+          </div>
+        </section>
+      )}
 
       <div className="flex items-center gap-4">
         <Button type="submit" size="lg" disabled={pending}>

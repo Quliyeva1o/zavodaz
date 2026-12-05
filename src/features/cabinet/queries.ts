@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { dictCities, dictIndustries, dictProductTypes, dictProductionModels, factories, media } from "@/db/schema";
@@ -79,4 +79,13 @@ export async function missingProfileDictRefs(d: Pick<ProfileInput, "cityId" | "i
     })(),
   ]);
   return errors;
+}
+
+/** Case-insensitive uniqueness check for the fərdi URL (R5), excluding the factory's own current value. */
+export async function isCustomSlugTaken(slug: string, excludeFactoryId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: factories.id })
+    .from(factories)
+    .where(and(sql`lower(${factories.customSlug}) = lower(${slug})`, ne(factories.id, excludeFactoryId)));
+  return !!row;
 }
