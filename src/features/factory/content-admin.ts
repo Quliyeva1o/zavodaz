@@ -34,14 +34,15 @@ export function youtubeVideoId(input: string): string | null {
 /** Stored form of a YouTube link. */
 export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
-const optionalText = (max: number) =>
+/** Exported for the cabinet self-service schema (features/cabinet/profile-schema.ts), which wraps these as required. */
+export const optionalText = (max: number) =>
   z
     .string()
     .default("")
     .transform((s) => s.trim())
     .pipe(z.string().max(max, `Ən çox ${max} simvol`));
 
-const multiline = (max: number) =>
+export const multiline = (max: number) =>
   z
     .string()
     .default("")
@@ -49,7 +50,7 @@ const multiline = (max: number) =>
     .pipe(z.string().max(max, `Ən çox ${max} simvol`));
 
 /** An empty value is fine; otherwise a URL with a dot in the host and one of the allowed protocols (the message must say the same). */
-const webUrl = (message: string, protocols: string[]) =>
+export const webUrl = (message: string, protocols: string[]) =>
   z
     .string()
     .default("")

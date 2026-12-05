@@ -228,6 +228,10 @@ export const factories = pgTable(
     socials: jsonb("socials").$type<Partial<Record<SocialKey, string>>>().notNull().default({}),
     verified: boolean("verified").notNull().default(false),
     status: factoryStatus("status").notNull().default("draft"),
+    /** Step 7: has the factory saved the post-registration questionnaire once? Gates `/kabinet` until then. */
+    profileSetupDone: boolean("profile_setup_done").notNull().default(false),
+    /** Step 7, Figma "Fərdi URL": free text, no `slugify` — `zavod.az/<customSlug>` 301s to the canonical page. */
+    customSlug: text("custom_slug"),
     tariffCode: text("tariff_code").notNull().default("standart"),
     tariffUntil: timestamp("tariff_until", { withTimezone: true }),
     /** 2 vip, 1 premium, 0 otherwise — set on save; step 9 cron resets expired ones. */
@@ -265,6 +269,9 @@ export const factories = pgTable(
     // The orphan sweep (features/media/sweep.ts) asks "is this media row still referenced?" with NOT EXISTS on both columns.
     index("factories_cover_idx").on(t.coverId).where(sql`${t.coverId} is not null`),
     index("factories_logo_idx").on(t.logoId).where(sql`${t.logoId} is not null`),
+    // lower(...): isCustomSlugTaken (features/cabinet/queries.ts) checks case-insensitively — the index must match, or two
+    // concurrent saves of case-variant slugs ("AgroTrade" / "agrotrade") could both pass that check and both insert.
+    uniqueIndex("factories_custom_slug_idx").on(sql`lower(${t.customSlug})`).where(sql`${t.customSlug} is not null`),
   ],
 );
 
@@ -501,3 +508,12 @@ export const redirects = pgTable(
   },
   (t) => [index("redirects_to_idx").on(t.toPath)],
 );
+
+/** Email notification opt-outs (step 7, Figma "Xəbər bülleteni"). Missing row = every key defaults to on. */
+export const notificationPrefs = pgTable("notification_prefs", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  keys: jsonb("keys").$type<Partial<Record<string, boolean>>>().notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});

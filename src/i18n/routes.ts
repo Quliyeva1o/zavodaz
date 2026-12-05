@@ -66,11 +66,32 @@ export function href(route: RouteKey, locale: Locale, ...rest: string[]): string
   return "/" + parts.join("/");
 }
 
-const CABINET_SECTIONS = { tariffs: { az: "tarifler", en: "pricing", ru: "tarify" } } as const satisfies Record<string, Localized>;
+/** Reverse lookup for a one-level sub-segment map (step 7): public segment (per language) → its internal key. */
+function subSegmentByLocale<K extends string>(segments: Record<K, Localized>): Record<Locale, Map<string, K>> {
+  return Object.fromEntries(
+    locales.map((l) => [l, new Map((Object.keys(segments) as K[]).map((k) => [segments[k][l], k]))]),
+  ) as Record<Locale, Map<string, K>>;
+}
 
-/** Cabinet sub-page URL (pages themselves arrive in step 7). */
-export function cabinetPath(section: keyof typeof CABINET_SECTIONS, lang: Locale): string {
+const CABINET_SECTIONS = {
+  tariffs: { az: "tarifler", en: "pricing", ru: "tarify" },
+  settings: { az: "tenzimlemeler", en: "settings", ru: "nastrojki" },
+} as const satisfies Record<string, Localized>;
+type CabinetSection = keyof typeof CABINET_SECTIONS;
+const cabinetSectionByLocale = subSegmentByLocale(CABINET_SECTIONS);
+
+/** Cabinet sub-page URL. The internal folder is named by the section's key (`app/[lang]/cabinet/<key>/`), see resolvePublicPath. */
+export function cabinetPath(section: CabinetSection, lang: Locale): string {
   return href("cabinet", lang, CABINET_SECTIONS[section][lang]);
+}
+
+const REGISTER_SECTIONS = { profile: { az: "profil", en: "profile", ru: "profil" } } as const satisfies Record<string, Localized>;
+type RegisterSection = keyof typeof REGISTER_SECTIONS;
+const registerSectionByLocale = subSegmentByLocale(REGISTER_SECTIONS);
+
+/** Post-registration questionnaire (step 7, Figma breadcrumb "Qeydiyyat / Şəxsi kabinetin qurulması") — outside `/kabinet`. */
+export function registerProfileHref(lang: Locale): string {
+  return href("register", lang, REGISTER_SECTIONS.profile[lang]);
 }
 
 /** Factory type page (optionally a landing: type + city/sector/...). Landing slugs are language-neutral. */
@@ -198,6 +219,15 @@ export function resolvePublicPath(pathname: string): ResolvedPath {
     const internal = resolveFactoryRest(locale, rest);
     return internal ? { kind: "rewrite", internal: ["", locale, "factory", ...internal].join("/") } : { kind: "notFound", locale };
   }
+  // Step 7: a translated one-level sub-page (`/kabinet/tenzimlemeler`, `/qeydiyyat/profil`) — the internal
+  // folder is named by the section's key (English), not by any language's public segment (routes.ts tests
+  // check every language resolves; a mismatched folder name would 404 only for the languages that differ).
+  if (route === "cabinet" || route === "register") {
+    if (rest.length === 0) return { kind: "rewrite", internal: `/${locale}/${route}` };
+    if (rest.length > 1) return { kind: "notFound", locale };
+    const key = (route === "cabinet" ? cabinetSectionByLocale : registerSectionByLocale)[locale].get(rest[0]);
+    return key ? { kind: "rewrite", internal: `/${locale}/${route}/${key}` } : { kind: "notFound", locale };
+  }
   return { kind: "rewrite", internal: ["", locale, route, ...rest].join("/") };
 }
 
@@ -216,5 +246,7 @@ export function switchLocalePath(pathname: string, target: Locale): string {
     const page = factoryHref(slug, target, tab);
     return product ? `${page}/${product}` : page;
   }
+  if (route === "cabinet" && rest[0]) return cabinetPath(rest[0] as CabinetSection, target);
+  if (route === "register" && rest[0]) return href("register", target, REGISTER_SECTIONS[rest[0] as RegisterSection][target]);
   return href(route as RouteKey, target, ...rest);
 }

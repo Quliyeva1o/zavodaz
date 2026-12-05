@@ -78,6 +78,20 @@
       "when": 1796328897516,
       "tag": "0010_chubby_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796374229483,
+      "tag": "0011_steep_madame_hydra",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796462486393,
+      "tag": "0012_tranquil_roland_deschain",
+      "breakpoints": true
     }
   ]
 }

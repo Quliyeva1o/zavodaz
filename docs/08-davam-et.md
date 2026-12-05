@@ -125,8 +125,8 @@
 | 3 | Zavod səhifəsi (5 tab) + məhsul səhifəsi + reytinq | ✅ main-də (PR #4, main = 1d905b9) |
 | 4 | Ana səhifə + Axtarış (canlı təklif) | ✅ main-də (PR #5, main = 91e6698) |
 | 5 | Xəbərlər (admin + səhifələr) + bannerlər (ana səhifənin xəbər bölməsi və banner yerləri də) | ✅ main-də (PR #6, main = e230802) |
-| **6** | **Qeydiyyat (dərhal hesab, admin təsdiqi YOXDUR — R2), ilk giriş → məcburi şifrə dəyişmə, şifrə bərpası** | **🔄 Tapşırıq 1-6 bitib (opus final review + düzəliş dalğası tətbiq olunub), branch `addim-6-qeydiyyat`, push/PR istifadəçi təsdiqini gözləyir** |
-| 7 | Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten) | gözləyir |
+| 6 | Qeydiyyat (dərhal hesab, admin təsdiqi YOXDUR — R2), ilk giriş → məcburi şifrə dəyişmə, şifrə bərpası | ✅ main-də (PR #7) |
+| **7** | **Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten)** | **🔄 Tapşırıq 1-5 bitib (final whole-branch review + düzəliş dalğası tətbiq olunub), branch `addim-7-kabinet`, push/PR istifadəçi təsdiqini gözləyir — plan: [11-addim-7-kabinet-plan.md](11-addim-7-kabinet-plan.md)** |
 | 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; **dizayner əlavələri** (bax §8) | gözləyir |
 | 9 | Tariflər, limitlər, ödəniş modulu (v1 əl ilə), statistika, cron email-lər | gözləyir |
 | 10 | SEO yekun, Lighthouse, yük testi, **deploy** (cPanel, marketinq.az ilə eyni hesab) | gözləyir |

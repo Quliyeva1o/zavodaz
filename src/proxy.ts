@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { resolvePublicPath } from "@/i18n/routes";
+import { customSlugRedirectFor } from "@/lib/cache/custom-slug-proxy";
 import { productRedirectFor } from "@/lib/cache/product-proxy";
 import { redirectFor } from "@/lib/cache/redirect-proxy";
 
@@ -34,10 +35,20 @@ export async function proxy(request: NextRequest) {
       url.pathname = resolved.internal;
       return NextResponse.rewrite(url);
     }
-    case "notFound":
+    case "notFound": {
+      // Step 7, Figma "Fərdi URL": a single unprefixed segment may be a factory's vanity path (`zavod.az/<slug>`).
+      // `resolved.locale === defaultLocale` here only when the request itself had no locale prefix (see routes.ts).
+      if (resolved.locale === defaultLocale) {
+        const canonical = await customSlugRedirectFor(request.nextUrl.pathname);
+        if (canonical) {
+          url.pathname = canonical;
+          return NextResponse.redirect(url, 301);
+        }
+      }
       // No such route: Next renders app/[lang]/not-found.tsx with status 404.
       url.pathname = `/${resolved.locale}/__not-found`;
       return NextResponse.rewrite(url);
+    }
   }
 }
 
