@@ -27,6 +27,11 @@ export async function POST(request: NextRequest) {
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   if (!isSameOrigin(request.headers.get("origin"), host, new URL(siteUrl).origin)) return json({ error: "origin" }, 403);
 
+  // Rate limit BEFORE the (up to 200 MB) body is read: isSameOrigin alone is not enough to gate the
+  // expensive read, since any client can set a matching Origin header. Headers only, no body/DB cost yet.
+  const ipHash = await clientIpHash();
+  if (!(await consumeAttempt(`vacancy-apply:${ipHash}`, LIMIT, WINDOW_SEC))) return json({ error: "rateLimited" }, 429);
+
   const limit = uploadBodyLimit("cv");
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > limit) return json({ error: "size" }, 413);
@@ -59,9 +64,6 @@ export async function POST(request: NextRequest) {
     .from(vacancies)
     .where(and(eq(vacancies.id, vacancyId), eq(vacancies.status, "published"), or(isNull(vacancies.expiresAt), gt(vacancies.expiresAt, new Date()))));
   if (!vacancy) return json({ error: "vacancy" }, 404);
-
-  const ipHash = await clientIpHash();
-  if (!(await consumeAttempt(`vacancy-apply:${ipHash}`, LIMIT, WINDOW_SEC))) return json({ error: "rateLimited" }, 429);
 
   const parsed = parseApplicationForm(form);
   if (!parsed.ok) return json({ errors: parsed.errors }, 422);
