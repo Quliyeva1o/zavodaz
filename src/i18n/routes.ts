@@ -74,6 +74,8 @@ function subSegmentByLocale<K extends string>(segments: Record<K, Localized>): R
 }
 
 const CABINET_SECTIONS = {
+  products: { az: "mehsullar", en: "products", ru: "produkciya" },
+  vacancies: { az: "vakansiyalar", en: "vacancies", ru: "vakansii" },
   tariffs: { az: "tarifler", en: "pricing", ru: "tarify" },
   settings: { az: "tenzimlemeler", en: "settings", ru: "nastrojki" },
 } as const satisfies Record<string, Localized>;
@@ -83,6 +85,35 @@ const cabinetSectionByLocale = subSegmentByLocale(CABINET_SECTIONS);
 /** Cabinet sub-page URL. The internal folder is named by the section's key (`app/[lang]/cabinet/<key>/`), see resolvePublicPath. */
 export function cabinetPath(section: CabinetSection, lang: Locale): string {
   return href("cabinet", lang, CABINET_SECTIONS[section][lang]);
+}
+
+/** Step 8, spec §5: the only cabinet section that goes one level deeper than every other (`/kabinet/tarifler`, `/kabinet/tenzimlemeler`, ...). */
+const VACANCY_APPLICATIONS_WORD: Localized = { az: "muracietler", en: "applications", ru: "zayavki" };
+const vacancyApplicationsWordByLocale = Object.fromEntries(locales.map((l) => [l, VACANCY_APPLICATIONS_WORD[l]])) as Record<Locale, string>;
+const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** `/kabinet/vakansiyalar/muracietler` (all) or `/kabinet/vakansiyalar/{id}/muracietler` (one vacancy, spec §5's dropdown). */
+export function vacancyApplicationsHref(lang: Locale, vacancyId?: string): string {
+  const base = cabinetPath("vacancies", lang);
+  const word = vacancyApplicationsWordByLocale[lang];
+  return vacancyId ? `${base}/${vacancyId}/${word}` : `${base}/${word}`;
+}
+
+/**
+ * `<section>[/<id>]/<applications>` after `/kabinet` → internal rest (no leading slash on the section
+ * itself in the return value), or null (404). Every section but `vacancies` stays exactly one level deep,
+ * unchanged since step 7; `vacancies` alone goes to `/{id}/muracietler`, spec §5's literal URL.
+ */
+function resolveCabinetRest(locale: Locale, rest: string[]): string | null {
+  if (rest.length === 0) return "";
+  const section = cabinetSectionByLocale[locale].get(rest[0]);
+  if (!section) return null;
+  if (rest.length === 1) return `/${section}`;
+  if (section !== "vacancies") return null;
+  const word = vacancyApplicationsWordByLocale[locale];
+  if (rest.length === 2) return rest[1] === word ? `/${section}/applications` : null;
+  if (rest.length === 3) return rest[2] === word && UUID_SEGMENT.test(rest[1]) ? `/${section}/${rest[1]}/applications` : null;
+  return null;
 }
 
 const REGISTER_SECTIONS = { profile: { az: "profil", en: "profile", ru: "profil" } } as const satisfies Record<string, Localized>;
@@ -219,14 +250,18 @@ export function resolvePublicPath(pathname: string): ResolvedPath {
     const internal = resolveFactoryRest(locale, rest);
     return internal ? { kind: "rewrite", internal: ["", locale, "factory", ...internal].join("/") } : { kind: "notFound", locale };
   }
-  // Step 7: a translated one-level sub-page (`/kabinet/tenzimlemeler`, `/qeydiyyat/profil`) — the internal
-  // folder is named by the section's key (English), not by any language's public segment (routes.ts tests
-  // check every language resolves; a mismatched folder name would 404 only for the languages that differ).
-  if (route === "cabinet" || route === "register") {
-    if (rest.length === 0) return { kind: "rewrite", internal: `/${locale}/${route}` };
+  // Step 7: a translated sub-page (`/kabinet/tenzimlemeler`, `/qeydiyyat/profil`) — the internal folder is
+  // named by the section's key (English), not by any language's public segment (routes.ts tests check
+  // every language resolves; a mismatched folder name would 404 only for the languages that differ).
+  if (route === "cabinet") {
+    const internal = resolveCabinetRest(locale, rest);
+    return internal !== null ? { kind: "rewrite", internal: `/${locale}/cabinet${internal}` } : { kind: "notFound", locale };
+  }
+  if (route === "register") {
+    if (rest.length === 0) return { kind: "rewrite", internal: `/${locale}/register` };
     if (rest.length > 1) return { kind: "notFound", locale };
-    const key = (route === "cabinet" ? cabinetSectionByLocale : registerSectionByLocale)[locale].get(rest[0]);
-    return key ? { kind: "rewrite", internal: `/${locale}/${route}/${key}` } : { kind: "notFound", locale };
+    const key = registerSectionByLocale[locale].get(rest[0]);
+    return key ? { kind: "rewrite", internal: `/${locale}/register/${key}` } : { kind: "notFound", locale };
   }
   return { kind: "rewrite", internal: ["", locale, route, ...rest].join("/") };
 }
@@ -246,7 +281,12 @@ export function switchLocalePath(pathname: string, target: Locale): string {
     const page = factoryHref(slug, target, tab);
     return product ? `${page}/${product}` : page;
   }
-  if (route === "cabinet" && rest[0]) return cabinetPath(rest[0] as CabinetSection, target);
+  if (route === "cabinet" && rest[0]) {
+    const section = rest[0] as CabinetSection;
+    if (section === "vacancies" && rest[1] === "applications") return vacancyApplicationsHref(target);
+    if (section === "vacancies" && rest.length === 3 && rest[2] === "applications") return vacancyApplicationsHref(target, rest[1]);
+    return cabinetPath(section, target);
+  }
   if (route === "register" && rest[0]) return href("register", target, REGISTER_SECTIONS[rest[0] as RegisterSection][target]);
   return href(route as RouteKey, target, ...rest);
 }

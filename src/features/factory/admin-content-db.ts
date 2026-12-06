@@ -76,6 +76,6 @@ export async function listProductGallery(productId: number): Promise<GalleryItem
     .orderBy(asc(productImages.sort), asc(productImages.mediaId));
 }
 
-/** A fresh upload of the right kind that nothing references yet may be attached. */
-export const uploadUsable = (mediaId: string, kind: MediaKind, conn: AnyPgDb = db) => isMediaUnreferenced(conn, mediaId, kind);
+/** A fresh upload of the right kind that nothing references yet may be attached (never "cv": a CV is inserted already attached, see features/media/store.ts saveCv). */
+export const uploadUsable = (mediaId: string, kind: Extract<MediaKind, "image" | "pdf">, conn: AnyPgDb = db) => isMediaUnreferenced(conn, mediaId, kind);
 

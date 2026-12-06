@@ -182,18 +182,26 @@ export const dictProductionModels = pgTable("dict_production_models", dictColumn
  * Uploads (spec §6.5), files under UPLOAD_DIR/<id>/.
  * image: WebP variants + blur placeholder. pdf (catalogues): `<id>/file.pdf`; width/height 0, no variants, blur "".
  */
-export const media = pgTable("media", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  kind: text("kind").$type<"image" | "pdf">().notNull(),
-  width: integer("width").notNull(),
-  height: integer("height").notNull(),
-  /** Widths that exist as `<id>/<w>.webp`, ascending. */
-  variants: jsonb("variants").$type<number[]>().notNull(),
-  blur: text("blur").notNull(), // data:image/webp;base64,…
-  /** Bytes on disk (all variants of an image; the PDF file itself). */
-  size: integer("size").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const media = pgTable(
+  "media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").$type<"image" | "pdf" | "cv">().notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    /** Widths that exist as `<id>/<w>.webp`, ascending. */
+    variants: jsonb("variants").$type<number[]>().notNull(),
+    blur: text("blur").notNull(), // data:image/webp;base64,…
+    /** Bytes on disk (all variants of an image; the PDF file itself). */
+    size: integer("size").notNull(),
+    /** Step 8 (spec §4): who uploaded a CV (the applicant has no account) — only set for `kind: "cv"`. */
+    ownerUserId: uuid("owner_user_id").references(() => users.id, { onDelete: "set null" }),
+    /** Step 8: true for CVs — never served by the public `/media/[...path]` route, only the session-checked kabinet route. */
+    isPrivate: boolean("is_private").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("media_owner_idx").on(t.ownerUserId).where(sql`${t.ownerUserId} is not null`)],
+);
 
 export const factories = pgTable(
   "factories",
@@ -398,6 +406,64 @@ export const vacancies = pgTable(
   (t) => [
     uniqueIndex("vacancies_slug_idx").on(t.slug),
     index("vacancies_factory_list_idx").on(t.factoryId, t.status, t.publishedAt.desc().nullsFirst(), t.id.desc().nullsFirst()),
+  ],
+);
+
+/**
+ * CV applications on the public vacancy page (step 8, spec §4). `cvMediaId` is a private `media` row
+ * (owner = the factory's user, never the applicant, who has no account) — only the owning factory and
+ * admin may download it (features/cabinet/applications.ts, src/app/api/kabinet/applications/[id]/cv).
+ * "seçib sil" is a soft delete (`deletedAt`): list queries always filter it out.
+ */
+export const applications = pgTable(
+  "applications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vacancyId: uuid("vacancy_id")
+      .notNull()
+      .references(() => vacancies.id, { onDelete: "cascade" }),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    cvMediaId: uuid("cv_media_id")
+      .notNull()
+      .references(() => media.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("applications_vacancy_idx").on(t.vacancyId, t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst()),
+    index("applications_cv_idx").on(t.cvMediaId),
+  ],
+);
+
+/**
+ * Product inquiries (dizayner əlavəsi 2026-11-26, spec §9.3): the public product-page "Müraciət et" form,
+ * only reachable while the factory's tariff is paid. `factoryId` is denormalized from `productId` so the
+ * kabinet "Müraciətlər" list never joins through `products` — never sent an email (R3 of docs/12, the
+ * notification IS the kabinet list, like tap.az). No CV field (the form has none, unlike `applications`).
+ */
+export const productInquiries = pgTable(
+  "product_inquiries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: bigint("product_id", { mode: "number" })
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    factoryId: uuid("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("product_inquiries_factory_idx").on(t.factoryId, t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst()),
+    index("product_inquiries_product_idx").on(t.productId),
   ],
 );
 

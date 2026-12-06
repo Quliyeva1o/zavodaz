@@ -8,11 +8,12 @@ import { uploadDir } from "@/lib/env";
 import { isPdf } from "./pdf";
 import { processImage, UnsupportedFormatError } from "./process";
 import { deleteUnreferencedMedia, sweepOrphanMedia } from "./sweep";
-import { ALLOWED_TYPES, MAX_PDF_BYTES, MAX_UPLOAD_BYTES, PDF_FILE, type MediaKind } from "./url";
+import { ALLOWED_TYPES, CV_FILE, MAX_CV_BYTES, MAX_PDF_BYTES, MAX_UPLOAD_BYTES, PDF_FILE, type MediaKind } from "./url";
 
 export type SaveError = { error: "type" | "size" | "decode" };
 export type SavedImage = { id: string; kind: "image"; variants: number[] };
 export type SavedPdf = { id: string; kind: "pdf"; size: number };
+export type SavedCv = { id: string; kind: "cv"; size: number };
 export type SaveResult = SavedImage | SaveError;
 
 /** Saves an upload of the expected kind; anything else is refused with `type` (the field decides, not the file). */
@@ -71,6 +72,30 @@ export async function savePdf(file: File): Promise<SavedPdf | SaveError> {
     throw e;
   }
   return { id, kind: "pdf", size: data.length };
+}
+
+/**
+ * Validates an applicant's CV (≤ 200 MB, content starts with `%PDF-`, docs/12 R1), writes it under its own
+ * `<UPLOAD_DIR>/<id>/file.pdf` and records a private `media` row owned by `ownerUserId` (the factory's
+ * user, not the applicant — the applicant has no account). Never reachable via the public `/media/` route.
+ */
+export async function saveCv(file: File, ownerUserId: string | null): Promise<SavedCv | SaveError> {
+  if (file.size > MAX_CV_BYTES) return { error: "size" };
+  const data = Buffer.from(await file.arrayBuffer());
+  if (data.length > MAX_CV_BYTES) return { error: "size" };
+  if (!isPdf(data)) return { error: "type" };
+
+  const id = randomUUID();
+  const dir = path.join(uploadDir, id);
+  try {
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, CV_FILE), data);
+    await db.insert(media).values({ id, kind: "cv", width: 0, height: 0, variants: [], blur: "", size: data.length, ownerUserId, isPrivate: true });
+  } catch (e) {
+    await rm(dir, { recursive: true, force: true });
+    throw e;
+  }
+  return { id, kind: "cv", size: data.length };
 }
 
 /** Deletes an upload, image or PDF (row + files), unless something references it; see sweep.ts. */

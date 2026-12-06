@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { locales } from "../../src/i18n/config.ts";
 import {
+  cabinetPath,
   FACTORY_TABS,
   factoryHref,
   factoryTabSegments,
@@ -14,6 +15,7 @@ import {
   switchLocalePath,
   typeHref,
   typeRoutes,
+  vacancyApplicationsHref,
   type RouteKey,
 } from "../../src/i18n/routes.ts";
 
@@ -174,4 +176,46 @@ test("factory tab segments are unique per language", () => {
     const segs = SUB_TABS.map((t) => factoryTabSegments[t][l]);
     assert.equal(new Set(segs).size, segs.length, l);
   }
+});
+
+test("cabinetPath: single-level sections (step 8 adds products/vacancies, settings/tariffs unchanged)", () => {
+  assert.equal(cabinetPath("products", "az"), "/kabinet/mehsullar");
+  assert.equal(cabinetPath("vacancies", "az"), "/kabinet/vakansiyalar");
+  assert.equal(cabinetPath("tariffs", "ru"), "/ru/lichnyj-kabinet/tarify");
+  assert.equal(cabinetPath("settings", "en"), "/en/cabinet/settings");
+  for (const l of locales) {
+    for (const section of ["products", "vacancies", "tariffs", "settings"] as const) {
+      assert.deepEqual(resolvePublicPath(cabinetPath(section, l)), { kind: "rewrite", internal: `/${l}/cabinet/${section}` });
+    }
+  }
+});
+
+test("vacancyApplicationsHref: the only cabinet section that goes one level deeper than its section page", () => {
+  assert.equal(vacancyApplicationsHref("az"), "/kabinet/vakansiyalar/muracietler");
+  assert.equal(vacancyApplicationsHref("en"), "/en/cabinet/vacancies/applications");
+  assert.equal(vacancyApplicationsHref("ru"), "/ru/lichnyj-kabinet/vakansii/zayavki");
+  const id = "9c858901-8a57-4791-81fe-4c455b099bc9";
+  assert.equal(vacancyApplicationsHref("az", id), `/kabinet/vakansiyalar/${id}/muracietler`);
+  for (const l of locales) {
+    assert.deepEqual(resolvePublicPath(vacancyApplicationsHref(l)), { kind: "rewrite", internal: `/${l}/cabinet/vacancies/applications` });
+    assert.deepEqual(resolvePublicPath(vacancyApplicationsHref(l, id)), { kind: "rewrite", internal: `/${l}/cabinet/vacancies/${id}/applications` });
+  }
+});
+
+test("resolvePublicPath rejects malformed cabinet paths (no second level for anything but vacancies, no bad id/word)", () => {
+  assert.deepEqual(resolvePublicPath("/kabinet/mehsullar/muracietler"), { kind: "notFound", locale: "az" }); // products: a tab, not a URL (spec §5)
+  assert.deepEqual(resolvePublicPath("/kabinet/tarifler/hamisi"), { kind: "notFound", locale: "az" });
+  assert.deepEqual(resolvePublicPath("/kabinet/tenzimlemeler/bulleten/extra"), { kind: "notFound", locale: "az" });
+  assert.deepEqual(resolvePublicPath("/kabinet/vakansiyalar/yanlis"), { kind: "notFound", locale: "az" }); // not the "muracietler" word
+  assert.deepEqual(resolvePublicPath("/kabinet/vakansiyalar/not-a-uuid/muracietler"), { kind: "notFound", locale: "az" });
+  assert.deepEqual(resolvePublicPath("/kabinet/vakansiyalar/9c858901-8a57-4791-81fe-4c455b099bc9/muracietler/extra"), { kind: "notFound", locale: "az" });
+  assert.deepEqual(resolvePublicPath("/kabinet/yoxdur"), { kind: "notFound", locale: "az" });
+});
+
+test("switchLocalePath keeps the cabinet section and the vacancy-applications sub-page", () => {
+  assert.equal(switchLocalePath("/kabinet/mehsullar", "en"), "/en/cabinet/products");
+  assert.equal(switchLocalePath("/kabinet/vakansiyalar/muracietler", "en"), "/en/cabinet/vacancies/applications");
+  assert.equal(switchLocalePath("/en/cabinet/vacancies/applications", "ru"), "/ru/lichnyj-kabinet/vakansii/zayavki");
+  const id = "9c858901-8a57-4791-81fe-4c455b099bc9";
+  assert.equal(switchLocalePath(`/kabinet/vakansiyalar/${id}/muracietler`, "ru"), `/ru/lichnyj-kabinet/vakansii/${id}/zayavki`);
 });
