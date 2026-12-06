@@ -12,6 +12,7 @@ import { getSessionUser } from "@/lib/auth";
 import { FACTORIES_TAG, factoryTag, invalidateTags } from "@/lib/cache/tags";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { cabinetPath } from "@/i18n/routes";
+import { parseDateOnly } from "@/lib/date-only";
 import { uniqueSlug } from "@/features/catalog/slug";
 import { parseVacancy, type VacancyRaw } from "@/features/factory/content-admin";
 import { checkVacancyLimit } from "./limits";
@@ -55,7 +56,8 @@ export async function saveMyVacancy(_prev: VacancyFormState, form: FormData): Pr
   const parsed = parseVacancy(values);
   if (!parsed.ok) return { errors: parsed.errors, values };
   const lang = langOf(form);
-  const expiresAt = new Date(`${parsed.data.expiresAt}T23:59:59`);
+  // Already validated by vacancyFormSchema (parseDateOnly), so this never returns null — end of day in Baku time.
+  const expiresAt = parseDateOnly(parsed.data.expiresAt, true)!;
 
   if (vacancyId === null) {
     const limit = await checkVacancyLimit(factoryId);

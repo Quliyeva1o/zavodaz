@@ -167,6 +167,10 @@ test("parseVacancy: empty salary/city are allowed (nullable), description and da
   const badDate = parseVacancy({ ...VALID_VACANCY, expiresAt: "10.05.2026" });
   assert.equal(badDate.ok, false);
   if (!badDate.ok) assert.equal(badDate.errors.expiresAt, "Tarix formatı yanlışdır");
+  // Date.parse would silently roll this over to 2026-03-02 — parseDateOnly must reject it instead.
+  const overflow = parseVacancy({ ...VALID_VACANCY, expiresAt: "2026-02-30" });
+  assert.equal(overflow.ok, false);
+  if (!overflow.ok) assert.equal(overflow.errors.expiresAt, "Tarix formatı yanlışdır");
 });
 
 test("parseVacancy: currency/employment type must be one of the fixed options, title is required", () => {

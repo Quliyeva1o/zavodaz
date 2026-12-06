@@ -7,6 +7,7 @@ import { getMyFactory } from "@/features/cabinet/queries";
 import { checkVacancyLimit } from "@/features/cabinet/limits";
 import { listMyVacancies, getVacancyForEdit } from "@/features/cabinet/vacancies";
 import { dictOptions } from "@/features/factories/admin-db";
+import { formatDateOnly } from "@/lib/date-only";
 import { CabinetShell } from "@/components/cabinet/shell";
 import { VacanciesList } from "@/components/cabinet/vacancies-list";
 import { VacancyForm } from "@/components/cabinet/vacancy-form";
@@ -93,7 +94,7 @@ export default async function CabinetVacanciesPage({ params, searchParams }: Pag
             salary: found2.salary === null ? "" : String(found2.salary),
             currency: found2.currency,
             employmentType: found2.employmentType,
-            expiresAt: found2.expiresAt ? found2.expiresAt.toISOString().slice(0, 10) : "",
+            expiresAt: formatDateOnly(found2.expiresAt),
             description: found2.description,
           }}
           cities={cities}

@@ -2,6 +2,7 @@
 // Pure (zod only, no server imports): shared by the actions, the factory form schema and the unit tests.
 import { z } from "zod";
 import { slugify } from "@/features/catalog/slug";
+import { parseDateOnly } from "@/lib/date-only";
 import { SOCIALS, type SocialKey } from "@/features/settings/links";
 
 export const MAX_FACTORY_IMAGES = 6;
@@ -136,8 +137,6 @@ export const VACANCY_CURRENCIES = ["AZN", "USD", "EUR"] as const;
  * is the controller's own reasonable list (step 8), stored as plain AZ text (schema §4: single-language column). */
 export const VACANCY_EMPLOYMENT_TYPES = ["Tam ştat", "Yarım ştat", "Məsafədən", "Təcrübə"] as const;
 
-const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
-
 export const vacancyFormSchema = z
   .object({
     title: z.string({ error: "Başlıq məcburidir" }).trim().min(2, "Ən azı 2 simvol").max(120, "Ən çox 120 simvol"),
@@ -151,11 +150,8 @@ export const vacancyFormSchema = z
     ),
     currency: z.enum(VACANCY_CURRENCIES, { error: "Valyutanı seçin" }),
     employmentType: z.enum(VACANCY_EMPLOYMENT_TYPES, { error: "İş rejimini seçin" }),
-    expiresAt: z
-      .string({ error: "Bitmə tarixini seçin" })
-      .trim()
-      .regex(dateOnly, "Tarix formatı yanlışdır")
-      .refine((s) => !Number.isNaN(Date.parse(s)), "Tarix formatı yanlışdır"),
+    // parseDateOnly rejects overflowing calendar dates (2026-02-30) that Date.parse would silently roll over.
+    expiresAt: z.string({ error: "Bitmə tarixini seçin" }).trim().refine((s) => parseDateOnly(s) !== null, "Tarix formatı yanlışdır"),
     description: z
       .string()
       .default("")
