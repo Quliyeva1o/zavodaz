@@ -128,6 +128,52 @@ export function parseProduct(raw: ProductRaw): { ok: true; data: z.output<typeof
   return { ok: false, errors };
 }
 
+// ---------- Vacancies (step 8) ----------
+
+export const MAX_VACANCY_DESCRIPTION = 700;
+export const VACANCY_CURRENCIES = ["AZN", "USD", "EUR"] as const;
+/** Figma shows this as a "Birini seçin" select with no documented enum (spec only says free text) — this
+ * is the controller's own reasonable list (step 8), stored as plain AZ text (schema §4: single-language column). */
+export const VACANCY_EMPLOYMENT_TYPES = ["Tam ştat", "Yarım ştat", "Məsafədən", "Təcrübə"] as const;
+
+const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+
+export const vacancyFormSchema = z
+  .object({
+    title: z.string({ error: "Başlıq məcburidir" }).trim().min(2, "Ən azı 2 simvol").max(120, "Ən çox 120 simvol"),
+    cityId: z.preprocess(
+      (v) => (v === "" || v === undefined || v === null ? null : Number(v)),
+      z.number({ error: "Şəhəri seçin" }).int().nullable(),
+    ),
+    salary: z.preprocess(
+      (v) => (v === "" || v === undefined || v === null ? null : Number(v)),
+      z.number({ error: "Yanlış məbləğ" }).int("Yanlış məbləğ").min(0, "Yanlış məbləğ").max(1_000_000, "Yanlış məbləğ").nullable(),
+    ),
+    currency: z.enum(VACANCY_CURRENCIES, { error: "Valyutanı seçin" }),
+    employmentType: z.enum(VACANCY_EMPLOYMENT_TYPES, { error: "İş rejimini seçin" }),
+    expiresAt: z
+      .string({ error: "Bitmə tarixini seçin" })
+      .trim()
+      .regex(dateOnly, "Tarix formatı yanlışdır")
+      .refine((s) => !Number.isNaN(Date.parse(s)), "Tarix formatı yanlışdır"),
+    description: z
+      .string()
+      .default("")
+      .transform((s) => s.replace(/\r\n/g, "\n").trim())
+      .pipe(z.string().min(1, "Haqqında məlumat məcburidir").max(MAX_VACANCY_DESCRIPTION, `Ən çox ${MAX_VACANCY_DESCRIPTION} simvol`)),
+  })
+  .transform((d) => ({ ...d, slug: slugify(d.title).slice(0, 80).replace(/-+$/, "") || "vakansiya" }));
+
+export type VacancyRaw = { title: string; cityId: string; salary: string; currency: string; employmentType: string; expiresAt: string; description: string };
+
+export function parseVacancy(raw: VacancyRaw): { ok: true; data: z.output<typeof vacancyFormSchema> } | { ok: false; errors: Record<string, string> } {
+  const r = vacancyFormSchema.safeParse(raw);
+  if (r.success) return { ok: true, data: r.data };
+  const errors: Record<string, string> = {};
+  for (const i of r.error.issues) errors[String(i.path[0] ?? "form")] ??= i.message;
+  return { ok: false, errors };
+}
+
 /** Certificate and PDF catalogue titles. */
 export function parseTitle(raw: string): { ok: true; title: string } | { ok: false; error: string } {
   const title = raw.trim();
