@@ -18,7 +18,7 @@ export function CabinetShell({
 }: {
   lang: Locale;
   t: Dictionary;
-  current: "main" | "settings";
+  current: "main" | "products" | "vacancies" | "settings";
   crumb: string;
   name: string;
   username: string | null;
