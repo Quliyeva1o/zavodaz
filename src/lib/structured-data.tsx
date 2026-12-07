@@ -48,6 +48,30 @@ export const siteOrganizationJsonLd = (settings: SiteSettings) => {
   };
 };
 
+/** schema.org JobPosting employmentType enum — the controller's own AZ option list (content-admin.ts) mapped onto it. */
+const JOB_EMPLOYMENT_TYPE: Record<string, string> = { "Tam ştat": "FULL_TIME", "Yarım ştat": "PART_TIME", Məsafədən: "OTHER", Təcrübə: "INTERN" };
+
+/** spec §7.2: Vakansiya → JobPosting (Google Jobs). */
+export const jobPostingJsonLd = (
+  v: { title: string; description: string; employmentType: string; publishedAt: Date | null; expiresAt: Date | null; salary: number | null; currency: string },
+  opts: { url: string; factoryName: string; cityName: string | null },
+) => ({
+  "@context": "https://schema.org",
+  "@type": "JobPosting",
+  title: v.title,
+  description: v.description,
+  ...(v.publishedAt ? { datePosted: v.publishedAt.toISOString() } : {}),
+  ...(v.expiresAt ? { validThrough: v.expiresAt.toISOString() } : {}),
+  employmentType: JOB_EMPLOYMENT_TYPE[v.employmentType] ?? "OTHER",
+  hiringOrganization: { "@type": "Organization", name: opts.factoryName },
+  ...(opts.cityName ? { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: opts.cityName, addressCountry: "AZ" } } } : {}),
+  ...(v.salary
+    ? { baseSalary: { "@type": "MonetaryAmount", currency: v.currency, value: { "@type": "QuantitativeValue", value: v.salary, unitText: "MONTH" } } }
+    : {}),
+  directApply: true,
+  url: opts.url,
+});
+
 /** spec §7.2: Xəbər → NewsArticle. */
 export const newsArticleJsonLd = (article: NewsArticle, opts: { url: string }) => ({
   "@context": "https://schema.org",

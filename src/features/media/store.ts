@@ -76,8 +76,9 @@ export async function savePdf(file: File): Promise<SavedPdf | SaveError> {
 
 /**
  * Validates an applicant's CV (≤ 200 MB, content starts with `%PDF-`, docs/12 R1), writes it under its own
- * `<UPLOAD_DIR>/<id>/file.pdf` and records a private `media` row owned by `ownerUserId` (the factory's
- * user, not the applicant — the applicant has no account). Never reachable via the public `/media/` route.
+ * `<UPLOAD_DIR>/<id>/cv.pdf` (CV_FILE — deliberately not `file.pdf`, see url.ts) and records a private
+ * `media` row owned by `ownerUserId` (the factory's user, not the applicant — the applicant has no
+ * account). The filename itself is what keeps it unreachable via the public `/media/` route.
  */
 export async function saveCv(file: File, ownerUserId: string | null): Promise<SavedCv | SaveError> {
   if (file.size > MAX_CV_BYTES) return { error: "size" };
