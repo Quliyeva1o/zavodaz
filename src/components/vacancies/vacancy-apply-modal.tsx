@@ -82,7 +82,7 @@ export function VacancyApplyModal({
               </ButtonLink>
             </div>
           ) : (
-            <form key={state.n} ref={formRef} action={action} className="flex flex-col gap-6">
+            <form ref={formRef} action={action} className="flex flex-col gap-6">
               <input type="hidden" name="lang" value={lang} />
               <input type="hidden" name="vacancyId" value={vacancyId} />
               <input type="text" name="website" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />

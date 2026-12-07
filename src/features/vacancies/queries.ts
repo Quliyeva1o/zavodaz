@@ -37,7 +37,7 @@ export type PublicVacancyCard = {
 /** `/vakansiyalar`: every open vacancy across every published factory, newest first. */
 export async function getPublicVacancies(page: number): Promise<Paged<PublicVacancyCard>> {
   "use cache";
-  cacheLife("max");
+  cacheLife("hours"); // expiresAt elapses silently (no invalidateTags call) — "max" would serve a closed vacancy indefinitely, same reasoning as getFactoryVacancies
   cacheTag(FACTORIES_TAG);
   const [items, [{ n }]] = await Promise.all([
     db
@@ -95,7 +95,7 @@ export type VacancyDetail = {
 /** `/vakansiyalar/{slug}`: null unless the vacancy is open and its factory published (→ 404). */
 export async function getVacancyBySlug(slug: string): Promise<VacancyDetail | null> {
   "use cache";
-  cacheLife("max");
+  cacheLife("hours"); // expiresAt elapses silently (no invalidateTags call) — "max" would serve a closed vacancy indefinitely, same reasoning as getFactoryVacancies
   cacheTag(FACTORIES_TAG);
   const [row] = await db
     .select({
