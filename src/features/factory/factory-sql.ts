@@ -49,6 +49,7 @@ export async function findFactoryBySlug(db: AnyPgDb, slug: string): Promise<Fact
       productionModelIds: factories.productionModelIds,
       cooperation: factories.cooperation,
       verified: factories.verified,
+      tariffCode: factories.tariffCode,
       ratingAvg: factories.ratingAvg,
       ratingCount: factories.ratingCount,
       updatedAt: factories.updatedAt,
