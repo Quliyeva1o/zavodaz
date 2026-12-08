@@ -45,7 +45,10 @@ export type IconName =
   | "share-telegram"
   // Auth screens (step 6) "Geriyə qayıt": Phosphor ArrowLeft (regular weight) — not in the local Figma
   // cache as a resolvable vector, drawn from the same icon family as the rest of the design system.
-  | "arrow-left";
+  | "arrow-left"
+  // Step 8 deaktiv "Müraciət et" düyməsi (Figma 1247:52564, pulsuz tarif): Phosphor Lock — vector node
+  // local keşdə həll olunmur (Figma API limitdə), eyni ikon ailəsindən çəkilib, rəng #B5B7C4 (gray-300).
+  | "lock";
 export type SocialName = "facebook" | "instagram" | "linkedin" | "x" | "youtube" | "tiktok";
 
 export function Icon({ name, size, className }: { name: IconName; size: number; className?: string }) {

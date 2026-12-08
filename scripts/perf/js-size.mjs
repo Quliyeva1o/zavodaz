@@ -13,7 +13,21 @@ const BUDGET = 150_000;
 const FACTORY = process.env.PERF_FACTORY ?? "figma-001";
 // PERF_PRODUCT = "<code>-<slug>" of a published product of that factory (the product page has the gallery trigger).
 const PRODUCT = process.env.PERF_PRODUCT;
-const PAGES = ["/", "/kataloq", "/elaqe", `/fabrik/${FACTORY}`, `/fabrik/${FACTORY}/media`, `/fabrik/${FACTORY}/mehsullar`, ...(PRODUCT ? [`/fabrik/${FACTORY}/mehsullar/${PRODUCT}`] : [])];
+// Step 8: the public vacancy list + detail (CV application modal is a client component) and the product
+// inquiry modal (reuses the same gallery/lightbox page as the product page above, so no separate entry).
+// PERF_VACANCY = slug of a published vacancy (the detail page has the apply-with-CV modal).
+const VACANCY = process.env.PERF_VACANCY;
+const PAGES = [
+  "/",
+  "/kataloq",
+  "/elaqe",
+  "/vakansiyalar",
+  `/fabrik/${FACTORY}`,
+  `/fabrik/${FACTORY}/media`,
+  `/fabrik/${FACTORY}/mehsullar`,
+  ...(PRODUCT ? [`/fabrik/${FACTORY}/mehsullar/${PRODUCT}`] : []),
+  ...(VACANCY ? [`/vakansiyalar/${VACANCY}`] : []),
+];
 const WIDTHS = [1440, 320];
 
 const browser = await chromium.launch({ channel: "chrome" });
