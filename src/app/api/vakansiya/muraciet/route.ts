@@ -7,9 +7,10 @@ import { getNotificationPrefs } from "@/features/cabinet/notifications";
 import { parseApplicationForm } from "@/features/vacancies/application";
 import { spamCheck } from "@/features/contact/spam";
 import { saveCv } from "@/features/media/store";
+import { deleteUnreferencedMedia } from "@/features/media/sweep";
 import { BodyTooLargeError, isSameOrigin, readCapped, uploadBodyLimit } from "@/features/media/upload-body";
 import { clientIpHash } from "@/lib/client-ip";
-import { siteUrl } from "@/lib/env";
+import { siteUrl, uploadDir } from "@/lib/env";
 import { sendMail } from "@/lib/mail";
 import { consumeAttempt } from "@/lib/rate-limit";
 import { vacancyApplicationsHref } from "@/i18n/routes";
@@ -76,7 +77,14 @@ export async function POST(request: NextRequest) {
   if ("error" in saved) return json(saved, saved.error === "size" ? 413 : saved.error === "type" ? 415 : 422);
 
   const d = parsed.data;
-  await db.insert(applications).values({ vacancyId: vacancy.id, firstName: d.firstName, lastName: d.lastName, email: d.email, phone: d.phone, cvMediaId: saved.id });
+  try {
+    await db.insert(applications).values({ vacancyId: vacancy.id, firstName: d.firstName, lastName: d.lastName, email: d.email, phone: d.phone, cvMediaId: saved.id });
+  } catch {
+    // The vacancy can be deleted by its owner while a large CV upload is still in flight (saveCv above);
+    // the insert's FK then fails. Reclaim the now-orphaned CV immediately rather than waiting for the 24h sweep.
+    await deleteUnreferencedMedia(db, uploadDir, saved.id);
+    return json({ error: "vacancy" }, 404);
+  }
 
   if (factory?.userId && factory.email) {
     after(async () => {

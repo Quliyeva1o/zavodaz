@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { MIN_FILL_MS } from "@/features/contact/spam";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
@@ -11,7 +12,7 @@ type Errors = Record<string, string>;
 type Result = { ok: true } | { ok: false; errors?: Errors; error?: string } | undefined;
 type Submitted = { n: number; result: Result };
 
-const FIELD_ERROR_KEYS = new Set(["required", "email", "phone", "invalid"]);
+const FIELD_ERROR_KEYS = new Set(["required", "email", "phone", "invalid", "tooLong"]);
 /** The route's error codes (src/app/api/vakansiya/muraciet/route.ts) → this dict's keys. */
 const FORM_ERROR_KEY: Record<string, keyof Dictionary["vacancies"]["apply"]["errors"]> = {
   type: "fileType",
@@ -65,6 +66,10 @@ export function VacancyApplyModal({
     return key && FIELD_ERROR_KEYS.has(key) ? t.errors[key as keyof typeof t.errors] : undefined;
   };
   const formError = r && !r.ok && !r.errors ? t.errors[FORM_ERROR_KEY[r.error ?? ""] ?? "server"] : null;
+  useEffect(() => {
+    if (r?.ok) startedAt.current = Date.now();
+    if (r && !r.ok && r.error === "notReady") startedAt.current = Math.min(startedAt.current || Infinity, Date.now() - MIN_FILL_MS);
+  }, [r]);
   const success = r?.ok === true;
 
   return (

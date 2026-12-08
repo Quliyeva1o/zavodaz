@@ -19,23 +19,25 @@ export type ProductInquiryRow = {
 /** The factory's own, non-deleted product inquiries (docs/12 R3: no email — this list IS the notification). */
 export async function getProductInquiries(factoryId: string, page: number): Promise<Paged<ProductInquiryRow>> {
   const where = and(eq(productInquiries.factoryId, factoryId), isNull(productInquiries.deletedAt));
-  const [{ n }] = await db.select({ n: count() }).from(productInquiries).where(where);
   const offset = Math.max(0, page - 1) * PRODUCT_INQUIRIES_PAGE_SIZE;
-  const rows = await db
-    .select({
-      id: productInquiries.id,
-      firstName: productInquiries.firstName,
-      lastName: productInquiries.lastName,
-      email: productInquiries.email,
-      phone: productInquiries.phone,
-      createdAt: productInquiries.createdAt,
-      productId: productInquiries.productId,
-    })
-    .from(productInquiries)
-    .where(where)
-    .orderBy(desc(productInquiries.createdAt), desc(productInquiries.id))
-    .limit(PRODUCT_INQUIRIES_PAGE_SIZE)
-    .offset(offset);
+  const [[{ n }], rows] = await Promise.all([
+    db.select({ n: count() }).from(productInquiries).where(where),
+    db
+      .select({
+        id: productInquiries.id,
+        firstName: productInquiries.firstName,
+        lastName: productInquiries.lastName,
+        email: productInquiries.email,
+        phone: productInquiries.phone,
+        createdAt: productInquiries.createdAt,
+        productId: productInquiries.productId,
+      })
+      .from(productInquiries)
+      .where(where)
+      .orderBy(desc(productInquiries.createdAt), desc(productInquiries.id))
+      .limit(PRODUCT_INQUIRIES_PAGE_SIZE)
+      .offset(offset),
+  ]);
   return { items: rows, total: n, pageCount: Math.max(1, Math.ceil(n / PRODUCT_INQUIRIES_PAGE_SIZE)) };
 }
 

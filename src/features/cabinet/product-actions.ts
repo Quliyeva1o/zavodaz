@@ -8,17 +8,16 @@ import { and, asc, count, eq, max } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { products, productImages } from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
 import { FACTORIES_TAG, factoryTag, invalidateTags } from "@/lib/cache/tags";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { cabinetPath } from "@/i18n/routes";
 import { uploadUsable } from "@/features/factory/admin-content-db";
 import { MAX_PRODUCT_IMAGES, moveItem, parseProduct, type ProductRaw } from "@/features/factory/content-admin";
 import { deleteImage } from "@/features/media/store";
+import type { ContentState } from "./content-actions";
 import { checkProductLimit } from "./limits";
-import { getMyFactoryId } from "./queries";
+import { myFactoryId } from "./queries";
 
-export type ContentState = { ok?: boolean; error?: string; errors?: Record<string, string> } | undefined;
 export type ProductFormState = { ok?: boolean; error?: string; errors?: Record<string, string>; values?: ProductRaw } | undefined;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -35,12 +34,6 @@ const langOf = (form: FormData): Locale => {
   const lang = str(form, "lang");
   return hasLocale(lang) ? lang : "az";
 };
-
-async function myFactoryId(): Promise<string | null> {
-  const user = await getSessionUser();
-  if (!user || user.role !== "factory") return null;
-  return getMyFactoryId(user.id);
-}
 
 const productBelongs = async (factoryId: string, productId: number) => {
   const [p] = await db.select({ id: products.id }).from(products).where(and(eq(products.id, productId), eq(products.factoryId, factoryId)));

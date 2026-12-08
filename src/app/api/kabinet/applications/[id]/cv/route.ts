@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { applications } from "@/db/schema";
 import { getOwnedApplicationCv } from "@/features/cabinet/applications";
@@ -22,7 +22,10 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
 
   let cvMediaId: string | null = null;
   if (user.role === "admin") {
-    const [row] = await db.select({ cvMediaId: applications.cvMediaId }).from(applications).where(eq(applications.id, id));
+    const [row] = await db
+      .select({ cvMediaId: applications.cvMediaId })
+      .from(applications)
+      .where(and(eq(applications.id, id), isNull(applications.deletedAt)));
     cvMediaId = row?.cvMediaId ?? null;
   } else if (user.role === "factory") {
     const factoryId = await getMyFactoryId(user.id);

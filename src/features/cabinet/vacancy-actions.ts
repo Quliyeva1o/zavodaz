@@ -8,7 +8,6 @@ import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { vacancies } from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
 import { FACTORIES_TAG, factoryTag, invalidateTags } from "@/lib/cache/tags";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { cabinetPath } from "@/i18n/routes";
@@ -16,7 +15,7 @@ import { parseDateOnly } from "@/lib/date-only";
 import { uniqueSlug } from "@/features/catalog/slug";
 import { parseVacancy, type VacancyRaw } from "@/features/factory/content-admin";
 import { checkVacancyLimit } from "./limits";
-import { getMyFactoryId } from "./queries";
+import { cityExists, myFactoryId } from "./queries";
 import { vacancySlugTaken } from "./vacancies";
 
 export type VacancyFormState = { ok?: boolean; error?: string; errors?: Record<string, string>; values?: VacancyRaw } | undefined;
@@ -31,12 +30,6 @@ const langOf = (form: FormData): Locale => {
   const lang = str(form, "lang");
   return hasLocale(lang) ? lang : "az";
 };
-
-async function myFactoryId(): Promise<string | null> {
-  const user = await getSessionUser();
-  if (!user || user.role !== "factory") return null;
-  return getMyFactoryId(user.id);
-}
 
 export async function saveMyVacancy(_prev: VacancyFormState, form: FormData): Promise<VacancyFormState> {
   const factoryId = await myFactoryId();
@@ -55,6 +48,7 @@ export async function saveMyVacancy(_prev: VacancyFormState, form: FormData): Pr
   if (vacancyId === "invalid") return { error: "Vakansiya tapılmadı", values };
   const parsed = parseVacancy(values);
   if (!parsed.ok) return { errors: parsed.errors, values };
+  if (!(await cityExists(parsed.data.cityId))) return { errors: { cityId: "Seçilmiş dəyər tapılmadı" }, values };
   const lang = langOf(form);
   // Already validated by vacancyFormSchema (parseDateOnly), so this never returns null — end of day in Baku time.
   const expiresAt = parseDateOnly(parsed.data.expiresAt, true)!;

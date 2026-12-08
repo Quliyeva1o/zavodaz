@@ -6,6 +6,7 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { factories, products, productInquiries } from "@/db/schema";
+import { isPaidTariff } from "@/features/catalog/types";
 import { spamCheck } from "@/features/contact/spam";
 import { clientIpHash } from "@/lib/client-ip";
 import { consumeAttempt } from "@/lib/rate-limit";
@@ -34,7 +35,7 @@ export async function submitProductInquiry(_prev: ProductInquiryState, form: For
     .innerJoin(factories, eq(factories.id, products.factoryId))
     .where(and(eq(products.id, productId), eq(products.status, "published"), eq(factories.status, "published")));
   // The CTA is only active for a paid tariff (R2) — re-checked here, since a disabled button is a client hint, not a guard.
-  if (!row || row.tariffCode === "standart") return { ok: false, formError: "unavailable" };
+  if (!row || !isPaidTariff(row.tariffCode)) return { ok: false, formError: "unavailable" };
 
   const ipHash = await clientIpHash();
   if (!(await consumeAttempt(`product-inquiry:${ipHash}`, LIMIT, WINDOW_SEC))) return { ok: false, formError: "rateLimited" };

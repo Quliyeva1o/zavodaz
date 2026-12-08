@@ -20,7 +20,7 @@ const unreferenced = (mediaId: SQL) => sql`not exists (select 1 from ${factories
   and not exists (select 1 from ${news} n where n.cover_id = ${mediaId})
   and not exists (select 1 from ${newsImages} r where r.media_id = ${mediaId})
   and not exists (select 1 from ${banners} b where ${mediaId}::text in (nullif(b.image_id->>'az',''), nullif(b.image_id->>'en',''), nullif(b.image_id->>'ru','')))
-  and not exists (select 1 from ${applications} a where a.cv_media_id = ${mediaId})`;
+  and not exists (select 1 from ${applications} a where a.cv_media_id = ${mediaId} and a.deleted_at is null)`;
 const mediaIdColumn = sql`${media}.${sql.identifier("id")}`;
 
 /**

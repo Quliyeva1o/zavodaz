@@ -10,6 +10,8 @@ export type Cooperation = (typeof COOPERATION)[number];
 export const isCooperation = (v: string): v is Cooperation => (COOPERATION as readonly string[]).includes(v);
 
 export const TARIFF_RANK = { standart: 0, premium: 1, vip: 2 } as const;
+/** "standart" is the sole free tier (docs/12 R2): the product-inquiry CTA gate, client and server alike. */
+export const isPaidTariff = (code: string) => code !== "standart";
 export const PAGE_SIZE = 15;
 
 export type CatalogSort = "default" | "rating_desc" | "rating_asc";

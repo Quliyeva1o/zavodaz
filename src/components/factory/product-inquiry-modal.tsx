@@ -10,6 +10,10 @@ import { Modal } from "@/components/ui/modal";
 
 type Submitted = { n: number; result: ProductInquiryState };
 
+// The route returns applicant-fields.ts's raw zod codes (required/email/phone/invalid/tooLong) — translate
+// them through the dictionary rather than rendering the bare code (vacancy-apply-modal.tsx's own pattern).
+const FIELD_ERROR_KEYS = new Set(["required", "email", "phone", "invalid", "tooLong"]);
+
 /**
  * "Məhsula Müraciət" (Figma Pop up 1247:52842, 656×382 — the desktop instance still shows a stray "CV
  * Yükləyin" section inherited from reusing the vacancy application's component; the mobile frame
@@ -38,7 +42,10 @@ export function ProductInquiryModal({ productId, triggerLabel, t }: { productId:
 
   const r = state.result;
   const v = (r && !r.ok ? r.values : undefined) ?? {};
-  const err = (k: string) => (r && !r.ok ? r.errors?.[k] : undefined);
+  const err = (k: string) => {
+    const key = r && !r.ok ? r.errors?.[k] : undefined;
+    return key && FIELD_ERROR_KEYS.has(key) ? t.errors[key as keyof typeof t.errors] : undefined;
+  };
   useEffect(() => {
     if (r && !r.ok && r.errors) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     if (r?.ok) startedAt.current = Date.now();

@@ -33,30 +33,32 @@ export async function getVacancyOptions(factoryId: string): Promise<{ id: string
 /** All applications to the factory's vacancies (`vacancyId: null`) or to one of them; ownership is enforced by the join. */
 export async function getVacancyApplications(factoryId: string, vacancyId: string | null, page: number): Promise<Paged<ApplicationRow>> {
   const where = and(eq(vacancies.factoryId, factoryId), isNull(applications.deletedAt), vacancyId ? eq(applications.vacancyId, vacancyId) : undefined);
-  const [{ n }] = await db
-    .select({ n: count() })
-    .from(applications)
-    .innerJoin(vacancies, eq(vacancies.id, applications.vacancyId))
-    .where(where);
   const offset = Math.max(0, page - 1) * APPLICATIONS_PAGE_SIZE;
-  const rows = await db
-    .select({
-      id: applications.id,
-      firstName: applications.firstName,
-      lastName: applications.lastName,
-      email: applications.email,
-      phone: applications.phone,
-      cvMediaId: applications.cvMediaId,
-      createdAt: applications.createdAt,
-      vacancyId: applications.vacancyId,
-      vacancyTitle: vacancies.title,
-    })
-    .from(applications)
-    .innerJoin(vacancies, eq(vacancies.id, applications.vacancyId))
-    .where(where)
-    .orderBy(desc(applications.createdAt), desc(applications.id))
-    .limit(APPLICATIONS_PAGE_SIZE)
-    .offset(offset);
+  const [[{ n }], rows] = await Promise.all([
+    db
+      .select({ n: count() })
+      .from(applications)
+      .innerJoin(vacancies, eq(vacancies.id, applications.vacancyId))
+      .where(where),
+    db
+      .select({
+        id: applications.id,
+        firstName: applications.firstName,
+        lastName: applications.lastName,
+        email: applications.email,
+        phone: applications.phone,
+        cvMediaId: applications.cvMediaId,
+        createdAt: applications.createdAt,
+        vacancyId: applications.vacancyId,
+        vacancyTitle: vacancies.title,
+      })
+      .from(applications)
+      .innerJoin(vacancies, eq(vacancies.id, applications.vacancyId))
+      .where(where)
+      .orderBy(desc(applications.createdAt), desc(applications.id))
+      .limit(APPLICATIONS_PAGE_SIZE)
+      .offset(offset),
+  ]);
   return { items: rows, total: n, pageCount: Math.max(1, Math.ceil(n / APPLICATIONS_PAGE_SIZE)) };
 }
 
