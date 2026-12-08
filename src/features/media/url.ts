@@ -6,8 +6,15 @@ export const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_PDF_BYTES = 20 * 1024 * 1024;
 /** The one file name a PDF upload is stored and served under: `<UPLOAD_DIR>/<id>/file.pdf`. */
 export const PDF_FILE = "file.pdf";
+/** CV applications (step 8, docs/12 R1): kept at the Figma value, 200 MB — the user's explicit decision. */
+export const MAX_CV_BYTES = 200 * 1024 * 1024;
+/** A CV's own on-disk name, deliberately NOT `file.pdf`: mediaFileType() below only recognizes `file.pdf`
+ * as a public PDF, so `cv.pdf` 404s whatever path is guessed — the public `/media/[...path]` route never
+ * queries the DB (it is this site's hottest, max-age-a-year-cached path), so the privacy boundary has to be
+ * structural, not a privacy check added to that route. */
+export const CV_FILE = "cv.pdf";
 
-export type MediaKind = "image" | "pdf";
+export type MediaKind = "image" | "pdf" | "cv";
 
 export type MediaRef = { id: string; variants: number[] };
 

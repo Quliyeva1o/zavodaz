@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { processImage, UnsupportedFormatError } from "../../src/features/media/process.ts";
 import { isPdf } from "../../src/features/media/pdf.ts";
-import { isMediaPath, MAX_PDF_BYTES, mediaFileType, mediaSrc, mediaSrcSet, pdfSrc } from "../../src/features/media/url.ts";
+import { CV_FILE, isMediaPath, MAX_PDF_BYTES, mediaFileType, mediaSrc, mediaSrcSet, PDF_FILE, pdfSrc } from "../../src/features/media/url.ts";
 
 test("processImage makes WebP variants no wider than the original, plus a tiny blur", async () => {
   const out = await processImage(await readFile("tests/fixtures/sample.jpg"));
@@ -84,4 +84,13 @@ test("PDF media path: /media/<id>/file.pdf, served inline as application/pdf", (
     assert.equal(isMediaPath(bad), false, bad.join("/"));
     assert.equal(mediaFileType(bad), null, bad.join("/"));
   }
+});
+
+test("CV privacy (docs/12 R7): a CV's own filename never matches the public PDF path, under either name", () => {
+  // A real bug: saveCv once wrote a CV under PDF_FILE, so it was servable by the public, unauthenticated
+  // /media/[...path] route (that route never checks media.isPrivate — the boundary has to be the filename).
+  assert.notEqual(CV_FILE, PDF_FILE);
+  const id = "0b8f7a7e-0000-4000-8000-000000000001";
+  assert.equal(mediaFileType([id, CV_FILE]), null);
+  assert.equal(isMediaPath([id, CV_FILE]), false);
 });

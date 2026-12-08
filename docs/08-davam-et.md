@@ -126,8 +126,8 @@
 | 4 | Ana səhifə + Axtarış (canlı təklif) | ✅ main-də (PR #5, main = 91e6698) |
 | 5 | Xəbərlər (admin + səhifələr) + bannerlər (ana səhifənin xəbər bölməsi və banner yerləri də) | ✅ main-də (PR #6, main = e230802) |
 | 6 | Qeydiyyat (dərhal hesab, admin təsdiqi YOXDUR — R2), ilk giriş → məcburi şifrə dəyişmə, şifrə bərpası | ✅ main-də (PR #7) |
-| **7** | **Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten)** | **🔄 Tapşırıq 1-5 bitib (final whole-branch review + düzəliş dalğası tətbiq olunub), branch `addim-7-kabinet`, push/PR istifadəçi təsdiqini gözləyir — plan: [11-addim-7-kabinet-plan.md](11-addim-7-kabinet-plan.md)** |
-| 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; **dizayner əlavələri** (bax §8) | gözləyir |
+| 7 | Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten) | ✅ main-də (PR #8) |
+| **8** | **Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; dizayner əlavələri** (bax §8) | **🔄 Tapşırıq 1-6 bitib (final whole-branch review + düzəliş dalğası tətbiq olunub), branch `addim-8-kabinet-mehsul-vakansiya`, push/PR istifadəçi təsdiqini gözləyir — plan: [12-addim-8-kabinet-mehsul-vakansiya-plan.md](12-addim-8-kabinet-mehsul-vakansiya-plan.md)** |
 | 9 | Tariflər, limitlər, ödəniş modulu (v1 əl ilə), statistika, cron email-lər | gözləyir |
 | 10 | SEO yekun, Lighthouse, yük testi, **deploy** (cPanel, marketinq.az ilə eyni hesab) | gözləyir |
 
@@ -202,13 +202,13 @@ Plan yüngül formatdadır, nümunə üçün [07](07-addim-4-ana-axtaris-plan.md
 
 1. **1-ci addımdan:** canlı Figma-da "Əlaqə" desktop kadrında bütün məzmun 159 px aşağı düşüb. Görünür, dizayner yuxarıya ~127 px-lik yeni element əlavə edib. Sayt köhnə, təsdiqlənmiş versiyaya uyğundur. Ana səhifənin əlaqə bölməsi də eyni komponentdir. Tapşırıq 4-də yenidən soruş.
 2. **Mobil məhsul kartı:** ad bir neçə simvoldan sonra kəsilir. Figma belədir, amma oxumaq çətindir; dizayn qərarı lazımdır.
-3. **8-ci addım üçün dizaynerə suallar** (spec §13-də də var):
-   - Məhsul müraciətində pulsuz tarifdə deaktiv düymə və tariflərə keçid hər ziyarətçiyə görünür, yoxsa yalnız zavod sahibinə?
-   - Müraciət gələndə zavoda email getsin? Bu imkan hansı tarifdədir?
-   - Müraciətlər cədvəlində silmə, yükləmə və səhifələmə vakansiya müraciətlərindəki kimi olsunmu?
+3. ~~**8-ci addım üçün dizaynerə suallar**~~ **8-ci addımda cavablandı** (istifadəçi qərarları, bax `12-addim-8-...-plan.md` R2/R3/R4):
+   - Deaktiv düymə/tariflərə keçid **hər ziyarətçiyə görünür** (R2).
+   - Məhsul müraciətində **email YOXDUR** — bildiriş yalnız zavodun öz kabinetidir, "tap.az-da ki kimi" (R3).
+   - Müraciətlər cədvəli (silmə/səhifələmə) vakansiya müraciətləri ilə **eynidir**, fərq yalnız CV sütunudur (R4).
 4. **Figma şərhləri:** faylda dizaynerin şərhləri var, məsələn "müraciət et", "müraciətlər", "burdan parol dəyişdirilməsi prosesi olsun", "qeydiyyat üçün müraciət etini bir az yuxarı qaldıraq". **6-cı addım üçün bu artıq oxunub** (bax 10-addim-6-qeydiyyat-plan.md, R6) — 7-8-ci addımlardan əvvəl yenə oxu (profil anketi, məhsul/vakansiya müraciətləri üçün yeni şərhlər ola bilər).
 
-## 9. Dizayner əlavələri (2026-11-26, 8-ci addım)
+## 9. Dizayner əlavələri (2026-11-26, 8-ci addım) — ✅ tətbiq olundu
 
 1. **Məhsul səhifəsinin ikinci versiyası.**
    - Ödənişli tarifdə "Müraciət et" düyməsi aktivdir və müraciət formasına aparır, müraciət kabinetə düşür.
@@ -241,3 +241,24 @@ Mobil versiyalar da var. Bu kadrlar lokal Figma nüsxəsində yoxdur, 8-ci addı
   - `CLIENT_IP_FROM` yoxlaması;
   - PDF-lərdə CSP sandbox Chrome viewer-i bloklaya bilər, deploy-dan sonra yoxla;
   - `UPLOAD_DIR` prod-da məcburidir.
+
+## 11. 8-ci addımın vəziyyəti (ətraflı)
+
+**Plan:** [12-addim-8-kabinet-mehsul-vakansiya-plan.md](12-addim-8-kabinet-mehsul-vakansiya-plan.md). Branch `addim-8-kabinet-mehsul-vakansiya`, `main`-dən (666a620, PR #8 — Addım 7 — birləşdikdən sonra).
+
+| Tapşırıq | Vəziyyət |
+|---|---|
+| 1: DB sxemi + limit/sahiblik/CV infrastrukturu (`media.kind` genişlənməsi, `applications`/`product_inquiries` cədvəlləri, CV məxfiliyi R7) | ✅ |
+| 2: Kabinetdə Məhsullar CRUD + limit modalı | ✅ |
+| 3: Kabinetdə Vakansiyalar CRUD + Müraciətlər | ✅ |
+| 4: Açıq vakansiya səhifələri + CV müraciəti | ✅ |
+| 5: Məhsul səhifəsi v2 (Müraciət et) + kabinet Müraciətlər | ✅ |
+| 6: Figma son yoxlaması, tam reqressiya, perf, final review + düzəliş dalğası | ✅ |
+
+**Tapşırıq 6-da tapılan və düzəldilən əsas məsələlər** (ətraflı siyahı plan sənədinin "Tapşırıq 6-nın nəticəsi" bəndində):
+- E2E test: vakansiya müraciəti modalının "Ad"/"Soyad" sahələri Playwright-ın `getByLabel`-i ilə tapılmırdı (label-in xam mətni məcburi `*` işarəsini daşıyır) — `getByRole("textbox", exact:true)`-a keçildi.
+- **Figma piksel səhvi (desktop `product`, 478.91px):** "Müraciət et" bloku səhvən tam enə yayılmışdı, Figma-da info sütununun daxilində olmalı idi; deaktiv düymənin "Lock" ikonu çatışmırdı (`public/icons/lock.svg` əlavə olundu). Fərq 96px/1.22px-ə düşdü — qalan fərq fixture-un təsvir mətni ilə Figma-nın öz desktop/mobil kadrları arasındakı uyğunsuzluqdur (Addım 8-ə aid deyil, sənədləşdirilib).
+- **Final whole-branch review:** 10 tapıntı təsdiqləndi, 8-i düzəldildi (ən vacibi: özünəxidmət əməliyyatları məcburi şifrə dəyişməni keçə bilirdi; silinmiş müraciətlərin CV-si təmizlənmirdi; vakansiya silinərkən CV yükləməsi 500 xətası verirdi; "tooLong" xəta mesajı yox idi). 2 tapıntı (CV-nin yaddaşda bir neçə dəfə buferlənməsi, tarif limiti mətninin bazadan ayrı olması) bu dalğaya daxil edilmədi, sənədləşdirildi.
+- **Nəticələr:** `typecheck && lint`: təmiz. Unit: **305/305**. Tam `npx playwright test`: **323/323**. `perf:js` (`/vakansiyalar` və vakansiya/məhsul daxili səhifələri daxil) ≤ 150 000 B (ən böyüyü 141 920 B). `visual:check`: yuxarıdakı (sənədləşdirilmiş, Addım 8-ə aid olmayan) 2 bənddən başqa bütün hədəflər yaşıldır.
+
+**Qalıb:** istifadəçidən push üçün icazə almaq və PR linkini vermək (`github.com/Quliyeva1o/zavodaz/pull/new/addim-8-kabinet-mehsul-vakansiya`).

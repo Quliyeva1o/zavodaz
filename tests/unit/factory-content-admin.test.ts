@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EMPTY_FACTORY, parseFactory } from "../../src/features/factories/admin.ts";
-import { MAX_FACTORY_IMAGES, MAX_PRODUCT_IMAGES, moveItem, parseProduct, parseTitle, youtubeVideoId } from "../../src/features/factory/content-admin.ts";
+import { MAX_FACTORY_IMAGES, MAX_PRODUCT_IMAGES, moveItem, parseProduct, parseTitle, parseVacancy, VACANCY_CURRENCIES, VACANCY_EMPLOYMENT_TYPES, youtubeVideoId, type VacancyRaw } from "../../src/features/factory/content-admin.ts";
 
 const ID = "dQw4w9WgXcQ";
 
@@ -132,4 +132,52 @@ test("sayt http(s) qəbul edir, sosial şəbəkələr yalnız https", () => {
   const w = parseFactory({ ...base, website: "ftp://zavod.test" });
   assert.equal(w.ok, false);
   if (!w.ok) assert.equal(w.errors.website, "http:// və ya https:// ilə başlayan sayt ünvanı yazın");
+});
+
+const VALID_VACANCY: VacancyRaw = {
+  title: "Middle UX/UI Designer",
+  cityId: "3",
+  salary: "1200",
+  currency: VACANCY_CURRENCIES[0],
+  employmentType: VACANCY_EMPLOYMENT_TYPES[0],
+  expiresAt: "2026-05-10",
+  description: "Lorem ipsum",
+};
+
+test("parseVacancy: valid input round-trips, slug from the title", () => {
+  const r = parseVacancy(VALID_VACANCY);
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.data.title, "Middle UX/UI Designer");
+  assert.equal(r.data.cityId, 3);
+  assert.equal(r.data.salary, 1200);
+  assert.equal(r.data.slug, "middle-ux-ui-designer");
+});
+
+test("parseVacancy: empty salary/city are allowed (nullable), description and dates are required", () => {
+  const r = parseVacancy({ ...VALID_VACANCY, salary: "", cityId: "" });
+  assert.equal(r.ok, true);
+  if (r.ok) {
+    assert.equal(r.data.salary, null);
+    assert.equal(r.data.cityId, null);
+  }
+  const noDesc = parseVacancy({ ...VALID_VACANCY, description: "" });
+  assert.equal(noDesc.ok, false);
+  if (!noDesc.ok) assert.equal(noDesc.errors.description, "Haqqında məlumat məcburidir");
+  const badDate = parseVacancy({ ...VALID_VACANCY, expiresAt: "10.05.2026" });
+  assert.equal(badDate.ok, false);
+  if (!badDate.ok) assert.equal(badDate.errors.expiresAt, "Tarix formatı yanlışdır");
+  // Date.parse would silently roll this over to 2026-03-02 — parseDateOnly must reject it instead.
+  const overflow = parseVacancy({ ...VALID_VACANCY, expiresAt: "2026-02-30" });
+  assert.equal(overflow.ok, false);
+  if (!overflow.ok) assert.equal(overflow.errors.expiresAt, "Tarix formatı yanlışdır");
+});
+
+test("parseVacancy: currency/employment type must be one of the fixed options, title is required", () => {
+  const badCurrency = parseVacancy({ ...VALID_VACANCY, currency: "GBP" });
+  assert.equal(badCurrency.ok, false);
+  const badEmployment = parseVacancy({ ...VALID_VACANCY, employmentType: "Qeyri-adi" });
+  assert.equal(badEmployment.ok, false);
+  const noTitle = parseVacancy({ ...VALID_VACANCY, title: "" });
+  assert.equal(noTitle.ok, false);
 });

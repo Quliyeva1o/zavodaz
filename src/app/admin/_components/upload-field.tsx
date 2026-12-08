@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ALLOWED_TYPES, MAX_PDF_BYTES, MAX_UPLOAD_BYTES, mediaSrc, type MediaKind } from "@/features/media/url";
+import { ALLOWED_TYPES, MAX_PDF_BYTES, MAX_UPLOAD_BYTES, mediaSrc } from "@/features/media/url";
+
+/** This widget only ever offers image/pdf upload — a CV has its own, unauthenticated form (step 8). */
+type PickableKind = "image" | "pdf";
 
 const MESSAGES: Record<string, string> = {
   type: "Fayl növü uyğun deyil",
@@ -13,7 +16,7 @@ const MESSAGES: Record<string, string> = {
 export type Uploaded = { id: string; variants?: number[]; size?: number };
 type State = { status: "idle" } | { status: "uploading" } | { status: "done"; file: Uploaded } | { status: "error"; message: string };
 
-const RULES: Record<MediaKind, { accept: string; max: number; types: readonly string[]; typeMessage: string; sizeMessage: string; hint: string }> = {
+const RULES: Record<PickableKind, { accept: string; max: number; types: readonly string[]; typeMessage: string; sizeMessage: string; hint: string }> = {
   image: {
     accept: "image/jpeg,image/png,image/webp",
     max: MAX_UPLOAD_BYTES,
@@ -45,7 +48,7 @@ export function UploadField({
   previewAlt = "Yeni şəkil",
 }: {
   label: string;
-  kind: MediaKind;
+  kind: PickableKind;
   name: string;
   error?: string;
   onBusyChange?: (busy: boolean) => void;

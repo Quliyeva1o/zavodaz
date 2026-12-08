@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BodyTooLargeError, isSameOrigin, readCapped, UPLOAD_BODY_LIMIT, uploadBodyLimit } from "../../src/features/media/upload-body.ts";
-import { MAX_PDF_BYTES, MAX_UPLOAD_BYTES } from "../../src/features/media/url.ts";
+import { MAX_CV_BYTES, MAX_PDF_BYTES, MAX_UPLOAD_BYTES } from "../../src/features/media/url.ts";
 
 const stream = (sizes: number[]) =>
   new ReadableStream<Uint8Array>({
@@ -16,10 +16,13 @@ test("upload body limit is 8 MB plus a small multipart overhead", () => {
   assert.ok(UPLOAD_BODY_LIMIT - MAX_UPLOAD_BYTES <= 128 * 1024);
 });
 
-test("each upload kind has its own body limit: images 8 MB, PDF catalogues 20 MB (plus multipart overhead)", () => {
+test("each upload kind has its own body limit: images 8 MB, PDF catalogues 20 MB, a CV 200 MB (docs/12 R1, plus multipart overhead)", () => {
   assert.equal(uploadBodyLimit("image"), UPLOAD_BODY_LIMIT);
   assert.ok(uploadBodyLimit("pdf") > MAX_PDF_BYTES);
   assert.ok(uploadBodyLimit("pdf") - MAX_PDF_BYTES <= 128 * 1024);
+  assert.equal(MAX_CV_BYTES, 200 * 1024 * 1024);
+  assert.ok(uploadBodyLimit("cv") > MAX_CV_BYTES);
+  assert.ok(uploadBodyLimit("cv") - MAX_CV_BYTES <= 128 * 1024);
 });
 
 test("readCapped returns the whole body under the cap", async () => {

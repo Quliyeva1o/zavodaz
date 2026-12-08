@@ -31,6 +31,8 @@ export type FactoryPage = {
   productionModelIds: number[];
   cooperation: Cooperation[];
   verified: boolean;
+  /** Spec §9.3 dizayner əlavəsi: the product page's "Müraciət et" CTA is active only on a paid tariff. */
+  tariffCode: string;
   ratingAvg: number;
   ratingCount: number;
   updatedAt: Date;

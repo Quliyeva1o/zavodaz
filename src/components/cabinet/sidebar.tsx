@@ -7,9 +7,9 @@ import { factoryLogout } from "@/features/auth/actions";
  * Figma "Dashboard" sidebar (447:11989): 400 wide, r16, gray-50 fill, padding 10/10/20/10, gap 20.
  * Top card: avatar circle (72×72) + name (20/26 medium) + username (16/24 gray-500) + type badge pill.
  * Nav cells (380×52, r6, gap 6): active = white bg + brand-950 text, inactive = gray-50 bg + gray-700.
- * Məhsullar/Vakansiyalar/Tariflər/Statistika have no page yet (steps 8/9) — shown disabled ("tezliklə"),
- * R4 of the step-7 plan. No dedicated icon has been exported from Figma for these cells yet (text-only
- * for now, see docs/11-addim-7-kabinet-plan.md, Tapşırıq 5).
+ * Məhsullar/Vakansiyalar (step 8) are real links; Tariflər/Statistika (step 9) have no page yet — shown
+ * disabled ("tezliklə"), R4 of the step-7 plan. No dedicated icon has been exported from Figma for these
+ * cells yet (text-only, see docs/11-addim-7-kabinet-plan.md, Tapşırıq 5).
  */
 export function CabinetSidebar({
   lang,
@@ -21,7 +21,7 @@ export function CabinetSidebar({
 }: {
   lang: Locale;
   t: Dictionary["cabinet"];
-  current: "main" | "settings";
+  current: "main" | "products" | "vacancies" | "settings";
   name: string;
   username: string | null;
   typeLabel: string;
@@ -44,14 +44,12 @@ export function CabinetSidebar({
         <a href={href("cabinet", lang)} className={cell(current === "main")}>
           {t.nav.main}
         </a>
-        <span aria-disabled className={disabledCell}>
+        <a href={cabinetPath("products", lang)} className={cell(current === "products")}>
           {t.nav.products}
-          <span className="text-label-xs text-gray-400">{t.nav.soon}</span>
-        </span>
-        <span aria-disabled className={disabledCell}>
+        </a>
+        <a href={cabinetPath("vacancies", lang)} className={cell(current === "vacancies")}>
           {t.nav.vacancies}
-          <span className="text-label-xs text-gray-400">{t.nav.soon}</span>
-        </span>
+        </a>
         <span aria-disabled className={disabledCell}>
           {t.nav.tariffs}
           <span className="text-label-xs text-gray-400">{t.nav.soon}</span>

@@ -1,0 +1,119 @@
+import "server-only";
+import { and, count, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/db";
+import { dictCities, factories, media, vacancies } from "@/db/schema";
+import { FACTORIES_TAG } from "@/lib/cache/tags";
+import type { Localized } from "@/i18n/config";
+import type { MediaImage, Paged } from "@/features/factory/types";
+
+export const PUBLIC_VACANCIES_PAGE_SIZE = 12;
+
+const pageCountOf = (total: number, size: number) => Math.ceil(total / size);
+const offsetOf = (page: number, size: number) => Math.max(0, page - 1) * size;
+
+/** Published, not expired, and its factory published too (spec §9.3: only open vacancies are public). */
+const openPublicVacancies = and(
+  eq(vacancies.status, "published"),
+  eq(factories.status, "published"),
+  or(isNull(vacancies.expiresAt), gt(vacancies.expiresAt, sql`now()`)),
+);
+
+export type PublicVacancyCard = {
+  id: string;
+  slug: string;
+  title: string;
+  cityId: number | null;
+  salary: number | null;
+  currency: string;
+  employmentType: string;
+  publishedAt: Date | null;
+  expiresAt: Date | null;
+  factoryName: string;
+  factorySlug: string;
+  logo: MediaImage | null;
+};
+
+/** `/vakansiyalar`: every open vacancy across every published factory, newest first. */
+export async function getPublicVacancies(page: number): Promise<Paged<PublicVacancyCard>> {
+  "use cache";
+  cacheLife("hours"); // expiresAt elapses silently (no invalidateTags call) — "max" would serve a closed vacancy indefinitely, same reasoning as getFactoryVacancies
+  cacheTag(FACTORIES_TAG);
+  const [items, [{ n }]] = await Promise.all([
+    db
+      .select({
+        id: vacancies.id,
+        slug: vacancies.slug,
+        title: vacancies.title,
+        cityId: vacancies.cityId,
+        salary: vacancies.salary,
+        currency: vacancies.currency,
+        employmentType: vacancies.employmentType,
+        publishedAt: vacancies.publishedAt,
+        expiresAt: vacancies.expiresAt,
+        factoryName: factories.name,
+        factorySlug: factories.slug,
+        logoId: media.id,
+        logoVariants: media.variants,
+        logoBlur: media.blur,
+        logoWidth: media.width,
+        logoHeight: media.height,
+      })
+      .from(vacancies)
+      .innerJoin(factories, eq(factories.id, vacancies.factoryId))
+      .leftJoin(media, eq(media.id, factories.logoId))
+      .where(openPublicVacancies)
+      .orderBy(desc(vacancies.publishedAt), desc(vacancies.id))
+      .limit(PUBLIC_VACANCIES_PAGE_SIZE)
+      .offset(offsetOf(page, PUBLIC_VACANCIES_PAGE_SIZE)),
+    db.select({ n: count() }).from(vacancies).innerJoin(factories, eq(factories.id, vacancies.factoryId)).where(openPublicVacancies),
+  ]);
+  return {
+    items: items.map((r) => ({
+      ...r,
+      logo: r.logoId ? { id: r.logoId, variants: r.logoVariants!, blur: r.logoBlur!, width: r.logoWidth!, height: r.logoHeight! } : null,
+    })),
+    total: n,
+    pageCount: pageCountOf(n, PUBLIC_VACANCIES_PAGE_SIZE),
+  };
+}
+
+export type VacancyDetail = {
+  id: string;
+  slug: string;
+  title: string;
+  cityName: Localized | null;
+  salary: number | null;
+  currency: string;
+  employmentType: string;
+  publishedAt: Date | null;
+  expiresAt: Date | null;
+  description: string;
+  factorySlug: string;
+};
+
+/** `/vakansiyalar/{slug}`: null unless the vacancy is open and its factory published (→ 404). */
+export async function getVacancyBySlug(slug: string): Promise<VacancyDetail | null> {
+  "use cache";
+  cacheLife("hours"); // expiresAt elapses silently (no invalidateTags call) — "max" would serve a closed vacancy indefinitely, same reasoning as getFactoryVacancies
+  cacheTag(FACTORIES_TAG);
+  const [row] = await db
+    .select({
+      id: vacancies.id,
+      slug: vacancies.slug,
+      title: vacancies.title,
+      cityName: dictCities.name,
+      salary: vacancies.salary,
+      currency: vacancies.currency,
+      employmentType: vacancies.employmentType,
+      publishedAt: vacancies.publishedAt,
+      expiresAt: vacancies.expiresAt,
+      description: vacancies.description,
+      factorySlug: factories.slug,
+    })
+    .from(vacancies)
+    .innerJoin(factories, eq(factories.id, vacancies.factoryId))
+    .leftJoin(dictCities, eq(dictCities.id, vacancies.cityId))
+    .where(and(eq(vacancies.slug, slug), openPublicVacancies));
+  return row ?? null;
+}

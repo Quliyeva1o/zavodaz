@@ -49,6 +49,7 @@ const base: FactoryPage = {
   productionModelIds: [],
   cooperation: [],
   verified: false,
+  tariffCode: "standart",
   ratingAvg: 0,
   ratingCount: 0,
   updatedAt: new Date(0),

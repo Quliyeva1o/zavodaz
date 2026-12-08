@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import { dict } from "@/i18n/dictionaries";
-import { factoryHref, productHref } from "@/i18n/routes";
+import { factoryHref, href, productHref } from "@/i18n/routes";
+import { isPaidTariff } from "@/features/catalog/types";
 import { mediaSrc, mediaSrcSet, pdfSrc } from "@/features/media/url";
 import type { FactoryPage, Paged, ProductCard as Card, ProductPage } from "@/features/factory/types";
 import { formatFileSize } from "@/features/factory/view";
@@ -9,6 +10,7 @@ import { Icon } from "@/components/ui/icon";
 import { Prose } from "@/components/ui/prose";
 import { Empty, Title } from "./factory-tabs";
 import { MediaGallery } from "./media-gallery";
+import { ProductInquiryModal } from "./product-inquiry-modal";
 
 /**
  * Figma's card and catalogue texts are fixed one-line boxes (17.05 / 23.05 / 17.05) shorter than their line heights: the
@@ -185,6 +187,27 @@ export function ProductView({ lang, factory: f, product: p, similar }: { lang: L
             <p className="h-[17.05px] text-body-sm text-brand-500 lg:text-subtitle-3">{p.id}</p>
             <h1 className="text-mob-subtitle leading-[23px] text-brand-950 [overflow-wrap:anywhere] lg:text-h3 lg:leading-[38px]">{p.name}</h1>
             {p.description.trim() && <Prose text={p.description} />}
+            {/* Figma 388:11510/775:23613 (dizayner əlavəsi): 148×40 düymə, info sütununun daxilində (qalereya sütunu ilə eyni
+                yüksəklikdə, tam en deyil). Mobildə Figma-nın özü əvvəlki elementlərlə 10px, bu blokdan əvvəl isə 16px boşluq
+                saxlayır (iç-kənar fərqli dəyərlər, masaüstündə hər ikisi 24-dür, əlavə mt- lazım deyil). */}
+            <div className="mt-1.5 flex flex-col gap-4 lg:mt-0">
+              {isPaidTariff(f.tariffCode) ? (
+                <ProductInquiryModal productId={p.id} triggerLabel={t.inquiry.cta} t={t.inquiry} />
+              ) : (
+                <>
+                  <span aria-disabled className="flex h-10 w-[148px] shrink-0 cursor-not-allowed items-center justify-center gap-1.5 rounded-[4px] bg-gray-100 px-2.5 text-body-md text-gray-300">
+                    <Icon name="lock" size={20} />
+                    {t.inquiry.cta}
+                  </span>
+                  <p className="text-body-md text-gray-700">
+                    {t.inquiry.ctaDisabledHint}{" "}
+                    <a href={href("tariffs", lang)} className="text-brand-500 underline hover:no-underline">
+                      {t.inquiry.ctaDisabledLink}
+                    </a>
+                  </p>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </article>

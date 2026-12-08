@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { MediaKind } from "@/features/media/url";
 import { UploadField } from "../../../_components/upload-field";
 import type { ContentState } from "./actions";
+
+/** This form only ever uploads images/PDFs (gallery, certificates, PDF catalogues) — never a CV. */
+type PickableKind = "image" | "pdf";
 
 const input = "h-10 w-full rounded-[4px] border border-gray-200 bg-white px-3 text-body-md focus:border-brand-700 focus:outline-none";
 
@@ -22,7 +24,7 @@ export function UploadForm({
 }: {
   action: (prev: ContentState, form: FormData) => Promise<ContentState>;
   hidden: Record<string, string>;
-  kind: MediaKind;
+  kind: PickableKind;
   fileLabel: string;
   titleLabel?: string;
   submitLabel: string;
