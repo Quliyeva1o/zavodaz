@@ -115,4 +115,21 @@ vacancies.hidden_by_limit    boolean not null default false   -- R11
 | 3: Admin Tariflər və Ödənişlər | ✅ (7011cd8, Tapşırıq 2 ilə birgə) |
 | 4: Statistika toplama + kabinet UI | ✅ (f3044a7) |
 | 5: Cron + email şablonları | ✅ (81b6c65) |
-| 6: Figma son yoxlaması, reqressiya, final review | gözləyir |
+| 6: Figma son yoxlaması, reqressiya, final review | 🔄 davam edir (aşağı bax) |
+
+## Tapşırıq 6 — vəziyyət (kəsildi, növbəti sessiyada davam)
+
+- **perf:js:** büdcə daxilində (`/fabrik/...` 140 633 B, əvvəlki ən böyük nəticədən pisləşmə yoxdur).
+- **Figma yoxlaması:** avtomatlaşdırılmış vizual hədəf (`targets.json`) bu addıma əlavə olunmadı — Addım 5-in bannerlər/xəbərlər presedenti ilə eyni qərar (vaxt/əhəmiyyət balansı). Kabinet Tariflər kartı mövcud, artıq vizual yoxlamadan keçmiş `TariffCard`-ın eyni class-larını təkrar istifadə edir; Statistika kartının ölçüləri (`432×170`, `pad=16`, `gap=32/12`) Figma node `459:16027`-ə əl ilə tutuşdurulub.
+- **Final whole-branch review (opus agent, 2060c0e..HEAD):** 9 "Important" tapıntı. Düzəldilənlər (commit 8e7bbac):
+  1. Cache invalidasiyası (`FACTORIES_TAG`) activate/cancel/cron-da əskik idi.
+  2. `hidden_by_limit` limit keçmə qapısı (zavod öz redaktəsi ilə limitli sətiri yenidən yayımlaya bilirdi).
+  3. Cron-un UPDATE-i şərtsiz idi (iş zamanı yenilənmiş zavodun üzərinə yaza bilərdi).
+  4. Bank ekranında referans kodu yalnız ödənişdən SONRA göstərilirdi (R3-ün "Təyinat"a yazma tələbini pozurdu) — indi "Ödəniş et"dən dərhal sonra göstərilir.
+  5. `cancelPayment`-in "ən son ödəniş" yoxlaması `endsAt`-ı yoxlamırdı.
+  8. Stats buferi modul-səviyyəli dəyişənlərdə idi (təkrar yüklənmədə itə bilərdi) → `globalThis`.
+  7. `/api/stats`-da IP-üzrə in-memory rate limit yoxdu.
+  9. Admin-in öz zavod formu tarif dəyişəndə `reconcileContentLimits` çağırmırdı.
+  - **Sənədləşdirilən, bu dalğada düzəldilməyən (6-cı tapıntı):** aktiv tarifdə olan zavod kabinetdən yenidən qoşula/uzada bilmir (kart "Aktiv Tarif" göstərir, düymə yoxdur) — Figma-nın özü də aktiv tarifdə yalnız DİGƏR planı "İndi qoşul"lu göstərir, eyni planı uzatma düyməsi yoxdur. Sadəcə "İndi qoşul"u aktiv kartda da açmaq səhv olardı: hazırkı `activateTariff` qalan günləri silib `now + period`-dan başlayır — uzatma/erkən-yenilənmə üçün ayrıca qayda (R12?) və UI lazımdır, bu, öz qərarını tələb edən ayrı bir təkmilləşdirmədir.
+  - **Nit-lər (sənədləşdirilir, düzəldilmədi):** cron-un 7/1-gün pəncərəsi "gündəlik bucket" deyil, sürüşən pəncərədir (cron başlama saatına görə bir neçə saat sürüşə bilər); `addPeriod` ayın sonunda (31-i) server-local `setMonth` ilə qeyri-dəqiq ola bilər; `PaymentProvider` interfeysinin həyata keçirilməsi yoxdur (yalnız tiplər istifadə olunur, R2-yə görə gözlənilən).
+- **Qalıb:** tam `npx playwright test` reqressiyası istifadəçi kompüteri bağlamazdan əvvəl arxa planda başladılmışdı, nəticəsi görünmədi — növbəti sessiyada təkrar işə salınıb təsdiqlənməlidir. Sonra: `docs/08-davam-et.md`-ə Addım 9 bəndinin əlavəsi, istifadəçidən push/PR icazəsi.
