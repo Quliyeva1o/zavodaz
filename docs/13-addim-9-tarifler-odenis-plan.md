@@ -115,7 +115,7 @@ vacancies.hidden_by_limit    boolean not null default false   -- R11
 | 3: Admin Tariflər və Ödənişlər | ✅ (7011cd8, Tapşırıq 2 ilə birgə) |
 | 4: Statistika toplama + kabinet UI | ✅ (f3044a7) |
 | 5: Cron + email şablonları | ✅ (81b6c65) |
-| 6: Figma son yoxlaması, reqressiya, final review | 🔄 davam edir (aşağı bax) |
+| 6: Figma son yoxlaması, reqressiya, final review | ✅ (8e7bbac, aşağı bax) |
 
 ## Tapşırıq 6 — vəziyyət (kəsildi, növbəti sessiyada davam)
 
@@ -132,4 +132,5 @@ vacancies.hidden_by_limit    boolean not null default false   -- R11
   9. Admin-in öz zavod formu tarif dəyişəndə `reconcileContentLimits` çağırmırdı.
   - **Sənədləşdirilən, bu dalğada düzəldilməyən (6-cı tapıntı):** aktiv tarifdə olan zavod kabinetdən yenidən qoşula/uzada bilmir (kart "Aktiv Tarif" göstərir, düymə yoxdur) — Figma-nın özü də aktiv tarifdə yalnız DİGƏR planı "İndi qoşul"lu göstərir, eyni planı uzatma düyməsi yoxdur. Sadəcə "İndi qoşul"u aktiv kartda da açmaq səhv olardı: hazırkı `activateTariff` qalan günləri silib `now + period`-dan başlayır — uzatma/erkən-yenilənmə üçün ayrıca qayda (R12?) və UI lazımdır, bu, öz qərarını tələb edən ayrı bir təkmilləşdirmədir.
   - **Nit-lər (sənədləşdirilir, düzəldilmədi):** cron-un 7/1-gün pəncərəsi "gündəlik bucket" deyil, sürüşən pəncərədir (cron başlama saatına görə bir neçə saat sürüşə bilər); `addPeriod` ayın sonunda (31-i) server-local `setMonth` ilə qeyri-dəqiq ola bilər; `PaymentProvider` interfeysinin həyata keçirilməsi yoxdur (yalnız tiplər istifadə olunur, R2-yə görə gözlənilən).
-- **Qalıb:** tam `npx playwright test` reqressiyası istifadəçi kompüteri bağlamazdan əvvəl arxa planda başladılmışdı, nəticəsi görünmədi — növbəti sessiyada təkrar işə salınıb təsdiqlənməlidir. Sonra: `docs/08-davam-et.md`-ə Addım 9 bəndinin əlavəsi, istifadəçidən push/PR icazəsi.
+- **Tam reqressiya təsdiqləndi** (2026-12-13, kəsilmədən sonra): `npx playwright test` — 327/327 (ilk işə salınışda `cabinet-settings.spec.ts`-dəki `custom_slug` 301 testi 1 dəfə uğursuz oldu, təkrar tam dəstə ilə VƏ təcrid olunmuş vəziyyətdə keçdi — bu branch-in dəyişikliklərinə aid deyil, flaky/vaxtlama; `src/lib/cache/tag-sync.ts`-ə toxunulmayıb). Unit 308/308.
+- **Qalıb:** `docs/08-davam-et.md`-ə Addım 9 bəndinin əlavəsi (bu sessiyada edildi), istifadəçidən push/PR icazəsi.

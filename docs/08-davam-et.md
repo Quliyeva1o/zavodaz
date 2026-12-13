@@ -127,8 +127,8 @@
 | 5 | Xəbərlər (admin + səhifələr) + bannerlər (ana səhifənin xəbər bölməsi və banner yerləri də) | ✅ main-də (PR #6, main = e230802) |
 | 6 | Qeydiyyat (dərhal hesab, admin təsdiqi YOXDUR — R2), ilk giriş → məcburi şifrə dəyişmə, şifrə bərpası | ✅ main-də (PR #7) |
 | 7 | Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten) | ✅ main-də (PR #8) |
-| **8** | **Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; dizayner əlavələri** (bax §8) | **🔄 Tapşırıq 1-6 bitib (final whole-branch review + düzəliş dalğası tətbiq olunub), branch `addim-8-kabinet-mehsul-vakansiya`, push/PR istifadəçi təsdiqini gözləyir — plan: [12-addim-8-kabinet-mehsul-vakansiya-plan.md](12-addim-8-kabinet-mehsul-vakansiya-plan.md)** |
-| 9 | Tariflər, limitlər, ödəniş modulu (v1 əl ilə), statistika, cron email-lər | gözləyir |
+| 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; dizayner əlavələri | ✅ main-də (PR #9) |
+| **9** | **Tariflər, limitlər, ödəniş modulu (v1 əl ilə, admin təsdiqi yoxdur), statistika, cron email-lər** (bax §11) | **🔄 Tapşırıq 1-6 bitib (final whole-branch review + düzəliş dalğası tətbiq olunub), branch `addim-9-tarifler-odenis`, push/PR istifadəçi təsdiqini gözləyir — plan: [13-addim-9-tarifler-odenis-plan.md](13-addim-9-tarifler-odenis-plan.md)** |
 | 10 | SEO yekun, Lighthouse, yük testi, **deploy** (cPanel, marketinq.az ilə eyni hesab) | gözləyir |
 
 Hər addımdan əvvəl:
@@ -261,4 +261,30 @@ Mobil versiyalar da var. Bu kadrlar lokal Figma nüsxəsində yoxdur, 8-ci addı
 - **Final whole-branch review:** 10 tapıntı təsdiqləndi, 8-i düzəldildi (ən vacibi: özünəxidmət əməliyyatları məcburi şifrə dəyişməni keçə bilirdi; silinmiş müraciətlərin CV-si təmizlənmirdi; vakansiya silinərkən CV yükləməsi 500 xətası verirdi; "tooLong" xəta mesajı yox idi). 2 tapıntı (CV-nin yaddaşda bir neçə dəfə buferlənməsi, tarif limiti mətninin bazadan ayrı olması) bu dalğaya daxil edilmədi, sənədləşdirildi.
 - **Nəticələr:** `typecheck && lint`: təmiz. Unit: **305/305**. Tam `npx playwright test`: **323/323**. `perf:js` (`/vakansiyalar` və vakansiya/məhsul daxili səhifələri daxil) ≤ 150 000 B (ən böyüyü 141 920 B). `visual:check`: yuxarıdakı (sənədləşdirilmiş, Addım 8-ə aid olmayan) 2 bənddən başqa bütün hədəflər yaşıldır.
 
-**Qalıb:** istifadəçidən push üçün icazə almaq və PR linkini vermək (`github.com/Quliyeva1o/zavodaz/pull/new/addim-8-kabinet-mehsul-vakansiya`).
+**Bitdi:** PR #9 ilə main-ə mərc olundu.
+
+## 12. 9-cu addımın vəziyyəti (ətraflı)
+
+**Plan:** [13-addim-9-tarifler-odenis-plan.md](13-addim-9-tarifler-odenis-plan.md). Branch `addim-9-tarifler-odenis`, `main`-dən (2060c0e, PR #9 — Addım 8 — birləşdikdən sonra).
+
+| Tapşırıq | Vəziyyət |
+|---|---|
+| 1: DB sxemi (`payments`, `stats_daily`, `hidden_by_limit`) + seed (premium vakansiya limiti 50) + bank köçürməsi ayarları | ✅ |
+| 2: Kabinet Tariflər/Aktiv Tarif + "Tarifə qoşul" axını (bank köçürməsi, dərhal aktivləşmə) | ✅ |
+| 3: Admin "Ödənişlər" (siyahı + "Ləğv et") | ✅ |
+| 4: Statistika toplama (`sendBeacon` + buferləmə) + kabinet "Statistika" | ✅ |
+| 5: Cron (`scripts/jobs/tariff-expiry.mts`) + email şablonları | ✅ |
+| 6: Figma son yoxlaması, tam reqressiya, perf, final review (opus) + düzəliş dalğası | ✅ |
+
+**Əsas qərarlar (R1–R11, ətraflı plan sənədində):**
+- **R1 — Premium vakansiya limiti: 50** (default, admin dəyişə bilər) — Figma-nın özündəki "3 vs 50" ziddiyyəti istifadəçi qərarı ilə 50 xeyrinə həll olundu.
+- **R2/R2.1 — Ödəniş v1: admin təsdiqi YOXDUR.** Zavod bank köçürməsi edib "Ödənişi göndərdim" deyəndə tarif DƏRHAL aktivləşir (istifadəçi qərarı: "admin təsdiqləməyinə ehtiyac yoxdur"). Admin-in yeganə səlahiyyəti — bank hesabında uyğun köçürmə tapılmasa "Ləğv et" (zavodu Standart-a qaytarır). Real kart/Apple Pay/Google Pay ödənişi bu addıma daxil deyil — istifadəçi Birbank-dan API alacaq, o zaman `PaymentProvider` interfeysinə yeni adapter əlavə olunacaq (arxitektura hazırdır).
+- **R3 — Figma-nın kart forması (Kartın adı/nömrəsi/CVV) istifadə OLUNMUR** (kart məlumatı heç vaxt bizim saytımızda olmur) — bank köçürməsi təlimatı + referans kodu ilə əvəzləndi.
+- **R5 — Statistika: Figma-dakı kimi yalnız cəmi ədədlər**, dövr seçici yoxdur (dizayner sonra əlavə edəcək).
+- **R11 — Tarif bitəndə/ləğv olunanda limitdən artıq elanlar SİLİNMİR, gizlədilir** (`hidden_by_limit` bayrağı, yenidən ödəyəndə avtomatik qayıdır).
+
+**Final whole-branch review (opus agent):** 9 Important tapıntı, 8-i düzəldildi (ən vacibi: cache invalidasiyası `FACTORIES_TAG`-sız idi, `hidden_by_limit` limit keçmə qapısı var idi, cron-un UPDATE-i şərtsiz idi, bank ekranında referans kodu ödənişdən sonra göstərilirdi). 1 tapıntı (aktiv tarifdə olan zavod kabinetdən yenidən qoşula/uzada bilmir) öz dizayn qərarı tələb etdiyi üçün sənədləşdirilib, düzəldilməyib.
+
+**Nəticələr:** `typecheck && lint`: təmiz. Unit: **308/308**. Tam `npx playwright test`: **327/327**. `perf:js`: büdcə daxilində (ən böyüyü `/fabrik/...` 140 633 B). Avtomatlaşdırılmış Figma vizual hədəfi (`targets.json`) bu addıma əlavə olunmadı (Addım 5-in bannerlər/xəbərlər presedenti ilə eyni qərar — vaxt/əhəmiyyət balansı); əvəzinə kabinet Tariflər/Statistika kartlarının ölçüləri Figma node-larına əl ilə tutuşduruldu.
+
+**Qalıb:** istifadəçidən push üçün icazə almaq və PR linkini vermək (`github.com/Quliyeva1o/zavodaz/pull/new/addim-9-tarifler-odenis`).
