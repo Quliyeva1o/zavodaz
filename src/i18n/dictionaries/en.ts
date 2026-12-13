@@ -359,7 +359,6 @@ export const en: Dictionary = {
       tariffs: "Plans",
       stats: "Statistics",
       settings: "Settings",
-      soon: "Coming soon",
     },
     profile: {
       crumb: "Registration",
@@ -503,6 +502,13 @@ export const en: Dictionary = {
       error: "Something went wrong, try again",
       cancel: "Cancel",
       close: "Close",
+    },
+    stats: {
+      title: "Statistics",
+      views: "Factory page views",
+      websiteClicks: "Website clicks",
+      applications: "Vacancy applications",
+      rating: "Rating",
     },
     upload: {
       typeError: "File type is not supported",

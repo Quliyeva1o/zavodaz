@@ -359,7 +359,6 @@ export const ru: Dictionary = {
       tariffs: "Тарифы",
       stats: "Статистика",
       settings: "Настройки",
-      soon: "Скоро",
     },
     profile: {
       crumb: "Регистрация",
@@ -503,6 +502,13 @@ export const ru: Dictionary = {
       error: "Произошла ошибка, попробуйте снова",
       cancel: "Отмена",
       close: "Закрыть",
+    },
+    stats: {
+      title: "Статистика",
+      views: "Просмотры страницы завода",
+      websiteClicks: "Переходы на сайт",
+      applications: "Заявки на вакансии",
+      rating: "Рейтинг",
     },
     upload: {
       typeError: "Неподходящий тип файла",

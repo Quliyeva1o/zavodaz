@@ -9,6 +9,7 @@ import { Breadcrumb } from "@/components/page/breadcrumb";
 import { ContactCard } from "./contact-card";
 import { FactoryHeader } from "./factory-header";
 import { TabNav } from "./tab-nav";
+import { TrackPageView } from "./track-page-view";
 
 /**
  * Factory page frame, Figma 312:11599 (desktop) / 762:22809 (mobile): breadcrumb (Ana səhifə › type › name), then
@@ -46,6 +47,7 @@ export function FactoryShell({
   const structured = [...crumbs, factoryCrumb, ...(leaf ? [leaf] : [])];
   return (
     <main data-figma="factory" className="container-site mt-5 mb-[60px] flex flex-col gap-8 lg:mt-[30px] lg:mb-[120px] lg:gap-[30px]">
+      <TrackPageView factoryId={factory.id} skip={preview} />
       <JsonLd data={breadcrumbJsonLd(structured.map((c) => ({ name: c.label, url: c.href })))} />
       <div data-figma="factory-crumbs" className="-mx-4 px-4 lg:mx-0 lg:px-0">
         <Breadcrumb items={visible} label={t.breadcrumb} />

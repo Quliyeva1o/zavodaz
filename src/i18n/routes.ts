@@ -77,6 +77,7 @@ const CABINET_SECTIONS = {
   products: { az: "mehsullar", en: "products", ru: "produkciya" },
   vacancies: { az: "vakansiyalar", en: "vacancies", ru: "vakansii" },
   tariffs: { az: "tarifler", en: "pricing", ru: "tarify" },
+  stats: { az: "statistika", en: "statistics", ru: "statistika" },
   settings: { az: "tenzimlemeler", en: "settings", ru: "nastrojki" },
 } as const satisfies Record<string, Localized>;
 type CabinetSection = keyof typeof CABINET_SECTIONS;

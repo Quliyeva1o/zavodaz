@@ -34,6 +34,9 @@ export type IconName =
   | "play"
   | "file-pdf"
   | "download-simple"
+  // Kabinet Statistika (step 9, Tapşırıq 4), Figma "Şəxsi kabinet/Statistika" 459:16027.
+  | "eye"
+  | "note"
   // Home hero search field (step 4): MagnifyingGlass 24×24 component, exported from the Figma UI; drawn white with CSS `invert`.
   | "magnifying-glass"
   // News share row (step 5), Figma "Frame 120" 178:2791 (Facebook/LinkedIn/X/Telegram, 178:2794, 255:9990, 255:9992,

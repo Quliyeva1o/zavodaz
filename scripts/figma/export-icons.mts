@@ -49,6 +49,9 @@ export const ICONS: Record<string, string> = {
   "star-half": "I281:7099;1054:41926",
   funnel: "I736:23890;12:481",
   "caret-left": "737:22008",
+  // Kabinet Statistika (step 9, Tapşırıq 4), Figma "Şəxsi kabinet/Statistika" 459:16027.
+  eye: "459:16198",
+  note: "459:16178",
 };
 
 const hex = (p: Paint) => {

@@ -5,6 +5,7 @@ import type { FactoryPage } from "@/features/factory/types";
 import { websiteLabel } from "@/features/factory/view";
 import { SOCIAL_LABELS, SOCIALS, telHref } from "@/features/settings/links";
 import { Icon, type IconName, SocialIcon } from "@/components/ui/icon";
+import { TrackedWebsiteLink } from "./tracked-website-link";
 
 /**
  * "Əlaqə məlumatları", Figma 331:10233 (desktop 397 wide, pad 24, r10) / 767:23254 (mobile pad 14, r6); the pads include the 1px stroke (Figma draws it inside): title
@@ -23,9 +24,9 @@ export function ContactCard({ lang, factory: f, className = "" }: { lang: Locale
       icon: "globe-simple",
       label: t.contact.website,
       content: (
-        <a href={f.website} target="_blank" rel="nofollow noopener">
+        <TrackedWebsiteLink factoryId={f.id} href={f.website}>
           {websiteLabel(f.website)}
-        </a>
+        </TrackedWebsiteLink>
       ),
     });
   if (f.address) rows.push({ icon: "map-pin", label: t.contact.address, content: f.address });

@@ -6,6 +6,7 @@ import { applications, factories, vacancies } from "@/db/schema";
 import { getNotificationPrefs } from "@/features/cabinet/notifications";
 import { parseApplicationForm } from "@/features/vacancies/application";
 import { spamCheck } from "@/features/contact/spam";
+import { recordApplicationStat } from "@/features/stats/buffer";
 import { saveCv } from "@/features/media/store";
 import { deleteUnreferencedMedia } from "@/features/media/sweep";
 import { BodyTooLargeError, isSameOrigin, readCapped, uploadBodyLimit } from "@/features/media/upload-body";
@@ -85,6 +86,7 @@ export async function POST(request: NextRequest) {
     await deleteUnreferencedMedia(db, uploadDir, saved.id);
     return json({ error: "vacancy" }, 404);
   }
+  after(() => recordApplicationStat(vacancy.factoryId));
 
   if (factory?.userId && factory.email) {
     after(async () => {

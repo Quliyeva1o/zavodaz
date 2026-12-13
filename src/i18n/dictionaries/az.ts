@@ -357,7 +357,6 @@ export const az = {
       tariffs: "Tariflər",
       stats: "Statistika",
       settings: "Tənzimləmələr",
-      soon: "Tezliklə",
     },
     profile: {
       crumb: "Qeydiyyat",
@@ -509,6 +508,13 @@ export const az = {
       error: "Xəta baş verdi, yenidən cəhd edin",
       cancel: "Ləğv et",
       close: "Bağla",
+    },
+    stats: {
+      title: "Statistika",
+      views: "Zavod səhifəsinə baxışlar",
+      websiteClicks: "Vebsayta keçidlər",
+      applications: "Vakansiyalara müraciətlər",
+      rating: "Reytinq",
     },
     upload: {
       typeError: "Fayl növü uyğun deyil",
