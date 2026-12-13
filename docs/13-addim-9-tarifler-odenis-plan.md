@@ -111,8 +111,8 @@ vacancies.hidden_by_limit    boolean not null default false   -- R11
 | Tapşırıq | Vəziyyət |
 |---|---|
 | 1: DB sxemi + seed + bank ayarları | ✅ (7e8840b) |
-| 2: Kabinet Tariflər/Aktiv Tarif + qoşulma axını | gözləyir |
-| 3: Admin Tariflər və Ödənişlər | gözləyir |
+| 2: Kabinet Tariflər/Aktiv Tarif + qoşulma axını | ✅ (7011cd8) |
+| 3: Admin Tariflər və Ödənişlər | ✅ (7011cd8, Tapşırıq 2 ilə birgə) |
 | 4: Statistika toplama + kabinet UI | gözləyir |
 | 5: Cron + email şablonları | gözləyir |
 | 6: Figma son yoxlaması, reqressiya, final review | gözləyir |
