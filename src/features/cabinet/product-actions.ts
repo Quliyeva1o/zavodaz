@@ -4,7 +4,7 @@
 // section), scoped to the signed-in factory's own row instead of a path parameter. `factoryId` is never
 // taken from the client: it is looked up from the session every time. New products are published
 // immediately (docs/12 R5) — the status field is not exposed to the factory.
-import { and, asc, count, eq, max } from "drizzle-orm";
+import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { products, productImages } from "@/db/schema";
@@ -74,7 +74,15 @@ export async function saveMyProduct(_prev: ProductFormState, form: FormData): Pr
     await invalidateTags([factoryTag(factoryId), FACTORIES_TAG]);
     redirect(`${cabinetPath("products", lang)}?form=redakte&id=${created.id}&saved=1`);
   }
-  const updated = await db.update(products).set(row).where(and(eq(products.id, productId), eq(products.factoryId, factoryId))).returning({ id: products.id });
+  // The edit form always submits status "published" (it has no status field), but a row the tariff limit
+  // hid (`hidden_by_limit`) must stay hidden until `reconcileContentLimits` restores it — otherwise a
+  // plain edit-and-save would silently republish it past the limit (review finding #2). `CASE` keeps this
+  // atomic: no separate read-then-branch that a concurrent reconcile could race.
+  const updated = await db
+    .update(products)
+    .set({ ...row, status: sql`case when ${products.hiddenByLimit} then ${products.status} else ${row.status} end` })
+    .where(and(eq(products.id, productId), eq(products.factoryId, factoryId)))
+    .returning({ id: products.id });
   if (updated.length === 0) return { error: "Məhsul tapılmadı", values };
   await invalidateTags([factoryTag(factoryId), FACTORIES_TAG]);
   return { ok: true, values: { name: row.name, description: row.description, status: row.status } };

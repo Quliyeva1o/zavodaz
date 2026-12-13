@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { dict } from "@/i18n/dictionaries";
-import { href } from "@/i18n/routes";
+import { href, cabinetPath } from "@/i18n/routes";
 import { requireFactory } from "@/lib/auth";
 import { getMyFactory } from "@/features/cabinet/queries";
 import { addCertificate, addFile, addImage, deleteCertificate, deleteFile, deleteImageAction, moveImageAction } from "@/features/cabinet/content-actions";
@@ -79,7 +79,7 @@ export default async function CabinetPage({ params }: PageProps<"/[lang]/cabinet
           <h2 className="text-subtitle-1-medium text-brand-950">{m.premiumTitle}</h2>
           <p className="max-w-xl text-body-sm text-gray-700">{m.premiumText}</p>
         </div>
-        <ButtonLink href={href("tariffs", lang)} size="lg">
+        <ButtonLink href={cabinetPath("tariffs", lang)} size="lg">
           {m.premiumCta}
         </ButtonLink>
       </section>

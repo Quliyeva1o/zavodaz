@@ -63,7 +63,7 @@ export default async function CabinetVacanciesPage({ params, searchParams }: Pag
             title={t.cabinet.vacancies.limitModalTitle}
             text={t.cabinet.vacancies.limitModalText}
             ctaLabel={t.cabinet.vacancies.limitModalCta}
-            ctaHref={href("tariffs", lang)}
+            ctaHref={cabinetPath("tariffs", lang)}
             closeLabel={t.cabinet.vacancies.close}
           />
         </>,

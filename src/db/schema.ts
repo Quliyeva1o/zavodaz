@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, serial, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, customType, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, serial, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { Localized } from "@/i18n/config";
 import type { RichDoc } from "@/features/pages/types";
 import type { SocialKey } from "@/features/settings/links";
@@ -352,6 +352,9 @@ export const products = pgTable(
     /** Figma "Təsvir 0/400" (checked by the admin action). */
     description: text("description").notNull().default(""),
     status: contentStatus("status").notNull().default("draft"),
+    /** Step 9: true when the tariff cron hid this row for exceeding the new (lower) limit — distinguishes it
+     * from one the owner hid on purpose, so a renewed tariff restores only the ones it hid itself. */
+    hiddenByLimit: boolean("hidden_by_limit").notNull().default(false),
     /** Search (step 4): name A, description C. */
     searchVector: tsvector("search_vector").generatedAlwaysAs(
       sql`setweight(to_tsvector('simple', az_norm(name)), 'A') || setweight(to_tsvector('simple', az_norm(description)), 'C')`,
@@ -401,6 +404,9 @@ export const vacancies = pgTable(
     /** Figma "Haqqında 0/700". */
     description: text("description").notNull().default(""),
     status: contentStatus("status").notNull().default("draft"),
+    /** Step 9: true when the tariff cron hid this row for exceeding the new (lower) limit — distinguishes it
+     * from one the owner hid on purpose, so a renewed tariff restores only the ones it hid itself. */
+    hiddenByLimit: boolean("hidden_by_limit").notNull().default(false),
     ...timestamps,
   },
   (t) => [
@@ -583,3 +589,70 @@ export const notificationPrefs = pgTable("notification_prefs", {
   keys: jsonb("keys").$type<Partial<Record<string, boolean>>>().notNull().default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
+
+// ---------- Tariffs, payments, statistics (step 9) ----------
+
+export const paymentStatus = pgEnum("payment_status", ["approved", "cancelled"]);
+export const paymentPeriod = pgEnum("payment_period", ["month", "year"]);
+
+/**
+ * One row per "Tarifə qoşul" (spec §9.5, docs/13 R2/R2.1). v1 has no real payment gateway: the factory
+ * reports its own bank transfer and the tariff activates at once ("Ödənişi göndərdim") — there is no
+ * pending/admin-approval state. `status` only ever moves `approved` → `cancelled`, and only an admin who
+ * finds no matching bank transfer does that (R2.1), which reverts the factory to the standard tariff.
+ * `startsAt`/`endsAt` are the activated period, always known at insert time (unlike a real gateway, where
+ * they would wait for the provider's callback) — a future real-provider adapter fills them the same way,
+ * just from `handleCallback()` instead of immediately.
+ */
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    factoryId: uuid("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    planCode: text("plan_code")
+      .notNull()
+      .references(() => tariffPlans.code),
+    period: paymentPeriod("period").notNull(),
+    /** Qəpik, the plan's price for `period` at the time of payment (plan prices can change later). */
+    amountQ: integer("amount_q").notNull(),
+    status: paymentStatus("status").notNull().default("approved"),
+    /** "bank_transfer" in v1; a real provider's own name (e.g. a future Birbank adapter) later. */
+    method: text("method").notNull().default("bank_transfer"),
+    /** Shown to the factory as the bank transfer's "Təyinat" reference — never a card/IBAN number. */
+    reference: text("reference").notNull(),
+    /** Admin's note when cancelling (R2.1) — why no matching transfer was found. */
+    note: text("note"),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedBy: uuid("decided_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("payments_factory_idx").on(t.factoryId, t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst()),
+    index("payments_status_idx").on(t.status, t.createdAt.desc().nullsFirst()),
+    uniqueIndex("payments_reference_idx").on(t.reference),
+  ],
+);
+
+/**
+ * Daily per-factory counters (spec §6.4/§9.6): never written on page render — the client beacons to
+ * `/api/stats`, a module-level buffer collects hits, and a 30-second interval flushes a batched UPSERT
+ * here. Kept by day so a future per-period filter (docs/13 R5) needs no schema change; the kabinet
+ * Statistika page currently only reads the all-time sum.
+ */
+export const statsDaily = pgTable(
+  "stats_daily",
+  {
+    factoryId: uuid("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    views: integer("views").notNull().default(0),
+    websiteClicks: integer("website_clicks").notNull().default(0),
+    applications: integer("applications").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.factoryId, t.day] })],
+);

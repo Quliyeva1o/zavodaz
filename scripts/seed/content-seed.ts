@@ -28,10 +28,12 @@ const TARIFF_PLANS = [
     name: loc("Premium"),
     priceMonthQ: 799,
     priceYearQ: 8600,
-    limits: { products: 50, vacancies: 3 },
+    // vacancies: 50 — addım 9, R1 (istifadəçi qərarı; Figma-nın tarif kartı mətni "3" göstərirdi, kabinetin
+    // "Vakansiyalar (Premium tarifdə)" ekranının mətni isə "50" — ziddiyyət istifadəçi ilə 50 xeyrinə həll olundu).
+    limits: { products: 50, vacancies: 50 },
     features: feats([
       "Zavod profilinin SEO optimizasiyası",
-      "3 Vakansiya paylaşmaq",
+      "50 Vakansiya paylaşmaq",
       "1 Məqalə yazdırmaq",
       "Ana səhifədə “Tövsiyyə edilən zavodlar” bölməsinə əlavə olunmaq.",
       "Podkast (ildə 1 dəfə)",

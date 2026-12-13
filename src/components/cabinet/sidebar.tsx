@@ -7,9 +7,8 @@ import { factoryLogout } from "@/features/auth/actions";
  * Figma "Dashboard" sidebar (447:11989): 400 wide, r16, gray-50 fill, padding 10/10/20/10, gap 20.
  * Top card: avatar circle (72×72) + name (20/26 medium) + username (16/24 gray-500) + type badge pill.
  * Nav cells (380×52, r6, gap 6): active = white bg + brand-950 text, inactive = gray-50 bg + gray-700.
- * Məhsullar/Vakansiyalar (step 8) are real links; Tariflər/Statistika (step 9) have no page yet — shown
- * disabled ("tezliklə"), R4 of the step-7 plan. No dedicated icon has been exported from Figma for these
- * cells yet (text-only, see docs/11-addim-7-kabinet-plan.md, Tapşırıq 5).
+ * Məhsullar/Vakansiyalar/Tariflər/Statistika (step 8/9) are all real links now. No dedicated icon has
+ * been exported from Figma for these cells yet (text-only, see docs/11-addim-7-kabinet-plan.md, Tapşırıq 5).
  */
 export function CabinetSidebar({
   lang,
@@ -21,13 +20,12 @@ export function CabinetSidebar({
 }: {
   lang: Locale;
   t: Dictionary["cabinet"];
-  current: "main" | "products" | "vacancies" | "settings";
+  current: "main" | "products" | "vacancies" | "tariffs" | "stats" | "settings";
   name: string;
   username: string | null;
   typeLabel: string;
 }) {
   const cell = (active: boolean) => `flex min-h-[52px] items-center rounded-[6px] px-5 py-3.5 text-subtitle-2s ${active ? "bg-white text-brand-950" : "bg-gray-50 text-gray-700"}`;
-  const disabledCell = "flex min-h-[52px] items-center justify-between gap-2 rounded-[6px] px-5 py-3.5 text-subtitle-2s text-gray-500";
 
   return (
     <nav aria-label={t.nav.main} className="flex w-full flex-col gap-5 rounded-[16px] bg-gray-50 p-2.5 pb-5 lg:w-[400px] lg:shrink-0">
@@ -50,14 +48,12 @@ export function CabinetSidebar({
         <a href={cabinetPath("vacancies", lang)} className={cell(current === "vacancies")}>
           {t.nav.vacancies}
         </a>
-        <span aria-disabled className={disabledCell}>
+        <a href={cabinetPath("tariffs", lang)} className={cell(current === "tariffs")}>
           {t.nav.tariffs}
-          <span className="text-label-xs text-gray-400">{t.nav.soon}</span>
-        </span>
-        <span aria-disabled className={disabledCell}>
+        </a>
+        <a href={cabinetPath("stats", lang)} className={cell(current === "stats")}>
           {t.nav.stats}
-          <span className="text-label-xs text-gray-400">{t.nav.soon}</span>
-        </span>
+        </a>
       </div>
 
       <hr className="border-gray-200" />

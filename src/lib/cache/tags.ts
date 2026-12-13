@@ -5,6 +5,7 @@ import { recordTagInvalidations } from "./tag-store";
 
 export {
   BANNERS_TAG,
+  BILLING_TAG,
   CONTACT_TAG,
   DICTIONARIES_TAG,
   FACTORIES_TAG,

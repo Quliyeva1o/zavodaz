@@ -15,6 +15,7 @@ const MENU = [
   { label: "Səhifələr", href: "/admin/pages" },
   { label: "FAQ (Yardım)", href: "/admin/faq" },
   { label: "Tariflər", href: "/admin/tariffs" },
+  { label: "Ödənişlər", href: "/admin/payments" },
   { label: "Əlaqə ayarları", href: "/admin/contact" },
   { label: "Müraciətlər", href: "/admin/submissions" },
 ];

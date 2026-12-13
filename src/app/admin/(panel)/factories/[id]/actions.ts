@@ -189,7 +189,15 @@ export async function saveProduct(_prev: ContentState, form: FormData): Promise<
     redirect(`/admin/factories/${factoryId}/products/${created.id}?saved=1`);
   }
   const [before] = await db.select({ slug: products.slug }).from(products).where(and(eq(products.id, productId), eq(products.factoryId, factoryId)));
-  const updated = await db.update(products).set(row).where(and(eq(products.id, productId), eq(products.factoryId, factoryId))).returning({ id: products.id });
+  // Admin's status choice here is explicit (the form has a status field) and always wins over a tariff-limit
+  // auto-hide: clear hidden_by_limit so a later tariff renewal never silently overrides this decision by
+  // restoring the row (review finding #2 — reconcileContentLimits only looks at the flag, not at who set
+  // the current status).
+  const updated = await db
+    .update(products)
+    .set({ ...row, hiddenByLimit: false })
+    .where(and(eq(products.id, productId), eq(products.factoryId, factoryId)))
+    .returning({ id: products.id });
   if (updated.length === 0) return { error: "Məhsul tapılmadı", values };
   // A new slug makes the proxy's cached "code → slug" answers stale; REDIRECTS_TAG also clears that LRU in the other processes.
   // FACTORIES_TAG: the product's name/description/status feeds the search index (search-sql.ts branch 3).
