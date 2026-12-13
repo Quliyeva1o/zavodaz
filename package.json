@@ -22,6 +22,7 @@
     "db:seed-figma": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/seed/figma-fixture.mts",
     "db:seed-load": "node --env-file-if-exists=.env.local --import tsx scripts/seed/load.mts",
     "media:sweep": "node --env-file-if-exists=.env.local --import tsx scripts/media/sweep-orphans.mts",
+    "jobs:tariff-expiry": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/jobs/tariff-expiry.mts",
     "figma:inspect": "node --env-file-if-exists=.env.local --import tsx scripts/figma/inspect.mts",
     "figma:tokens": "node --env-file-if-exists=.env.local --import tsx scripts/figma/export-tokens.mts",
     "figma:assets": "node --env-file-if-exists=.env.local --import tsx scripts/figma/export-assets.mts",
