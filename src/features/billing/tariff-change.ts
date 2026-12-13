@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { tariffRankOf, type TariffCode } from "@/features/factories/admin";
 import { getTariffs } from "@/features/tariffs/queries";
 import { getContactSettings } from "@/features/contact/queries";
-import { factoryTag, invalidateTags } from "@/lib/cache/tags";
+import { FACTORIES_TAG, factoryTag, invalidateTags } from "@/lib/cache/tags";
 import { formatDateOnly } from "@/lib/date-only";
 import { sendMail } from "@/lib/mail";
 import { tariffActivatedAdminNotice, tariffActivatedEmail, tariffCancelledEmail } from "@/lib/mail-templates/billing";
@@ -16,6 +16,8 @@ import { reconcileContentLimits } from "./limit-enforcement";
 import type { CheckoutRequest, CheckoutResult } from "./provider";
 
 export type TariffPeriod = "month" | "year";
+
+const REFERENCE = /^ZV-[A-Z0-9]{6,12}$/;
 
 function addPeriod(from: Date, period: TariffPeriod): Date {
   const d = new Date(from);
@@ -38,7 +40,10 @@ export async function activateTariff(req: CheckoutRequest, lang: Locale): Promis
 
   const now = new Date();
   const endsAt = addPeriod(now, req.period);
-  const reference = `ZV-${randomUUID().slice(0, 8).toUpperCase()}`;
+  // docs/13 R3: the factory saw this reference on the bank-transfer screen before sending money, so it
+  // (not a fresh one) is what it could have written in the transfer's "Təyinat" field. Only trusted once
+  // validated — a malformed/missing one (hand-crafted request) still gets a fresh, well-formed one.
+  const reference = REFERENCE.test(req.reference) ? req.reference : `ZV-${randomUUID().slice(0, 8).toUpperCase()}`;
 
   const row = await db.transaction(async (tx) => {
     const [factory] = await tx.select({ id: factories.id, email: factories.email, name: factories.name }).from(factories).where(eq(factories.id, req.factoryId)).for("update");
@@ -56,7 +61,9 @@ export async function activateTariff(req: CheckoutRequest, lang: Locale): Promis
   });
   if (!row) return { ok: false, error: "notFound" };
 
-  await invalidateTags([factoryTag(req.factoryId)]);
+  // FACTORIES_TAG too: catalog/home/search order by tariffRank, and the public vacancy list reads the
+  // same tag — both must drop their cache along with this factory's own page (review finding #1).
+  await invalidateTags([factoryTag(req.factoryId), FACTORIES_TAG]);
 
   after(async () => {
     const until = formatDateOnly(endsAt);
@@ -87,11 +94,18 @@ export async function cancelPayment(paymentId: string, note: string, adminId: st
   const row = await db.transaction(async (tx) => {
     const [payment] = await tx.select().from(payments).where(eq(payments.id, paymentId)).for("update");
     if (!payment || payment.status !== "approved") return "notFound" as const;
-    const [factory] = await tx.select({ id: factories.id, email: factories.email, tariffCode: factories.tariffCode }).from(factories).where(eq(factories.id, payment.factoryId)).for("update");
+    const [factory] = await tx
+      .select({ id: factories.id, email: factories.email, tariffCode: factories.tariffCode, tariffUntil: factories.tariffUntil })
+      .from(factories)
+      .where(eq(factories.id, payment.factoryId))
+      .for("update");
     if (!factory) return "notFound" as const;
     if (factory.tariffCode !== payment.planCode) return "notCurrent" as const;
-    // Not just "same plan code" — this must be the factory's MOST RECENT approved payment, or cancelling an
-    // older, already-superseded one (same plan paid twice) would wrongly undo a newer activation too.
+    // Not just "same plan code" — this payment must still BE the factory's current period: its own
+    // `endsAt` has to match what's on the factory row. Plan code alone would also let cancelling an old,
+    // already-superseded payment (same plan paid twice, or an admin's manual grant/extension since) undo
+    // a period it never set up.
+    if (!factory.tariffUntil || factory.tariffUntil.getTime() !== payment.endsAt.getTime()) return "notCurrent" as const;
     const [latest] = await tx
       .select({ id: payments.id })
       .from(payments)
@@ -107,7 +121,7 @@ export async function cancelPayment(paymentId: string, note: string, adminId: st
   if (row === "notFound") return { ok: false, error: "notFound" };
   if (row === "notCurrent") return { ok: false, error: "notCurrent" };
 
-  await invalidateTags([factoryTag(row.factoryId)]);
+  await invalidateTags([factoryTag(row.factoryId), FACTORIES_TAG]);
 
   after(async () => {
     if (!row.factoryEmail) return;

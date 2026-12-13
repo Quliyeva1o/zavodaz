@@ -11,8 +11,19 @@ import { activateTariffAction, type ActivateState } from "@/features/billing/act
 import { Icon } from "@/components/ui/icon";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { formatDateOnly } from "@/lib/date-only";
 
 type Period = "month" | "year";
+
+/** Display-only mirror of the server's `addPeriod` (tariff-change.ts) — the server computes the real
+ * `endsAt`; this just shows the factory what to expect before it commits. */
+function periodRangeLabel(period: Period): string {
+  const start = new Date();
+  const end = new Date(start);
+  if (period === "year") end.setFullYear(end.getFullYear() + 1);
+  else end.setMonth(end.getMonth() + 1);
+  return `${formatDateOnly(start)} – ${formatDateOnly(end)}`;
+}
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -51,6 +62,9 @@ export function CabinetTariffCard({
 }) {
   const [step, setStep] = useState<"closed" | "period" | "bank">(autoOpen ? "period" : "closed");
   const [period, setPeriod] = useState<Period>("month");
+  // docs/13 R3 — generated once, when the bank screen opens, so it is shown BEFORE the transfer (not only
+  // in the post-activation receipt): the factory can write it in the transfer's "Təyinat" field.
+  const [reference, setReference] = useState("");
   const [state, action, pending] = useActionState<ActivateState, FormData>(activateTariffAction, undefined);
   const router = useRouter();
 
@@ -114,7 +128,15 @@ export function CabinetTariffCard({
         closeLabel={t.close}
         actions={
           step === "period" ? (
-            <Button type="button" size="lg" className="w-full" onClick={() => setStep("bank")}>
+            <Button
+              type="button"
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                setReference(`ZV-${crypto.randomUUID().slice(0, 8).toUpperCase()}`);
+                setStep("bank");
+              }}
+            >
               {t.pay}
             </Button>
           ) : state?.ok ? (
@@ -126,6 +148,7 @@ export function CabinetTariffCard({
               <input type="hidden" name="lang" value={lang} />
               <input type="hidden" name="planCode" value={plan.code} />
               <input type="hidden" name="period" value={period} />
+              <input type="hidden" name="reference" value={reference} />
               <Button type="submit" size="lg" className="w-full" disabled={pending}>
                 {t.sendConfirm}
               </Button>
@@ -149,7 +172,7 @@ export function CabinetTariffCard({
         ) : state?.ok ? (
           <div className="flex flex-col gap-2">
             <p className="text-body-md text-green-600">{t.activatedSuccess}</p>
-            <Row label={t.reference} value={state.reference ?? ""} />
+            <Row label={t.reference} value={state.reference ?? reference} />
           </div>
         ) : (
           <dl className="flex flex-col gap-3">
@@ -158,6 +181,8 @@ export function CabinetTariffCard({
             <Row label={t.accountHolder} value={billing.accountHolder} />
             <Row label={t.iban} value={billing.iban} />
             <Row label={t.amountDue} value={amountQ != null ? formatPrice(amountQ) : "—"} />
+            <Row label={t.periodLabel} value={periodRangeLabel(period)} />
+            <Row label={t.reference} value={reference} />
             {billing.note && <p className="text-caption text-gray-500">{billing.note}</p>}
             {state?.error && <p className="text-caption text-red-700">{t.error}</p>}
           </dl>

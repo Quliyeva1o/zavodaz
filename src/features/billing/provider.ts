@@ -5,7 +5,15 @@
 import type { TariffCode } from "@/features/factories/admin";
 import type { TariffPeriod } from "./tariff-change";
 
-export type CheckoutRequest = { factoryId: string; planCode: TariffCode; period: TariffPeriod };
+export type CheckoutRequest = {
+  factoryId: string;
+  planCode: TariffCode;
+  period: TariffPeriod;
+  /** docs/13 R3 — shown to the factory on the bank-transfer screen *before* it clicks "Ödənişi göndərdim"
+   * (so it can be written in the transfer's "Təyinat" field), client-generated when that screen opens. The
+   * manual adapter trusts and reuses it instead of minting its own after the fact. */
+  reference: string;
+};
 export type CheckoutResult = { ok: true; paymentId: string; reference: string } | { ok: false; error: "invalidPlan" | "notFound" | "server" };
 
 export interface PaymentProvider {

@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { isSameOrigin } from "@/features/media/upload-body";
-import { recordHit } from "@/features/stats/buffer";
+import { isStatsRateLimited, recordHit } from "@/features/stats/buffer";
 import { isBotUserAgent } from "@/lib/bot-detect";
+import { clientIpHash } from "@/lib/client-ip";
 import { siteUrl } from "@/lib/env";
 
 const VISITOR_COOKIE = "zv_sid";
@@ -23,6 +24,9 @@ export async function POST(request: NextRequest) {
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   if (!isSameOrigin(request.headers.get("origin"), host, new URL(siteUrl).origin)) return noContent();
   if (isBotUserAgent(request.headers.get("user-agent"))) return noContent();
+  // In-memory, not the DB-backed lib/rate-limit.ts (review finding #7) — a beacon fires on every page view,
+  // so adding a DB write here would undo the whole point of buffering.
+  if (isStatsRateLimited(await clientIpHash())) return noContent();
 
   let data: unknown;
   try {

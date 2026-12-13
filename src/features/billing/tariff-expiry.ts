@@ -1,8 +1,10 @@
 // No "server-only": shared by the cron script (scripts/jobs/tariff-expiry.mts, its own DB client) and,
-// potentially, an admin "run now" action later — same reasoning as features/media/sweep.ts.
+// potentially, an admin "run now" action later — same reasoning as features/media/sweep.ts. Cache
+// invalidation goes through tag-store.ts directly (not lib/cache/tags.ts, which calls next/cache and is
+// "server-only") — the same seam the seed scripts already use outside Next's own runtime.
 import { and, eq, gte, lt, ne } from "drizzle-orm";
 import { factories, notificationPrefs, tariffPlans } from "@/db/schema";
-import type { AnyPgDb } from "@/lib/cache/tag-store";
+import { FACTORIES_TAG, factoryTag, recordTagInvalidations, type AnyPgDb } from "@/lib/cache/tag-store";
 import { formatDateOnly } from "@/lib/date-only";
 import { sendMail } from "@/lib/mail";
 import { tariffExpiredEmail, tariffExpiringEmail } from "@/lib/mail-templates/billing";
@@ -58,10 +60,22 @@ async function expireOverdueTariffs(db: AnyPgDb): Promise<number> {
   for (const row of overdue) {
     try {
       const expiredPlanName = await planName(db, row.tariffCode);
-      await db.transaction(async (tx) => {
-        await tx.update(factories).set({ tariffCode: "standart", tariffUntil: null, tariffRank: 0 }).where(eq(factories.id, row.id));
+      // Conditioned on the row still being overdue with the SAME tariff selected above: a factory that
+      // renewed (or an admin that extended it) between the select and here must not be overwritten
+      // (review finding #3). An empty `returning()` means someone else already changed it — skip the
+      // reconcile/email for this row entirely.
+      const changed = await db.transaction(async (tx) => {
+        const updated = await tx
+          .update(factories)
+          .set({ tariffCode: "standart", tariffUntil: null, tariffRank: 0 })
+          .where(and(eq(factories.id, row.id), eq(factories.tariffCode, row.tariffCode), lt(factories.tariffUntil, new Date())))
+          .returning({ id: factories.id });
+        if (updated.length === 0) return false;
         await reconcileContentLimits(tx, row.id, standart?.limits ?? { products: 0, vacancies: 0 });
+        return true;
       });
+      if (!changed) continue;
+      await recordTagInvalidations(db, [factoryTag(row.id), FACTORIES_TAG]);
       if (row.userId && row.email && (await tariffExpiryOptedIn(db, row.userId))) {
         await sendMail({ to: [row.email], ...tariffExpiredEmail("az", expiredPlanName) });
       }

@@ -496,7 +496,7 @@ export const az = {
       yearly: "İllik (10% endirimlə) - {price}",
       pay: "Ödəniş et",
       bankTitle: "Bank köçürməsi",
-      bankIntro: "Aşağıdakı hesaba köçürmə edin, sonra \"Ödənişi göndərdim\" düyməsinə basın.",
+      bankIntro: "Aşağıdakı hesaba köçürmə edin (\"Təyinat\" sahəsinə referans kodunu yazın), sonra \"Ödənişi göndərdim\" düyməsinə basın.",
       bankName: "Bank adı",
       accountHolder: "Hesab sahibi",
       iban: "IBAN",
@@ -506,7 +506,6 @@ export const az = {
       sendConfirm: "Ödənişi göndərdim",
       activatedSuccess: "Tarifiniz aktivləşdi!",
       error: "Xəta baş verdi, yenidən cəhd edin",
-      cancel: "Ləğv et",
       close: "Bağla",
     },
     stats: {

@@ -490,7 +490,7 @@ export const en: Dictionary = {
       yearly: "Yearly (10% off) - {price}",
       pay: "Pay",
       bankTitle: "Bank transfer",
-      bankIntro: "Transfer to the account below, then click \"I've sent the payment\".",
+      bankIntro: "Transfer to the account below (put the reference code in the \"Purpose\" field), then click \"I've sent the payment\".",
       bankName: "Bank name",
       accountHolder: "Account holder",
       iban: "IBAN",
@@ -500,7 +500,6 @@ export const en: Dictionary = {
       sendConfirm: "I've sent the payment",
       activatedSuccess: "Your plan is now active!",
       error: "Something went wrong, try again",
-      cancel: "Cancel",
       close: "Close",
     },
     stats: {

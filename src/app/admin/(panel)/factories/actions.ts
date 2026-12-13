@@ -8,6 +8,8 @@ import { requireAdmin } from "@/lib/auth";
 import { FACTORIES_TAG, factoryTag, invalidateTags, REDIRECTS_TAG } from "@/lib/cache/tags";
 import { uniqueSlug } from "@/features/catalog/slug";
 import { factoryRawFromForm, factoryToRaw, parseFactory, tariffRankOf, type FactoryRaw } from "@/features/factories/admin";
+import { getTariffs } from "@/features/tariffs/queries";
+import { reconcileContentLimits } from "@/features/billing/limit-enforcement";
 import { coverRef, coverUploadUsable, factorySlugTaken, missingDictRefs, type CoverRef } from "@/features/factories/admin-db";
 import { recordSlugChange, releaseFactorySlug } from "@/features/factory/slug-redirect";
 import { uploadUsable } from "@/features/factory/admin-content-db";
@@ -112,10 +114,22 @@ export async function saveFactory(_prev: FactoryState, form: FormData): Promise<
   try {
     if (id) {
       // The slug update and its redirect rows are one transaction (R4); the old slug is read under a row lock.
+      // A tariff change here must also reconcile product/vacancy limits (docs/13 review finding #9) — the
+      // factory's own kabinet flow and the cron already do this, so an admin-driven tariff change is the
+      // one path that previously left too many listings published (downgrade) or stuck hidden (upgrade).
+      const tariffChanged = (before: { tariffCode: string } | undefined) => !before || before.tariffCode !== data.tariffCode;
       redirectsChanged = await db.transaction(async (tx) => {
-        const [old] = await tx.select({ slug: factories.slug, status: factories.status }).from(factories).where(eq(factories.id, id)).for("update");
+        const [old] = await tx
+          .select({ slug: factories.slug, status: factories.status, tariffCode: factories.tariffCode })
+          .from(factories)
+          .where(eq(factories.id, id))
+          .for("update");
         await tx.update(factories).set(row).where(eq(factories.id, id));
         if (old && old.slug !== slug) await recordSlugChange(tx, old.slug, slug);
+        if (tariffChanged(old)) {
+          const plan = (await getTariffs()).find((p) => p.code === data.tariffCode);
+          await reconcileContentLimits(tx, id, plan?.limits ?? { products: 0, vacancies: 0 });
+        }
         return !!old && (old.slug !== slug || old.status !== data.status);
       });
       savedId = id;
