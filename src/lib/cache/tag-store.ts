@@ -25,6 +25,8 @@ export const NEWS_TAG = "news";
 export const newsTag = (id: string) => `news:${id}`;
 /** All banner slots (admin → Bannerlər). */
 export const BANNERS_TAG = "banners";
+/** Bank transfer details shown on the "Ödənişi göndərdim" screen (admin → Ödənişlər, docs/13 R4). */
+export const BILLING_TAG = "billing";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any drizzle Postgres database or transaction
 export type AnyPgDb = PgDatabase<PgQueryResultHKT, any, any>;
