@@ -77,7 +77,7 @@ export default async function CabinetProductsPage({ params, searchParams }: Page
             title={t.cabinet.products.limitModalTitle}
             text={t.cabinet.products.limitModalText}
             ctaLabel={t.cabinet.products.limitModalCta}
-            ctaHref={href("tariffs", lang)}
+            ctaHref={cabinetPath("tariffs", lang)}
             closeLabel={t.cabinet.products.close}
           />
         </>,

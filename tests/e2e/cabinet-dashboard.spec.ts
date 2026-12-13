@@ -113,17 +113,15 @@ test("cover/logo, gallery, certificates, video and PDF catalogues all save to my
   await expect(page.getByRole("img", { name: "Şəkil 1" })).toHaveCount(0);
 });
 
-test("step 8: Məhsullar/Vakansiyalar are now real links; Tariflər/Statistika stay disabled", async ({ page }) => {
+test("step 8/9: Məhsullar/Vakansiyalar/Tariflər are now real links; Statistika stays disabled", async ({ page }) => {
   await gotoHydrated(page, "/daxil-ol");
   await page.getByLabel("İstifadəçi adı").fill(USERNAME);
   await page.getByLabel("Şifrə").fill(PASSWORD);
   await page.getByRole("button", { name: "Daxil ol" }).click();
   await expect(page).toHaveURL(/\/kabinet$/);
-  for (const label of ["Məhsullar", "Vakansiyalar"]) {
+  for (const label of ["Məhsullar", "Vakansiyalar", "Tariflər"]) {
     await expect(page.getByRole("link", { name: label })).toBeVisible();
   }
-  for (const label of ["Tariflər", "Statistika"]) {
-    await expect(page.getByRole("link", { name: label })).toHaveCount(0);
-    await expect(page.locator("nav [aria-disabled]", { hasText: label })).toBeVisible();
-  }
+  await expect(page.getByRole("link", { name: "Statistika" })).toHaveCount(0);
+  await expect(page.locator("nav [aria-disabled]", { hasText: "Statistika" })).toBeVisible();
 });

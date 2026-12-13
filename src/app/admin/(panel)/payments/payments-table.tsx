@@ -8,9 +8,13 @@ const th = "px-4 py-3 text-left text-body-sm font-semibold";
 const td = "px-4 py-3 text-body-sm align-top";
 
 const formatAmount = (q: number) => `${(q / 100).toFixed(2)} ₼`;
-const formatDate = (d: Date) => new Intl.DateTimeFormat("az", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Baku" }).format(d);
 
-function Row({ item }: { item: PaymentItem }) {
+/** `createdAt` arrives pre-formatted (page.tsx's `formatDateTime`) — a client component must not format
+ * a locale-aware date itself: Node's and the browser's ICU data for "az" can disagree, which is exactly
+ * the hydration mismatch the admin panel's shared helper (registrations-table's pattern) avoids. */
+export type PaymentRow = Omit<PaymentItem, "createdAt"> & { createdAt: string };
+
+function Row({ item }: { item: PaymentRow }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [pending, startTransition] = useTransition();
@@ -26,7 +30,7 @@ function Row({ item }: { item: PaymentItem }) {
 
   return (
     <tr className="border-b border-gray-100 align-top hover:bg-gray-50">
-      <td className={td}>{formatDate(item.createdAt)}</td>
+      <td className={td}>{item.createdAt}</td>
       <td className={td}>
         <a href={`/admin/factories/${item.factoryId}`} className="underline">
           {item.factoryName}
@@ -74,7 +78,7 @@ function Row({ item }: { item: PaymentItem }) {
   );
 }
 
-export function PaymentsTable({ items }: { items: PaymentItem[] }) {
+export function PaymentsTable({ items }: { items: PaymentRow[] }) {
   if (items.length === 0) return <p className="text-body-md text-gray-500">Hələ ödəniş yoxdur.</p>;
   return (
     <div className="overflow-x-auto rounded-[10px] bg-white">

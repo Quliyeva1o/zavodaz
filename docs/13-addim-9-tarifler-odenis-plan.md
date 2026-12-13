@@ -110,7 +110,7 @@ vacancies.hidden_by_limit    boolean not null default false   -- R11
 
 | Tapşırıq | Vəziyyət |
 |---|---|
-| 1: DB sxemi + seed + bank ayarları | gözləyir |
+| 1: DB sxemi + seed + bank ayarları | ✅ (7e8840b) |
 | 2: Kabinet Tariflər/Aktiv Tarif + qoşulma axını | gözləyir |
 | 3: Admin Tariflər və Ödənişlər | gözləyir |
 | 4: Statistika toplama + kabinet UI | gözləyir |
