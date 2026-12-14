@@ -1,6 +1,6 @@
 // Sitemap rows for factories and products. No "server-only" / next/cache: the cached wrappers are in ./sitemap-queries.ts.
 // R12: no OFFSET. Products are chunked by id range, factories by the id boundaries of a cached list: every chunk is an index range scan.
-import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNotNull, lt, ne, or, sql } from "drizzle-orm";
 import { factories, products } from "@/db/schema";
 import type { AnyPgDb } from "@/lib/cache/tag-store";
 
@@ -13,6 +13,10 @@ export type FactorySitemapRow = { slug: string; updatedAt: Date };
 export type ProductSitemapRow = { id: number; slug: string; factorySlug: string; updatedAt: Date };
 
 const publishedFactory = eq(factories.status, "published");
+// spec §7.3: a profile with neither a description nor an image is noindex (factory/[slug] page.tsx's
+// emptyProfile) — it stays out of the sitemap too, the same "gap within the id range" the comment below
+// already allows for deleted/unpublished rows (Addım 10).
+const sitemapWorthy = or(ne(factories.about, ""), isNotNull(factories.coverId), isNotNull(factories.logoId));
 const publishedProduct = and(eq(products.status, "published"), publishedFactory);
 
 export const filesFor = (total: number) => Math.max(1, Math.ceil(total / SITEMAP_ENTITIES_PER_FILE));
@@ -49,7 +53,7 @@ export async function listSitemapFactories(db: AnyPgDb, boundaries: string[], in
   return db
     .select({ slug: factories.slug, updatedAt: factories.updatedAt })
     .from(factories)
-    .where(and(publishedFactory, gte(factories.id, from), to === undefined ? undefined : lt(factories.id, to)))
+    .where(and(publishedFactory, sitemapWorthy, gte(factories.id, from), to === undefined ? undefined : lt(factories.id, to)))
     .orderBy(asc(factories.id))
     .limit(SITEMAP_ENTITIES_PER_FILE);
 }
