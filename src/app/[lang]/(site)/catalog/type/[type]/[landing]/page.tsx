@@ -32,6 +32,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const scope: CatalogScope = { types: [type], landing: { kind: landing.kind, slug } };
   const filter = parseCatalogParams(await searchParams, scope);
   // Cached query shared with the page itself; a landing without results is `noindex` (it stays out of the sitemap too).
+  // Addım 2 planı (R-sənədsiz, "İndekslənir: ... ən azı 1 nəticəsi olan landing") spec §7.4-ün "ən azı 3 zavod"
+  // tələbini qəsdən sadələşdirib: bu, Addım 10-da yenidən açılmayan, əvvəlcədən qəbul edilmiş qərardır.
   const { total } = await getCatalogPage(normalizeCatalogFilter(filter, await getDictionaries(), scope));
   return catalogMetadata({
     lang,

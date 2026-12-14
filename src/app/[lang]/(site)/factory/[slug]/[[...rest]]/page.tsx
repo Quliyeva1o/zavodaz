@@ -94,7 +94,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const page = tab === "vacancies" || tab === "products" ? parsePageParam(sp.page) : 1;
   const query = page > 1 ? `?page=${page}` : "";
   const urls = localizedPaths((x) => factoryHref(factory.slug, x, tab) + query);
-  const noindex = preview || (tab === "vacancies" && page > 1);
+  // spec §7.3: a profile with neither a description nor an image is "thin content" — noindex on every tab.
+  const emptyProfile = !factory.about.trim() && !factory.cover && !factory.logo;
+  const noindex = preview || emptyProfile || (tab === "vacancies" && page > 1);
   return {
     title,
     description: description || undefined,
