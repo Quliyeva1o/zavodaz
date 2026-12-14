@@ -92,7 +92,11 @@ export type VacancyDetail = {
   factorySlug: string;
 };
 
-/** `/vakansiyalar/{slug}`: null unless the vacancy is open and its factory published (→ 404). */
+/**
+ * `/vakansiyalar/{slug}`: null unless the vacancy is published and its factory published (→ 404) — open or
+ * expired, the page itself tells the two apart (spec §7.3: an expired one shows "Müddəti bitib" and noindex,
+ * not a 404; the proxy answers a 410 once 30 days have passed, see lib/cache/vacancy-gone-proxy.ts).
+ */
 export async function getVacancyBySlug(slug: string): Promise<VacancyDetail | null> {
   "use cache";
   cacheLife("hours"); // expiresAt elapses silently (no invalidateTags call) — "max" would serve a closed vacancy indefinitely, same reasoning as getFactoryVacancies
@@ -114,6 +118,18 @@ export async function getVacancyBySlug(slug: string): Promise<VacancyDetail | nu
     .from(vacancies)
     .innerJoin(factories, eq(factories.id, vacancies.factoryId))
     .leftJoin(dictCities, eq(dictCities.id, vacancies.cityId))
-    .where(and(eq(vacancies.slug, slug), openPublicVacancies));
+    .where(and(eq(vacancies.slug, slug), eq(vacancies.status, "published"), eq(factories.status, "published")));
   return row ?? null;
+}
+
+/** Open vacancies (spec §7.3: an expired one leaves the sitemap), for sitemap.ts. */
+export async function getVacancySitemapRows(): Promise<{ slug: string; updatedAt: Date }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(FACTORIES_TAG);
+  return db
+    .select({ slug: vacancies.slug, updatedAt: vacancies.updatedAt })
+    .from(vacancies)
+    .innerJoin(factories, eq(factories.id, vacancies.factoryId))
+    .where(openPublicVacancies);
 }

@@ -111,6 +111,7 @@ export const az = {
       phone: "Telefon",
       email: "E-Mail",
       apply: "Müraciət et",
+      expired: "Bu vakansiyanın müddəti bitib, artıq müraciət qəbul olunmur.",
     },
     apply: {
       modalTitle: "Vakansiyaya Müraciət",

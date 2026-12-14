@@ -41,6 +41,8 @@ Hesabdakı digər saytlara (marketinq.az, podcast.az, …) toxunulmur.
    (`UPLOAD_DIR` `.env`-dəkindən fərqlidirsə, burada da eynisini yaz.)
    **Tarif bitmə cron-u** (Addım 9): 7/1 gün qalmış email-lər, bitmiş tarifləri Standart-a salır:
    `0 6 * * * cd $HOME/zavod-src && PATH=/opt/alt/alt-nodejs22/root/usr/bin:$PATH npm run --silent jobs:tariff-expiry >> $HOME/zavod-app/shared/tariff-expiry.log 2>&1`
+   **`rate_limits` təmizləmə cron-u** (Addım 10): hər pəncərə ən çox bir gündür, köhnələrini silir:
+   `0 5 * * * cd $HOME/zavod-src && PATH=/opt/alt/alt-nodejs22/root/usr/bin:$PATH npm run --silent jobs:cleanup-rate-limits >> $HOME/zavod-app/shared/cleanup-rate-limits.log 2>&1`
 10. **Yoxla:** https://new.zavod.az — header/footer, dillər, /admin girişi, robots.txt `Disallow: /`.
 11. **İlk deploy-da müştəri IP-sinin yoxlanması (məcburi):** `CLIENT_IP_FROM` və LiteSpeed-in `X-Forwarded-For` başlığı real ziyarətçi IP-sini verməlidir.
     Səbəb: sorğu limitləri (əlaqə formu, reytinq) və "bir IP-dən bir zavoda ≤ 3 səs" qaydası IP-nin hash-inə bağlıdır; app proksinin öz ünvanını (və ya boş dəyəri) görsə,
@@ -88,9 +90,9 @@ JS/CSS ötürmə ölçüsünə ən çox təsir edən budur (brotli gzip-dən ~17
 ## Buraxılışdan əvvəl (zavod.az-a keçməzdən öncə)
 - [ ] Seed-dəki lorem/Figma mətnlərini real məzmunla əvəz et (admin): FAQ sualları, İstifadəçi qaydaları və Məxfilik siyasəti mətni,
       Tariflər səhifəsinin giriş mətni və SEO təsviri; hər səhifədə EN və RU sahələrini doldur (boş qalan AZ-a düşür).
-- [ ] `contact_messages` (şəxsi məlumat: ad, e-mail, telefon) üçün saxlama müddəti qərarlaşdır (məs. 12 ay) və köhnələrini silən
-      cron qur; `rate_limits` cədvəlindən vaxtı keçmiş sətirləri təmizləyən cron əlavə et (məs. gündə bir dəfə
-      `delete from rate_limits where window_start < now() - interval '1 day'`).
+- [x] `rate_limits` cədvəlindən vaxtı keçmiş sətirləri təmizləyən cron (Addım 10): `jobs:cleanup-rate-limits`, yuxarıdakı "A" bölməsinə əlavə edildi.
+- [ ] `contact_messages` (şəxsi məlumat: ad, e-mail, telefon) üçün saxlama müddəti qərarlaşdır (məs. 12 ay) və köhnələrini silən cron qur —
+      müddəti istifadəçi qərarlaşdırmalıdır (Addım 10-da hələ soruşulmayıb/qərarlaşdırılmayıb).
 - [ ] Əlaqə formu limiti IP başına saatda 5 mesajdır: mobil operatorların CGNAT-ı arxasında çox istifadəçi bir IP paylaşır —
       ilk həftələrdə `rate_limits`-də limitə çatan `contact:%` açarlarını izlə, lazım olsa limiti artır.
 - [ ] `shared/.env`-də `SITE_NOINDEX`-i sil (və ya `0` et), `SITE_URL=https://zavod.az` yaz, sonra `deploy.sh` ilə yenidən build et

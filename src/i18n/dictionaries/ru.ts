@@ -113,6 +113,7 @@ export const ru: Dictionary = {
       phone: "Телефон",
       email: "E-Mail",
       apply: "Откликнуться",
+      expired: "Срок этой вакансии истёк, заявки больше не принимаются.",
     },
     apply: {
       modalTitle: "Отклик на вакансию",

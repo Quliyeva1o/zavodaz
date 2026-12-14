@@ -339,6 +339,13 @@ test("vacancies: 8, 'Daha çox göstər' → ?page=2 shows all 10 (also without 
   await expect(page.getByText("Hazırda açıq vakansiya yoxdur")).toBeVisible();
 });
 
+test("published but empty profile (no description, no image) is noindex on every tab (spec §7.3, thin content)", async ({ page }) => {
+  for (const tab of ["", "/vakansiyalar"]) {
+    await page.goto(`/fabrik/e2e-fp-empty${tab}`);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+  }
+});
+
 test("draft, hidden and unknown factories are not found (soft 404 + noindex); an admin sees a draft with ?preview=1", async ({ page }) => {
   for (const url of ["/fabrik/e2e-fp-draft", "/fabrik/e2e-fp-hidden/media", "/fabrik/e2e-fp-nope", "/fabrik/e2e-fp-draft?preview=1"]) {
     await page.goto(url);

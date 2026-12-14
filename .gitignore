@@ -12,5 +12,6 @@ test-results/
 design/.cache/
 next-env.d.ts
 playwright-report/
+lighthouse-*.report.json
 design/manual-export/
 .claude/

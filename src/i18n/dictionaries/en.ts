@@ -113,6 +113,7 @@ export const en: Dictionary = {
       phone: "Phone",
       email: "E-mail",
       apply: "Apply",
+      expired: "This vacancy has closed and no longer accepts applications.",
     },
     apply: {
       modalTitle: "Apply for the Vacancy",

@@ -1,12 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLocale, locales } from "@/i18n/config";
+import { defaultLocale, locales, type Locale } from "@/i18n/config";
+import { dict } from "@/i18n/dictionaries";
 import { resolvePublicPath } from "@/i18n/routes";
 import { customSlugRedirectFor } from "@/lib/cache/custom-slug-proxy";
 import { productRedirectFor } from "@/lib/cache/product-proxy";
 import { redirectFor } from "@/lib/cache/redirect-proxy";
+import { isVacancyGone } from "@/lib/cache/vacancy-gone-proxy";
 
 // Internal routes whose slugs can be renamed: a factory (with its tabs and products), a catalog landing and a news article.
 const RENAMEABLE = new RegExp(`^/(?:${locales.join("|")})/(?:factory/|catalog/type/[^/]+/[^/]+$|news/[^/]+$)`);
+// A single vacancy's detail page (not the /vacancies list): spec §7.3, 30+ days past expiry is a real 410.
+const VACANCY_DETAIL = new RegExp(`^/(${locales.join("|")})/vacancies/([^/]+)$`);
 
 // Proxy runs on the Node.js runtime by default (Next 16), so it can read the database: the redirect map is one query
 // per change (see lib/cache/redirect-proxy.ts), never one per request.
@@ -31,6 +35,11 @@ export async function proxy(request: NextRequest) {
           url.pathname = canonical;
           return NextResponse.redirect(url, 301);
         }
+      }
+      const vacancyMatch = resolved.internal.match(VACANCY_DETAIL);
+      if (vacancyMatch && (await isVacancyGone(vacancyMatch[2]))) {
+        const lang = vacancyMatch[1] as Locale;
+        return new NextResponse(dict(lang).vacancies.detail.expired, { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
       url.pathname = resolved.internal;
       return NextResponse.rewrite(url);

@@ -6,6 +6,7 @@ import { href } from "@/i18n/routes";
 import { getVacancyBySlug } from "@/features/vacancies/queries";
 import { getFactoryBySlug } from "@/features/factory/queries";
 import { formatDay, salaryText } from "@/features/factory/view";
+import { SITE_NAME } from "@/features/pages/seo-title";
 import { siteUrl } from "@/lib/seo";
 import { breadcrumbJsonLd, jobPostingJsonLd, JsonLd } from "@/lib/structured-data";
 import { Breadcrumb } from "@/components/page/breadcrumb";
@@ -16,12 +17,24 @@ import { VacancyApplyModal } from "@/components/vacancies/vacancy-apply-modal";
 // On-demand ISR (same R12 ruling as the news/factory detail pages): blocking render for an unknown slug.
 export const instant = false;
 
+const isExpired = (v: { expiresAt: Date | null }) => v.expiresAt !== null && v.expiresAt.getTime() <= Date.now();
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/vacancies/[slug]">): Promise<Metadata> {
   const { lang: l, slug } = await params;
   const lang = l as Locale;
   const v = await getVacancyBySlug(slug);
   if (!v) return {};
-  return { title: v.title, description: v.description.slice(0, 160), alternates: { canonical: href("vacancies", lang, v.slug) } };
+  const factory = await getFactoryBySlug(v.factorySlug);
+  if (!factory) return {};
+  // spec §7.1: "{Vəzifə} — {Şirkət}, {Şəhər} | Zavod.az"; spec §7.3: an expired vacancy stays reachable
+  // (soft "Müddəti bitib" view) but leaves the index.
+  const title = `${v.title} — ${factory.name}${v.cityName ? `, ${v.cityName[lang]}` : ""} | ${SITE_NAME}`;
+  return {
+    title,
+    description: v.description.slice(0, 160),
+    alternates: { canonical: href("vacancies", lang, v.slug) },
+    robots: isExpired(v) ? { index: false, follow: true } : undefined,
+  };
 }
 
 /**
@@ -40,6 +53,7 @@ export default async function VacancyDetailPage({ params }: PageProps<"/[lang]/v
   const url = siteUrl + href("vacancies", lang, v.slug);
   const salary = salaryText(v.salary, v.currency);
   const d = t.vacancies.detail;
+  const expired = isExpired(v);
 
   const rows: { label: string; value: string }[] = [];
   if (v.cityName) rows.push({ label: d.city, value: v.cityName[lang] });
@@ -81,7 +95,13 @@ export default async function VacancyDetailPage({ params }: PageProps<"/[lang]/v
             <h2 className="text-subtitle-1-medium text-brand-950">{d.about}</h2>
             <Prose text={v.description} />
           </div>
-          <VacancyApplyModal lang={lang} vacancyId={v.id} triggerLabel={d.apply} t={t.vacancies.apply} />
+          {expired ? (
+            <p role="status" className="text-body-md text-gray-500">
+              {d.expired}
+            </p>
+          ) : (
+            <VacancyApplyModal lang={lang} vacancyId={v.id} triggerLabel={d.apply} t={t.vacancies.apply} />
+          )}
         </article>
         <div className="flex flex-col gap-[30px] lg:col-start-2 lg:row-start-1">
           <ContactCard lang={lang} factory={factory} />

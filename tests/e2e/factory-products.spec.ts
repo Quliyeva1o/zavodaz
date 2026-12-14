@@ -57,11 +57,15 @@ test.beforeAll(async () => {
   test.setTimeout(60_000);
   await cleanup();
   const base = { type: "fabrik", status: "published" };
-  const [main] = await sql<{ id: string }[]>`insert into factories ${sql({ ...base, slug: SLUG, name: NAME, updated_at: new Date("2025-03-04T05:06:07Z") })} returning id`;
+  // `about` text: spec §7.3 — a published factory with neither a description nor an image is thin content (noindex);
+  // this fixture is about the products tab, not that rule, so it needs minimal real content to stay indexable.
+  const [main] = await sql<{ id: string }[]>`insert into factories ${sql({ ...base, slug: SLUG, name: NAME, about: "E2E test təsviri.", updated_at: new Date("2025-03-04T05:06:07Z") })} returning id`;
   const [hiddenFactory] = await sql<{ id: string }[]>`insert into factories ${sql({ ...base, slug: "e2e-fpr-hidden", name: "E2E gizli zavod", status: "hidden" })} returning id`;
   const [draftFactory] = await sql<{ id: string }[]>`insert into factories ${sql({ ...base, slug: "e2e-fpr-draft", name: "E2E qaralama zavod", status: "draft" })} returning id`;
   const [other] = await sql<{ id: string }[]>`insert into factories ${sql({ ...base, slug: "e2e-fpr-other", name: "E2E başqa zavod" })} returning id`;
-  factoryIds.push(main.id, hiddenFactory.id, draftFactory.id, other.id);
+  // Published, but neither a description nor an image: spec §7.3, noindex — and out of the factory sitemap too.
+  const [emptyProfile] = await sql<{ id: string }[]>`insert into factories ${sql({ ...base, slug: "e2e-fpr-empty", name: "E2E boş profil" })} returning id`;
+  factoryIds.push(main.id, hiddenFactory.id, draftFactory.id, other.id, emptyProfile.id);
 
   const files = [
     { factory_id: main.id, media_id: await pdf(Math.round(2.5 * MB)), title: "Kataloq A", sort: 0 },
@@ -288,6 +292,7 @@ test("sitemaps: the factory file has the main URL only (3 languages, hreflang, l
   expect(locs(factories).filter((l) => l.includes(`${SLUG}/`)), "no tab URLs").toEqual([]);
   expect(factories).not.toContain("e2e-fpr-hidden");
   expect(factories).not.toContain("e2e-fpr-draft");
+  expect(factories, "published but thin content (spec §7.3) stays out of the sitemap too").not.toContain("e2e-fpr-empty");
   const entry = factories.split("<url>").find((e) => e.includes(`/fabrik/${SLUG}</loc>`)) ?? "";
   expect(entry).toContain("<lastmod>2025-03-04T05:06:07.000Z</lastmod>");
   expect(entry).toContain(`/ru/fabrika/${SLUG}"`);
