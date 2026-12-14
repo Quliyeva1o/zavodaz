@@ -43,6 +43,61 @@ SEO tərəfində tapılan konkret boşluqlar (Tapşırıq 1-də düzəldiləcək
 
 ---
 
+## Tapşırıqların icrası
+
+| Tapşırıq | Vəziyyət |
+|---|---|
+| 1: SEO yekun yoxlaması | ✅ (a83545e) |
+| 2: Lighthouse | ✅ (c113f26) |
+| 3: Yük testi | ✅ (c113f26-lə birgə sənədləşib) |
+| 4: Deploy hazırlığının son baxışı | ✅ (bfe9cb6) |
+| 5: Tam reqressiya + final review | 🔄 |
+
+### Tapşırıq 1 — tapılan və düzəldilən boşluqlar
+
+- **Vakansiya sitemap-ı yazıldı** (`src/app/sitemap.ts` + `getVacancySitemapRows`) — açıq (bitməmiş) vakansiyalar, spec §7.5.
+- **Vakansiya detal səhifəsinin title-ı** spec §7.1 şablonuna uyğunlaşdırıldı: `{Vəzifə} — {Şirkət}, {Şəhər} | Zavod.az` (əvvəl yalnız vəzifə adı idi, sayt adı belə yox idi).
+- **Bitmiş vakansiya:** 30 günə qədər "Müddəti bitib" (200, noindex) göstərir, 30 gündən sonra proxy-dən real HTTP 410 (`src/lib/cache/vacancy-gone-proxy.ts`, spec §7.3).
+- **Boş zavod profili** (nə təsvir, nə şəkil) bütün tablarda noindex olur (spec §7.3, "zəif məzmun").
+- **Toxunulmadı (qəsdli, test edilmiş əvvəlki qərarlar):**
+  - Landing sitemap həddi (`count >= 1`, spec-in "ən azı 3"-ü əvəzinə) — Addım 2-nin öz sadələşdirməsi (`05-addim-2-katalog-plan.md`, "ən azı 1 nəticəsi olan landing"), mövcud e2e testlər (`catalog.spec.ts`) bunu dəqiq yoxlayır. Mən əvvəlcə bunu səhvən "boşluq" kimi dəyişdim, testlər pozuldu, araşdırıb geri qaytardım — yalnız şərhlə sənədləşdirdim.
+  - Zavod səhifəsinin title-ı şəhərsiz (`{Ad} — {Tip} | Zavod.az`, spec-in `{Ad} — {Tip}, {Şəhər}`-i əvəzinə) — Addım 3-ün öz qərarı (`06-addim-3-zavod-plan.md`).
+
+### Tapşırıq 2 — Lighthouse nəticələri
+
+Standalone production server (`deploy.sh`-in istifadə etdiyi eyni `node .next/standalone/server.js`, `next start` DEYİL — o, standalone-la işləmir və süni şəkildə yavaş ölçür), mobil, simulyasiya edilmiş Slow 4G:
+
+| Səhifə | LCP (hədəf <2000ms) | CLS (hədəf <0.05) | TBT (hədəf <200ms, INP-nin lab proksisi) | TTFB (hədəf <200ms) |
+|---|---|---|---|---|
+| Ana səhifə | 1585 ms ✅ | 0.000 ✅ | **~6000 ms ❌** | 11 ms ✅ |
+| Kataloq | 788 ms ✅ | 0.000 ✅ | 33 ms ✅ | 45 ms ✅ |
+| Zavod | 628 ms ✅ | 0.000 ✅ | 32 ms ✅ | 45 ms ✅ |
+| Axtarış | 624 ms ✅ | 0.000 ✅ | 34 ms ✅ | 29 ms ✅ |
+
+**Ana səhifənin TBT-si araşdırıldı, həll edilmədi (dəqiq səbəb tapılmadı):**
+- Şəbəkə sorğularının hamısı ~300ms-də bitir (resurs yükləməsi deyil).
+- `bootup-time` auditi bu bloku demək olar tamamilə "Unattributable" kateqoriyasına yazır (JS "scripting" yalnız ~2ms) — kodun özünün icrası deyil.
+- Tətbiqin öz kodunda davamlı animasiya/`requestAnimationFrame`/`setInterval` loop-u tapılmadı (bax `src/components/home/*`).
+- Throttling olmadan təkrarlandı: hələ də ~1.4s "Unattributable" blok var (nisbət throttling əmsalına uyğundur — CPU-bağlı, şəbəkə deyil).
+- Xam trace-də 36-40 compositor frame submission + 88 "Layer:created" + Chrome-daxili `AIPageContentGenerationMainFrame` hadisəsi görünür — bunlar headless Chrome-un `--headless=new` rendering/compositor xüsusiyyəti ola bilər, tətbiqin kodunun deyil.
+- **Tövsiyə:** canlıya keçməzdən əvvəl ana səhifə real Chrome-da (headless yox) və ya PageSpeed Insights/real mobil cihazda yenidən yoxlanılsın — bu, kodda düzəliş olmadan "false positive" ola bilər, amma əmin olmaq üçün insan təsdiqi lazımdır.
+
+### Tapşırıq 3 — yük testi nəticələri
+
+`zavod_load` bazası (20 000 zavod, 253 645 məhsul, 41 970 vakansiya, 5 000 xəbər — spec-in 10k/300k/50k/5k hədəfinə yaxın miqyasda, əvvəlki sessiyada hazırlanıb): `perf:catalog`, `perf:factory`, `perf:search`, `perf:news` — **hamısı 50ms qapısı daxilində** (ən yavaşı: axtarışın geniş söz sorğusu ~33ms median). `perf:js` — bütün səhifələr 150 000 B büdcəsi daxilində (137–142 KB aralığında), reqressiya yoxdur.
+
+### Tapşırıq 4 — deploy hazırlığı
+
+`deploy/cpanel/` skriptləri (`deploy.sh`, `rollback.sh`, `backup.sh`, `check-server.sh`, `app.js`, `env.example`, `.htaccess`) tam oxundu — hamısı spec §11-ə uyğundur, əlavə boşluq tapılmadı. README-nin "Buraxılışdan əvvəl" siyahısındakı köhnə TODO-lardan biri tamamlandı: **`rate_limits` təmizləmə cron-u** (`jobs:cleanup-rate-limits`) yazıldı və cron sətri əlavə olundu. **`contact_messages` saxlama müddəti TOXUNULMADI** — bu, şəxsi məlumat siyasəti qərarıdır, istifadəçi verməlidir (aşağıdakı açıq suala bax).
+
+---
+
+## Açıq qalan sual (istifadəçiyə, bu sessiyanın sonunda)
+
+**`contact_messages` cədvəlində (ad, e-poçt, telefon) saxlanan əlaqə mesajları nə qədər müddət saxlanılsın?** (README-nin köhnə qeydi "məs. 12 ay" təklif edir, amma bu, mənim qərarım ola bilməz — şəxsi məlumat saxlama siyasətidir.) Qərar veriləndə müvafiq təmizləmə cron-u (`jobs:cleanup-contact-messages` və s.) eyni naxışla yazıla bilər.
+
+---
+
 ## Bu sessiyaya DAXİL DEYİL (ayrıca təsdiq tələb edir, "əməliyyat" kimi aparılır, kod review-a aid deyil)
 
 İstifadəçinin qərarına görə (yuxarı bax) bu addımlar **bu sessiyada edilmir**, yalnız Tapşırıq 1-5 bitəndə, ayrıca açıq-aydın təsdiqdən sonra sonrakı sessiyada başlanacaq:
