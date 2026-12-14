@@ -51,7 +51,7 @@ SEO tərəfində tapılan konkret boşluqlar (Tapşırıq 1-də düzəldiləcək
 | 2: Lighthouse | ✅ (c113f26) |
 | 3: Yük testi | ✅ (c113f26-lə birgə sənədləşib) |
 | 4: Deploy hazırlığının son baxışı | ✅ (bfe9cb6) |
-| 5: Tam reqressiya + final review | 🔄 |
+| 5: Tam reqressiya + final review | ✅ (72fd956) |
 
 ### Tapşırıq 1 — tapılan və düzəldilən boşluqlar
 
@@ -90,11 +90,21 @@ Standalone production server (`deploy.sh`-in istifadə etdiyi eyni `node .next/s
 
 `deploy/cpanel/` skriptləri (`deploy.sh`, `rollback.sh`, `backup.sh`, `check-server.sh`, `app.js`, `env.example`, `.htaccess`) tam oxundu — hamısı spec §11-ə uyğundur, əlavə boşluq tapılmadı. README-nin "Buraxılışdan əvvəl" siyahısındakı köhnə TODO-lardan biri tamamlandı: **`rate_limits` təmizləmə cron-u** (`jobs:cleanup-rate-limits`) yazıldı və cron sətri əlavə olundu. **`contact_messages` saxlama müddəti TOXUNULMADI** — bu, şəxsi məlumat siyasəti qərarıdır, istifadəçi verməlidir (aşağıdakı açıq suala bax).
 
+### Tapşırıq 5 — final whole-branch review (opus) nəticəsi
+
+0 Critical, 2 Important, 5 Minor. Hamısı düzəldildi (72fd956):
+- **I1:** boş profilli zavodlar factory sitemap-ından da çıxarıldı (əvvəl yalnız noindex idi, sitemap-da qalırdı).
+- **I2:** proxy-nin 410 yoxlaması indi `getVacancyBySlug` ilə eyni ictimai qapını (published+published) tələb edir — əvvəl qaralama/gizli vakansiya da 410 qaytarırdı.
+- Minor-lar: 410 cavabına mətn bədən, `chrome-launcher` aşkar dependency, `.gitignore`-a lighthouse report-ları, `cleanupRateLimits`-in yaddaş-səmərəli versiyası.
+- Yeni testlər yazılarkən öz testimdə (vacancy-seo.spec.ts) tapılan əlavə bug da (cleanup-un LIKE naxışı) düzəldildi.
+
+Tam reqressiya təkrar: `typecheck`/`lint`/`test:unit` (308/308)/`playwright test` (333/333) — hamısı yaşıl.
+
 ---
 
 ## Açıq qalan sual (istifadəçiyə, bu sessiyanın sonunda)
 
-**`contact_messages` cədvəlində (ad, e-poçt, telefon) saxlanan əlaqə mesajları nə qədər müddət saxlanılsın?** (README-nin köhnə qeydi "məs. 12 ay" təklif edir, amma bu, mənim qərarım ola bilməz — şəxsi məlumat saxlama siyasətidir.) Qərar veriləndə müvafiq təmizləmə cron-u (`jobs:cleanup-contact-messages` və s.) eyni naxışla yazıla bilər.
+**`contact_messages` cədvəlində (ad, e-poçt, telefon) saxlanan əlaqə mesajları nə qədər müddət saxlanılsın?** İstifadəçi bu sessiyada cavab verdi: **"hələ qərar vermirəm, bu addımda cron yazma"** — təmizləmə cron-u yazılmadı, README-dəki açıq qeyd olduğu kimi qaldı. Qərar veriləndə müvafiq cron (`jobs:cleanup-contact-messages` və s.) eyni naxışla yazıla bilər.
 
 ---
 

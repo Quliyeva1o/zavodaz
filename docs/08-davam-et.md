@@ -128,8 +128,8 @@
 | 6 | Qeydiyyat (dərhal hesab, admin təsdiqi YOXDUR — R2), ilk giriş → məcburi şifrə dəyişmə, şifrə bərpası | ✅ main-də (PR #7) |
 | 7 | Profilin qurulması + kabinet (media, sertifikat, fayl, tənzimləmələr, fərdi URL, bülleten) | ✅ main-də (PR #8) |
 | 8 | Kabinet: məhsullar + vakansiyalar; açıq vakansiya səhifələri + CV müraciəti; dizayner əlavələri | ✅ main-də (PR #9) |
-| **9** | **Tariflər, limitlər, ödəniş modulu (v1 əl ilə, admin təsdiqi yoxdur), statistika, cron email-lər** (bax §11) | **🔄 Tapşırıq 1-6 bitib (final whole-branch review + düzəliş dalğası tətbiq olunub), branch `addim-9-tarifler-odenis`, push/PR istifadəçi təsdiqini gözləyir — plan: [13-addim-9-tarifler-odenis-plan.md](13-addim-9-tarifler-odenis-plan.md)** |
-| 10 | SEO yekun, Lighthouse, yük testi, **deploy** (cPanel, marketinq.az ilə eyni hesab) | gözləyir |
+| 9 | Tariflər, limitlər, ödəniş modulu (v1 əl ilə, admin təsdiqi yoxdur), statistika, cron email-lər (bax §11) | ✅ main-də (PR #10, 2026-12-14) — plan: [13-addim-9-tarifler-odenis-plan.md](13-addim-9-tarifler-odenis-plan.md) |
+| **10** | **SEO yekun, Lighthouse, yük testi, **deploy** (cPanel, marketinq.az ilə eyni hesab)** | **🔄 Tapşırıq 1-5 bitib (SEO boşluqları + Lighthouse + yük testi + deploy skriptləri + final review), branch `addim-10-seo-deploy`, push/PR istifadəçi təsdiqini gözləyir. Real cPanel/DNS/Cloudflare/canlıya keçid istifadəçinin qərarı ilə BU SESSİYAYA DAXİL DEYİL, sonrakı sessiyada ayrıca aparılacaq — plan: [14-addim-10-seo-deploy-plan.md](14-addim-10-seo-deploy-plan.md)** |
 
 Hər addımdan əvvəl:
 - Figma yenidən oxunur;
@@ -287,4 +287,27 @@ Mobil versiyalar da var. Bu kadrlar lokal Figma nüsxəsində yoxdur, 8-ci addı
 
 **Nəticələr:** `typecheck && lint`: təmiz. Unit: **308/308**. Tam `npx playwright test`: **327/327**. `perf:js`: büdcə daxilində (ən böyüyü `/fabrik/...` 140 633 B). Avtomatlaşdırılmış Figma vizual hədəfi (`targets.json`) bu addıma əlavə olunmadı (Addım 5-in bannerlər/xəbərlər presedenti ilə eyni qərar — vaxt/əhəmiyyət balansı); əvəzinə kabinet Tariflər/Statistika kartlarının ölçüləri Figma node-larına əl ilə tutuşduruldu.
 
-**Qalıb:** istifadəçidən push üçün icazə almaq və PR linkini vermək (`github.com/Quliyeva1o/zavodaz/pull/new/addim-9-tarifler-odenis`).
+**Bitdi:** PR #10 ilə main-ə mərc olundu (2026-12-14).
+
+## 13. 10-cu addımın vəziyyəti (ətraflı)
+
+**Plan:** [14-addim-10-seo-deploy-plan.md](14-addim-10-seo-deploy-plan.md). Branch `addim-10-seo-deploy`, `main`-dən (97b2e81, PR #10 — Addım 9 — birləşdikdən sonra). **Yeni UI/funksionallıq yoxdur** — bu, mövcud kodun SEO auditi, boşluqların tamamlanması, Lighthouse/yük testi və deploy hazırlığının son baxışıdır.
+
+| Tapşırıq | Vəziyyət |
+|---|---|
+| 1: SEO yekun yoxlaması (audit + boşluqların tamamlanması) | ✅ |
+| 2: Lighthouse (`npm run lighthouse` yazıldı + real run) | ✅ |
+| 3: Yük testi (`zavod_load` bazası ilə `perf:*`) | ✅ |
+| 4: Deploy hazırlığının son baxışı | ✅ |
+| 5: Tam reqressiya + final review (opus) + düzəliş dalğası | ✅ |
+
+**Əsas tapıntılar/düzəlişlər (ətraflı plan sənədində):**
+- Vakansiya sitemap-ı yazıldı, vakansiya detal title-ı spec §7.1 şablonuna uyğunlaşdırıldı, bitmiş vakansiya 30 günə qədər yumşaq "Müddəti bitib" (noindex) göstərir, sonra proxy-dən real 410 qaytarır, boş zavod profili bütün tablarda (və indi sitemap-da da) noindex-dir.
+- **Toxunulmadı (qəsdli, əvvəlki addımların test edilmiş qərarları):** landing sitemap həddi (`count>=1`, spec-in "ən azı 3"-ü yerinə, Addım 2-nin qərarı) və zavod title-ının şəhərsiz forması (Addım 3-ün qərarı) — hər ikisi mən səhvən "boşluq" sanıb dəyişmişdim, mövcud testlər pozulanda araşdırıb geri qaytardım.
+- `rate_limits` təmizləmə cron-u yazıldı (README-nin köhnə TODO-su). `contact_messages` saxlama müddəti isə TOXUNULMADI — istifadəçi bu sessiyada "hələ qərar vermirəm" dedi.
+- Final opus review: 0 Critical, 2 Important (boş profilin sitemap-dan da çıxması, proxy-nin 410-unun ictimai olmayan vakansiyaları yanlış tutması), 5 Minor — hamısı düzəldildi.
+- **Lighthouse (standalone production server, mobil, simulyasiya Slow 4G):** ana səhifə LCP 1585ms/CLS 0.000 yaxşı, amma **TBT ~6000ms hədəfdən (200ms) çox** — araşdırıldı (şəbəkə 300ms-də bitir, JS icrası ~2ms, kodda animasiya loop-u tapılmadı), dəqiq səbəb tapılmadı, headless Chrome-un render artefaktı ola bilər — **canlıya keçməzdən əvvəl real brauzerdə/PageSpeed Insights-da yenidən yoxlanması tövsiyə olunur**. Kataloq/zavod/axtarış hamısı bütün metriklərdə hədəf daxilində.
+- **Yük testi:** mövcud `zavod_load` (20 000 zavod/253 645 məhsul/41 970 vakansiya/5 000 xəbər) ilə bütün `perf:*` hədəf daxilində.
+- **Nəticələr:** `typecheck && lint`: təmiz. Unit: **308/308**. Tam `npx playwright test`: **333/333**.
+
+**Qalıb:** istifadəçidən push üçün icazə almaq və PR linkini vermək (`github.com/Quliyeva1o/zavodaz/pull/new/addim-10-seo-deploy`). **Sonra:** real cPanel girişi, test domeninə (`new.zavod.az`) deploy, Cloudflare qərarı, DNS/canlıya keçid — bunların hamısı istifadəçinin açıq-aydın təsdiqi ilə, ayrı-ayrı "əməliyyat" kimi aparılacaq (bax plan sənədinin "Bu sessiyaya DAXİL DEYİL" bölməsi).
