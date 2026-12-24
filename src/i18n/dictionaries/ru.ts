@@ -102,6 +102,11 @@ export const ru: Dictionary = {
     crumb: "Вакансии",
     empty: "Пока нет открытых вакансий",
     pager: "Пагинация",
+    searchPlaceholder: "Поиск",
+    searchSubmit: "Поиск",
+    sortLabel: "Сортировка",
+    sortRecent: "Сначала новые",
+    sortSalary: "По зарплате",
     detail: {
       generalInfo: "Общая информация",
       city: "Город",

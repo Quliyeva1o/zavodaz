@@ -12,6 +12,8 @@ type Props = {
   children?: ReactNode;
   /** Bottom row (Figma: one full-width 48px button). */
   actions?: ReactNode;
+  /** Figma width in px (default 412, the "Pop up" 244:9721 limit/delete/contact modal). Vacancy/product inquiry use 656 (229:8262/235:8729, pad 24). */
+  width?: number;
 };
 
 /**
@@ -20,7 +22,7 @@ type Props = {
  * (Body 16/24 gray-500); content → actions 40. Native <dialog>: focus trap, Escape and the top layer for free;
  * focus starts on the close button.
  */
-export function Modal({ open, onClose, title, closeLabel, children, actions }: Props) {
+export function Modal({ open, onClose, title, closeLabel, children, actions, width = 412 }: Props) {
   const ref = useModalDialog(open);
   const titleId = useId();
 
@@ -29,7 +31,8 @@ export function Modal({ open, onClose, title, closeLabel, children, actions }: P
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="m-auto w-[412px] max-w-[calc(100%-32px)] rounded-[10px] bg-white p-6 backdrop:bg-black/20"
+      style={{ width }}
+      className="m-auto max-w-[calc(100%-32px)] rounded-[10px] bg-white p-6 backdrop:bg-black/20"
     >
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-6">

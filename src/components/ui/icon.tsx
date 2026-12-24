@@ -40,8 +40,10 @@ export type IconName =
   // Home hero search field (step 4): MagnifyingGlass 24×24 component, exported from the Figma UI; drawn white with CSS `invert`.
   | "magnifying-glass"
   // News share row (step 5), Figma "Frame 120" 178:2791 (Facebook/LinkedIn/X/Telegram, 178:2794, 255:9990, 255:9992,
-  // 178:2796 — confirmed via the Figma UI, the vector nodes don't resolve in the local JSON cache): official brand
-  // glyph on a `gray-100` circle, same composition as `social-light-*` but with the real brand colour.
+  // 178:2796 — the vector nodes don't resolve in the local JSON cache): official brand glyph on a `gray-100`
+  // circle, same composition as `social-light-*`. Corrected 2026-12-24: an exported PNG of 178:2791 (not just the
+  // inspect-script structural dump, which cannot see vector fills) showed `gray-500`, not the real brand colour —
+  // the glyph is monochrome `gray-500` here, unlike `social-*`/`social-light-*` which do use brand colours.
   | "share-facebook"
   | "share-linkedin"
   | "share-x"
@@ -51,7 +53,10 @@ export type IconName =
   | "arrow-left"
   // Step 8 deaktiv "Müraciət et" düyməsi (Figma 1247:52564, pulsuz tarif): Phosphor Lock — vector node
   // local keşdə həll olunmur (Figma API limitdə), eyni ikon ailəsindən çəkilib, rəng #B5B7C4 (gray-300).
-  | "lock";
+  | "lock"
+  // Vakansiya/məhsul müraciəti "CV Yükləyin" dropzone (Figma "Pop up" 235:8729/1247:52842): Phosphor
+  // CloudArrowUp, vector node 235:8658 birbaşa Figma API-dən PNG/SVG export edilib (#5D6B9A).
+  | "cloud-arrow-up";
 export type SocialName = "facebook" | "instagram" | "linkedin" | "x" | "youtube" | "tiktok";
 
 export function Icon({ name, size, className }: { name: IconName; size: number; className?: string }) {

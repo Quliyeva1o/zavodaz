@@ -60,7 +60,7 @@ export function ProductInquiryModal({ productId, triggerLabel, t }: { productId:
         {triggerLabel}
       </Button>
       {open && (
-        <Modal open onClose={() => setOpen(false)} title={success ? t.successTitle : t.modalTitle} closeLabel={t.close}>
+        <Modal open onClose={() => setOpen(false)} title={success ? t.successTitle : t.modalTitle} closeLabel={t.close} width={656}>
           {success ? (
             <div className="flex flex-col gap-10">
               <p className="text-body-md text-gray-500">{t.successText}</p>
