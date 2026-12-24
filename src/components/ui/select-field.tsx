@@ -22,6 +22,8 @@ type Props = {
    * value is never sent twice.
    */
   variant?: "form" | "filter";
+  /** Overrides the visible label's className (e.g. `"sr-only"` for a box with no visible heading, Figma 220:5894). */
+  labelClassName?: string;
 };
 
 const noop = () => () => {};
@@ -46,7 +48,7 @@ const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
  * (6 below it, pushing the next groups down), items 2 apart with no list padding, and a long label wraps (the 62-high
  * "OEM (Orijinal avadanlıq istehsalçısı)") instead of being cut.
  */
-export function SelectField({ name, label, options, placeholder, error, defaultValue = "", required, requiredMark, variant = "form" }: Props) {
+export function SelectField({ name, label, options, placeholder, error, defaultValue = "", required, requiredMark, variant = "form", labelClassName }: Props) {
   const id = `f-${name}`;
   const hidden = useRef<HTMLInputElement>(null);
   const filter = variant === "filter";
@@ -120,7 +122,7 @@ export function SelectField({ name, label, options, placeholder, error, defaultV
         htmlFor={id}
         label={label}
         requiredMark={requiredMark}
-        className={variant === "filter" ? "flex min-h-[26px] text-subtitle-2-medium text-brand-950" : undefined}
+        className={labelClassName ?? (variant === "filter" ? "flex min-h-[26px] text-subtitle-2-medium text-brand-950" : undefined)}
       />
       <input ref={hidden} type="hidden" name={name} value={value} readOnly disabled={filter && !hydrated} />
       {filter && (

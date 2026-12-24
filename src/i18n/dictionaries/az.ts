@@ -100,6 +100,11 @@ export const az = {
     crumb: "Vakansiyalar",
     empty: "Hazırda açıq vakansiya yoxdur",
     pager: "Səhifələmə",
+    searchPlaceholder: "Axtar",
+    searchSubmit: "Axtar",
+    sortLabel: "Sırala",
+    sortRecent: "Ən son paylaşılan",
+    sortSalary: "Maaşa görə",
     detail: {
       generalInfo: "Ümumi məlumat",
       city: "Şəhər",

@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { MIN_FILL_MS } from "@/features/contact/spam";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { Modal } from "@/components/ui/modal";
 
 type Errors = Record<string, string>;
@@ -32,11 +33,13 @@ export function VacancyApplyModal({
   lang,
   vacancyId,
   triggerLabel,
+  triggerClassName,
   t,
 }: {
   lang: Locale;
   vacancyId: string;
   triggerLabel: string;
+  triggerClassName?: string;
   t: Dictionary["vacancies"]["apply"];
 }) {
   const [open, setOpen] = useState(false);
@@ -74,11 +77,11 @@ export function VacancyApplyModal({
 
   return (
     <>
-      <Button type="button" size="lg" onClick={() => setOpen(true)}>
+      <Button type="button" size="lg" className={triggerClassName} onClick={() => setOpen(true)}>
         {triggerLabel}
       </Button>
       {open && (
-        <Modal open onClose={() => setOpen(false)} title={success ? t.successTitle : t.modalTitle} closeLabel={t.close}>
+        <Modal open onClose={() => setOpen(false)} title={success ? t.successTitle : t.modalTitle} closeLabel={t.close} width={656}>
           {success ? (
             <div className="flex flex-col gap-10">
               <p className="text-body-md text-gray-500">{t.successText}</p>
@@ -91,16 +94,22 @@ export function VacancyApplyModal({
               <input type="hidden" name="lang" value={lang} />
               <input type="hidden" name="vacancyId" value={vacancyId} />
               <input type="text" name="website" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
-              <h3 className="text-subtitle-2s text-brand-950">{t.sectionTitle}</h3>
-              <Field name="firstName" label={t.firstName} requiredMark required autoComplete="given-name" maxLength={60} error={fieldErr("firstName")} />
-              <Field name="lastName" label={t.lastName} requiredMark required autoComplete="family-name" maxLength={60} error={fieldErr("lastName")} />
-              <Field name="email" type="email" label={t.email} requiredMark required autoComplete="email" maxLength={200} error={fieldErr("email")} />
-              <Field name="phone" type="tel" label={t.phone} requiredMark required autoComplete="tel" maxLength={20} error={fieldErr("phone")} />
+              <div className="flex flex-col gap-4">
+                <h3 className="text-mob-subtitle-2 text-brand-950 lg:text-subtitle-3">{t.sectionTitle}</h3>
+                <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
+                  <Field name="firstName" label={t.firstName} requiredMark required autoComplete="given-name" maxLength={60} error={fieldErr("firstName")} />
+                  <Field name="lastName" label={t.lastName} requiredMark required autoComplete="family-name" maxLength={60} error={fieldErr("lastName")} />
+                </div>
+                <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
+                  <Field name="email" type="email" label={t.email} requiredMark required autoComplete="email" maxLength={200} error={fieldErr("email")} />
+                  <Field name="phone" type="tel" label={t.phone} requiredMark required autoComplete="tel" maxLength={20} error={fieldErr("phone")} />
+                </div>
+              </div>
               <div className="flex flex-col gap-1.5">
                 <FieldLabel htmlFor="f-cv" label={t.cvTitle} requiredMark />
                 <label
                   htmlFor="f-cv"
-                  className="flex cursor-pointer flex-col items-center gap-2 rounded-[4px] border border-dashed border-gray-200 px-4 py-6 text-center hover:bg-gray-50"
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-[4px] border border-dashed border-gray-200 px-4 py-6 text-center hover:bg-gray-50 lg:gap-3.5 lg:rounded-2xl lg:px-[60px] lg:py-[60px]"
                 >
                   <input
                     id="f-cv"
@@ -111,6 +120,7 @@ export function VacancyApplyModal({
                     onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
                     className="sr-only"
                   />
+                  <Icon name="cloud-arrow-up" size={32} className="hidden lg:block" />
                   <span className="text-body-sm text-gray-700">
                     {fileName || (
                       <>

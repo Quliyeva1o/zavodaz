@@ -102,6 +102,11 @@ export const en: Dictionary = {
     crumb: "Vacancies",
     empty: "No open vacancies yet",
     pager: "Pagination",
+    searchPlaceholder: "Search",
+    searchSubmit: "Search",
+    sortLabel: "Sort by",
+    sortRecent: "Most recently posted",
+    sortSalary: "By salary",
     detail: {
       generalInfo: "General information",
       city: "City",
